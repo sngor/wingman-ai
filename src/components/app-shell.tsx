@@ -74,6 +74,7 @@ function UserMenu() {
   const router = useRouter();
 
   const handleSignOut = async () => {
+    if (!auth) return;
     await auth.signOut();
     router.push('/login');
   };
@@ -130,6 +131,16 @@ function MainHeader() {
   )
 }
 
+function SidebarTitle() {
+  const { isOpen } = useSidebar();
+  return (
+    <Link href="/dashboard" className="flex items-center gap-2.5">
+      <Plane className="size-7 text-accent" />
+      <span className={cn("text-xl font-bold tracking-tight", !isOpen && "hidden")}>C2P</span>
+    </Link>
+  )
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
   const pathname = usePathname();
@@ -145,7 +156,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [user, isUserLoading, pathname, router]);
 
-  if (isUserLoading) {
+  if (isUserLoading && pathname !== '/login') {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Plane className="animate-pulse text-accent h-12 w-12" />
@@ -165,10 +176,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader>
-            <Link href="/dashboard" className="flex items-center gap-2.5">
-              <Plane className="size-7 text-accent" />
-              <span className="text-xl font-bold tracking-tight">C2P</span>
-            </Link>
+            <SidebarTitle />
           </SidebarHeader>
           <MainNav />
         </Sidebar>
