@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertCircle, CheckCircle2, ShieldAlert, Loader2 } from 'lucide-react';
-import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 const formSchema = z.object({
   pilotPerformanceData: z.string().min(10, { message: 'Please provide more detail about pilot performance.' }),
@@ -53,61 +53,63 @@ export function AssistantForm() {
 
 
   return (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <FormField
-            control={form.control}
-            name="pilotPerformanceData"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Pilot Data</FormLabel>
-                <FormControl>
-                  <Textarea placeholder="e.g., flight hours, recency, fatigue..." {...field} rows={3} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="weatherConditions"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Weather Conditions</FormLabel>
-                <FormControl>
-                  <Textarea placeholder="e.g., METAR, TAF, winds aloft..." {...field} rows={4} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="notams"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>NOTAMs</FormLabel>
-                <FormControl>
-                  <Textarea placeholder="e.g., runway closures, navaid outages..." {...field} rows={3} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="destinationComplexity"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Destination Complexity</FormLabel>
-                <FormControl>
-                  <Textarea placeholder="e.g., terrain, airspace class, approaches..." {...field} rows={3} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="pilotPerformanceData"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Pilot Data</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="e.g., flight hours, recency, fatigue..." {...field} rows={3} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="weatherConditions"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Weather Conditions</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="e.g., METAR, TAF, winds aloft..." {...field} rows={3} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="notams"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>NOTAMs</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="e.g., runway closures, navaid outages..." {...field} rows={3} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="destinationComplexity"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Destination Complexity</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="e.g., terrain, airspace class, approaches..." {...field} rows={3} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
           <Button type="submit" disabled={loading} className="w-full">
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Analyze Risk
@@ -117,11 +119,10 @@ export function AssistantForm() {
 
       <div className="space-y-6">
         {loading && (
-          <div className="flex h-full min-h-[500px] items-center justify-center rounded-lg border border-dashed">
+          <div className="flex h-64 items-center justify-center rounded-lg border border-dashed">
             <div className="text-center text-muted-foreground">
               <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin" />
               <p>Analyzing risk profile...</p>
-              <p className="text-xs">This may take a moment.</p>
             </div>
           </div>
         )}
@@ -130,16 +131,20 @@ export function AssistantForm() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-base font-medium">Risk Score</CardTitle>
+                  <CardTitle>Risk Score</CardTitle>
                 </CardHeader>
                 <CardContent className="pb-4">
-                    <div className="h-48 w-full">
+                    <div className="h-40 w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
-                                <Pie data={chartData} dataKey="value" nameKey="name" innerRadius="60%" outerRadius="80%" startAngle={90} endAngle={450} paddingAngle={2}>
+                                <Pie data={chartData} dataKey="value" nameKey="name" innerRadius="60%" outerRadius="80%" startAngle={90} endAngle={450} paddingAngle={2} cornerRadius={4}>
                                     <Cell key="cell-risk" fill={riskColor} />
                                     <Cell key="cell-safe" fill="hsl(var(--muted))" />
                                 </Pie>
+                                <Tooltip contentStyle={{
+                                    background: 'hsl(var(--background))',
+                                    borderColor: 'hsl(var(--border))',
+                                }}/>
                                 <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-4xl font-bold" style={{fill: riskColor}}>{riskScore}</text>
                                 <text x="50%" y="68%" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">/ 100</text>
                             </PieChart>
@@ -147,9 +152,9 @@ export function AssistantForm() {
                     </div>
                 </CardContent>
               </Card>
-              <Card style={{borderColor: riskColor}}>
+              <Card style={{borderColor: riskColor}} className="bg-secondary/30">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-base font-medium">Recommendation</CardTitle>
+                  <CardTitle>Recommendation</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center justify-center text-center">
                   {riskScore > 75 ? (
@@ -157,7 +162,7 @@ export function AssistantForm() {
                   ) : riskScore > 40 ? (
                     <AlertCircle className="h-12 w-12 text-accent" />
                   ) : (
-                    <CheckCircle2 className="h-12 w-12 text-primary" />
+                    <CheckCircle2 className="h-12 w-12 text-green-500" />
                   )}
                   <p className="mt-4 text-lg font-semibold">{result.recommendation}</p>
                 </CardContent>

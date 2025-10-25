@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { cva, type VariantProps } from "class-variance-authority"
-import { PanelLeft } from "lucide-react"
+import { PanelLeft, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { Button, type ButtonProps } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import {
   Tooltip,
@@ -18,14 +19,13 @@ import {
 interface SidebarContextProps {
   isOpen: boolean
   setIsOpen: (isOpen: boolean) => void
-  isMobile: boolean
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | undefined>(
   undefined
 )
 
-function useSidebar() {
+export function useSidebar() {
   const context = React.useContext(SidebarContext)
   if (!context) {
     throw new Error("useSidebar must be used within a SidebarProvider")
@@ -33,99 +33,34 @@ function useSidebar() {
   return context
 }
 
-interface SidebarProviderProps {
+export function SidebarProvider({
+  children,
+  initialOpen = false,
+}: {
   children: React.ReactNode
   initialOpen?: boolean
-}
-
-function SidebarProvider({
-  children,
-  initialOpen = true,
-}: SidebarProviderProps) {
+}) {
   const [isOpen, setIsOpen] = React.useState(initialOpen)
-  const [isMobile, setIsMobile] = React.useState(false)
-
-  React.useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-    handleResize()
-    window.addEventListener("resize", handleResize)
-    return () => window.removeEventListener("resize", handleResize)
-  }, [])
-
-  const contextValue = {
-    isOpen,
-    setIsOpen,
-    isMobile,
-  }
-
   return (
-    <SidebarContext.Provider value={contextValue}>
+    <SidebarContext.Provider value={{ isOpen, setIsOpen }}>
       <TooltipProvider delayDuration={0}>{children}</TooltipProvider>
     </SidebarContext.Provider>
   )
 }
 
-const sidebarVariants = cva(
-  "h-full flex-col bg-sidebar text-sidebar-foreground",
-  {
-    variants: {
-      isMobile: {
-        true: "w-72",
-        false: "transition-all duration-300 ease-in-out",
-      },
-      isOpen: {
-        true: "w-72",
-        false: "w-14",
-      },
+const sidebarVariants = cva("flex h-full flex-col bg-card text-foreground", {
+  variants: {
+    isOpen: {
+      true: "w-72",
+      false: "w-[52px]",
     },
-    compoundVariants: [
-      {
-        isMobile: false,
-        isOpen: true,
-        className: "w-72",
-      },
-      {
-        isMobile: false,
-        isOpen: false,
-        className: "w-14",
-      },
-    ],
-  }
-)
-
-const Sidebar = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => {
-  const { isOpen, isMobile } = useSidebar()
-
-  const desktopSidebar = (
-    <div
-      ref={ref}
-      className={cn(sidebarVariants({ isOpen, isMobile }), "hidden md:flex", className)}
-      {...props}
-    />
-  )
-
-  const mobileSidebar = (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden">
-          <PanelLeft />
-          <span className="sr-only">Toggle Sidebar</span>
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="left" className={cn(sidebarVariants({isMobile: true}), className)} {...props} ref={ref} />
-    </Sheet>
-  )
-
-  return isMobile ? mobileSidebar : desktopSidebar
+  },
+  defaultVariants: {
+    isOpen: false,
+  },
 })
-Sidebar.displayName = "Sidebar"
 
-const SidebarHeader = React.forwardRef<
+export const Sidebar = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => {
@@ -134,8 +69,27 @@ const SidebarHeader = React.forwardRef<
     <div
       ref={ref}
       className={cn(
-        "flex h-16 items-center px-4",
-        !isOpen && "justify-center",
+        "hidden md:flex md:transition-all md:duration-300",
+        sidebarVariants({ isOpen }),
+        className
+      )}
+      {...props}
+    />
+  )
+})
+Sidebar.displayName = "Sidebar"
+
+export const SidebarHeader = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => {
+  const { isOpen } = useSidebar()
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "flex h-16 items-center border-b",
+        isOpen ? "px-4" : "justify-center",
         className
       )}
       {...props}
@@ -144,41 +98,51 @@ const SidebarHeader = React.forwardRef<
 })
 SidebarHeader.displayName = "SidebarHeader"
 
-const SidebarMenu = React.forwardRef<
+export const SidebarMenu = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("flex-1 overflow-y-auto", className)} {...props} />
-))
+>(({ className, ...props }, ref) => {
+  return <div ref={ref} className={cn("flex-1", className)} {...props} />
+})
 SidebarMenu.displayName = "SidebarMenu"
 
-const SidebarMenuItem = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & {
-    isActive?: boolean
-    tooltip?: string
-    asChild?: boolean
+const sidebarMenuItemVariants = cva(
+  "flex items-center gap-3 rounded-lg text-sm font-medium transition-colors",
+  {
+    variants: {
+      isOpen: {
+        true: "justify-start px-3 py-2",
+        false: "h-10 w-10 justify-center",
+      },
+      isActive: {
+        true: "bg-primary/10 text-primary",
+        false:
+          "text-muted-foreground hover:bg-primary/10 hover:text-primary",
+      },
+    },
+    defaultVariants: {
+      isOpen: false,
+      isActive: false,
+    },
   }
->(({ className, children, isActive, tooltip, asChild, ...props }, ref) => {
+)
+
+export const SidebarMenuItem = React.forwardRef<
+  HTMLAnchorElement,
+  React.AnchorHTMLAttributes<HTMLAnchorElement> &
+    Omit<VariantProps<typeof sidebarMenuItemVariants>, "isOpen"> & {
+      tooltip?: string
+    }
+>(({ className, isActive, href, tooltip, ...props }, ref) => {
   const { isOpen } = useSidebar()
-  const Comp = asChild ? Slot : 'div';
 
   const content = (
-    <Comp
+    <Link
       ref={ref}
-      className={cn(
-        "flex items-center gap-3 rounded-md p-2 text-sm font-medium",
-        "transition-colors",
-        isActive
-          ? "bg-sidebar-accent text-sidebar-accent-foreground"
-          : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-        !isOpen && "justify-center",
-        className
-      )}
+      href={href || "#"}
+      className={cn(sidebarMenuItemVariants({ isOpen, isActive }), className)}
       {...props}
-    >
-      {children}
-    </Comp>
+    />
   )
 
   if (!isOpen && tooltip) {
@@ -196,110 +160,122 @@ const SidebarMenuItem = React.forwardRef<
 })
 SidebarMenuItem.displayName = "SidebarMenuItem"
 
-
-const SidebarMenuButton = React.forwardRef<
-  HTMLButtonElement,
-  ButtonProps & {
-    isActive?: boolean
-    tooltip?: string
-  }
->(({ className, children, isActive, tooltip, ...props }, ref) => {
-  const { isOpen } = useSidebar()
-
-  const buttonContent = (
-    <Button
-      ref={ref}
-      variant="ghost"
-      className={cn(
-        "flex w-full items-center gap-3 justify-start p-2 text-sm font-medium",
-        isActive
-          ? "bg-sidebar-accent text-sidebar-accent-foreground"
-          : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-        !isOpen && "justify-center",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </Button>
-  )
-
-  if (!isOpen && tooltip) {
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>{buttonContent}</TooltipTrigger>
-        <TooltipContent side="right">
-          <p>{tooltip}</p>
-        </TooltipContent>
-      </Tooltip>
-    )
-  }
-
-  return buttonContent
-})
-SidebarMenuButton.displayName = "SidebarMenuButton"
-
-const SidebarFooter = React.forwardRef<
+export const SidebarFooter = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("mt-auto border-t border-sidebar-border p-4", className)}
+    className={cn("mt-auto border-t p-2", className)}
     {...props}
   />
 ))
 SidebarFooter.displayName = "SidebarFooter"
 
-// Dummy components for API compatibility with the old sidebar
-const SidebarTrigger = React.forwardRef<
+export const SidebarTrigger = React.forwardRef<
   HTMLButtonElement,
-  React.ComponentProps<typeof Button>
+  Omit<React.ComponentPropsWithRef<typeof Button>, "asChild">
 >(({ className, ...props }, ref) => {
-  const { isMobile } = useSidebar();
+  const [isMobile, setIsMobile] = React.useState(false)
+  const [open, setOpen] = React.useState(false)
+
+  React.useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    handleResize()
+    window.addEventListener("resize", handleResize)
+    return () => window.removeEventListener("resize", handleResize)
+  }, [])
+
+  const { isOpen, setIsOpen } = useSidebar()
+
+  const handleToggle = () => {
+    setIsOpen(!isOpen)
+  }
+
   if (isMobile) {
     return (
-      <SheetTrigger asChild>
-        <Button ref={ref} variant="ghost" size="icon" className={cn("md:hidden", className)} {...props}>
-          <PanelLeft />
-        </Button>
-      </SheetTrigger>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <Button
+            ref={ref}
+            variant="ghost"
+            size="icon"
+            className={cn("shrink-0", className)}
+            {...props}
+          >
+            <PanelLeft />
+            <span className="sr-only">Toggle Sidebar</span>
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="flex flex-col p-0">
+          <SidebarHeader>
+            <Link href="/" className="flex items-center gap-2 font-semibold">
+              <PanelLeft className="h-6 w-6 text-primary" />
+              <span>C2P</span>
+            </Link>
+          </SidebarHeader>
+          <div className="flex-1 p-2">
+            <MobileNav close={() => setOpen(false)} />
+          </div>
+        </SheetContent>
+      </Sheet>
     )
   }
-  return null;
-});
-SidebarTrigger.displayName = "SidebarTrigger";
 
-
-const SidebarInset = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => {
-  const { isOpen, isMobile } = useSidebar();
   return (
-    <div
+    <Button
       ref={ref}
-      className={cn(
-        "flex-1 transition-all duration-300 ease-in-out",
-        !isMobile && (isOpen ? "md:ml-72" : "md:ml-14"),
-        className
-      )}
+      variant="ghost"
+      size="icon"
+      className={cn("hidden shrink-0 md:flex", className)}
+      onClick={handleToggle}
       {...props}
-    />
+    >
+      {isOpen ? <X /> : <PanelLeft />}
+      <span className="sr-only">Toggle Sidebar</span>
+    </Button>
   )
-});
-SidebarInset.displayName = "SidebarInset";
+})
+SidebarTrigger.displayName = "SidebarTrigger"
 
+// Dummy components for API compatibility
+export const SidebarInset = () => null
 
+function MobileNav({ close }: { close: () => void }) {
+  const pathname = usePathname()
+  const navItems = [
+    { href: "/dashboard", icon: "LayoutDashboard", label: "Dashboard" },
+    { href: "/flight-tracker", icon: "Map", label: "Flight Tracker" },
+    { href: "/checklists", icon: "ListChecks", label: "Checklists" },
+    { href: "/what-if", icon: "AlertTriangle", label: "Scenario Planner" },
+    { href: "/fatigue", icon: "Eye", label: "Fatigue Tracker" },
+  ]
+  return (
+    <nav className="grid gap-2 text-lg font-medium">
+      {navItems.map((item) => (
+        <Link
+          key={item.label}
+          href={item.href}
+          onClick={close}
+          className={cn(
+            "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
+            pathname.startsWith(item.href)
+              ? "bg-primary/10 text-primary"
+              : "text-muted-foreground hover:bg-primary/10 hover:text-primary"
+          )}
+        >
+          {item.label}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
+// Ensure you export all the components you've defined.
 export {
-  SidebarProvider,
-  Sidebar,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarFooter,
-  useSidebar,
-  SidebarTrigger,
-  SidebarInset,
+  type SidebarContextProps as SidebarProps,
+  type VariantProps as SidebarVariantProps,
+  sidebarVariants as sidebarItemVariants,
 }

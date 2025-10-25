@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Eye, Camera, AlertTriangle } from 'lucide-react';
+import { BarChart, Camera, AlertTriangle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, ChartTooltip } from '@/components/ui/chart';
 import { useToast } from '@/hooks/use-toast';
@@ -117,7 +117,7 @@ export default function FatiguePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground">
+          <p className="max-w-3xl">
             Using your device's camera, C2P can analyze subtle changes in eye movement and blink rate. This data, optionally combined with data from a connected wearable, helps predict upcoming fatigue, allowing for proactive mitigation. Your camera feed is processed locally and never leaves your device.
           </p>
         </CardContent>
@@ -133,18 +133,18 @@ export default function FatiguePage() {
           <CardContent>
             <ChartContainer config={chartConfig} className="h-[250px] w-full">
               <BarChartComponent data={chartData} accessibilityLayer margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-                <CartesianGrid vertical={false} />
+                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="hsl(var(--border) / 0.5)" />
                 <XAxis dataKey="time" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value, index) => {
                     if (value === 'Now' || index % 2 === 0) return value;
                     return '';
                 }}/>
                 <YAxis hide={true} domain={[40, 100]} />
                  <ChartTooltip
-                    cursor={{ fill: 'hsla(var(--background))' }}
+                    cursor={{ fill: 'hsl(var(--primary) / 0.1)' }}
                     content={({ active, payload }) => {
                         if (active && payload && payload.length) {
                             return (
-                            <div className="rounded-lg border bg-background p-2 shadow-sm">
+                            <div className="rounded-lg border bg-background/90 backdrop-blur-sm p-2 shadow-lg">
                                 <div className="grid grid-cols-2 gap-2">
                                 <div className="flex flex-col">
                                     <span className="text-[0.70rem] uppercase text-muted-foreground">Focus</span>

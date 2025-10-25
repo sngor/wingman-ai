@@ -31,7 +31,7 @@ export function FlightDataDisplay() {
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map-background');
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col h-full">
       <CardHeader>
         <CardTitle>Primary Flight Data</CardTitle>
       </CardHeader>
@@ -62,21 +62,23 @@ export function FlightDataDisplay() {
             unit="ft/min"
           />
         </div>
-        <div className="relative flex-1 overflow-hidden rounded-lg">
+        <div className="relative flex-1 overflow-hidden rounded-lg border">
           {mapImage && (
             <Image
               src={mapImage.imageUrl}
               alt={mapImage.description}
               fill
               style={{ objectFit: 'cover' }}
-              className="opacity-20"
+              className="opacity-15"
               data-ai-hint={mapImage.imageHint}
+              priority
             />
           )}
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-background/50 to-transparent">
             <div className="text-center text-muted-foreground">
               <Compass className="mx-auto mb-2 h-10 w-10" />
               <p>Live Map View</p>
+              <p className="text-xs">(Feature coming soon)</p>
             </div>
           </div>
         </div>
