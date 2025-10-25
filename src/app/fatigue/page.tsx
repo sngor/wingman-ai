@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Eye, Camera, AlertTriangle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from '@/components/ui/chart';
+import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, ChartTooltip } from '@/components/ui/chart';
 import { useToast } from '@/hooks/use-toast';
 
 const chartConfig = {
@@ -139,7 +139,7 @@ export default function FatiguePage() {
                     return '';
                 }}/>
                 <YAxis hide={true} domain={[40, 100]} />
-                 <Tooltip
+                 <ChartTooltip
                     cursor={{ fill: 'hsla(var(--background))' }}
                     content={({ active, payload }) => {
                         if (active && payload && payload.length) {
