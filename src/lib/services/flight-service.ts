@@ -94,7 +94,7 @@ export async function testAviationStackApiKey(apiKey: string): Promise<{ success
   } catch (error) {
     console.error('Failed to test API key:', error);
     if (error instanceof TypeError) {
-        return { success: false, message: 'A network error occurred. Please check your internet connection.' };
+        return { success: false, message: 'A network error occurred. Check your internet connection or if your API plan supports HTTPS.' };
     }
     return { success: false, message: 'An unexpected error occurred during the test.' };
   }
