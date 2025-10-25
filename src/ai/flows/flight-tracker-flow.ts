@@ -10,6 +10,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { googleSearch } from '@genkit-ai/google-genai/plugins';
 
 const TrackFlightInputSchema = z.object({
   flightNumber: z.string().describe('The flight number to track (e.g., UA452).'),
@@ -19,97 +20,65 @@ export type TrackFlightInput = z.infer<typeof TrackFlightInputSchema>;
 const TrackFlightOutputSchema = z.object({
   flightNumber: z.string(),
   origin: z.object({
-    code: z.string(),
-    city: z.string(),
-    lat: z.number(),
-    lon: z.number(),
+    code: z.string().describe('The IATA or ICAO code for the origin airport.'),
+    city: z.string().describe('The city of the origin airport.'),
+    lat: z.number().describe('The latitude of the origin airport.'),
+    lon: z.number().describe('The longitude of the origin airport.'),
   }),
   destination: z.object({
-    code: z.string(),
-    city: z.string(),
-    lat: z.number(),
-    lon: z.number(),
+    code: z.string().describe('The IATA or ICAO code for the destination airport.'),
+    city: z.string().describe('The city of the destination airport.'),
+    lat: z.number().describe('The latitude of the destination airport.'),
+    lon: z.number().describe('The longitude of the destination airport.'),
   }),
   aircraft: z.object({
-    type: z.string(),
+    type: z.string().describe('The type of aircraft (e.g., Boeing 737-900).'),
   }),
-  status: z.string(),
+  status: z.string().describe('The current status of the flight (e.g., En Route, Landed, Delayed).'),
   telemetry: z.object({
     latitude: z.number(),
     longitude: z.number(),
-    altitude: z.number(),
-    speed: z.number(),
-    heading: z.number(),
-    vSpeed: z.number(),
-    progress: z.number(),
-    eta: z.string(),
-    elapsedTime: z.string(),
+    altitude: z.number().describe('Altitude in feet.'),
+    speed: z.number().describe('Ground speed in knots.'),
+    heading: z.number().describe('Heading in degrees from North.'),
+    vSpeed: z.number().describe('Vertical speed in feet per minute.'),
+    progress: z.number().describe('Flight progress as a percentage (0-100).'),
+    eta: z.string().describe('Estimated time of arrival in a human-readable format (e.g., 2h 15m).'),
+    elapsedTime: z.string().describe('Time elapsed since departure in a human-readable format (e.g., 1h 30m).'),
   }),
 });
 export type TrackFlightOutput = z.infer<typeof TrackFlightOutputSchema>;
 
-// In a real application, this would fetch from a live aviation data API.
-// Here we simulate the data for a flight from Seattle to New York.
-const getFlightData = ai.defineTool(
-  {
-    name: 'getFlightData',
-    description: 'Get real-time flight data for a given flight number.',
-    inputSchema: z.object({ flightNumber: z.string() }),
-    outputSchema: TrackFlightOutputSchema,
-  },
-  async ({ flightNumber }) => {
-    // Define origin (KSEA) and destination (KJFK) coordinates
-    const origin = { code: 'KSEA', city: 'Seattle', lat: 47.449, lon: -122.309 };
-    const destination = { code: 'KJFK', city: 'New York', lat: 40.640, lon: -73.779 };
-    const flightDuration = 5 * 60 * 60; // 5 hours in seconds
 
-    // Simulate progress based on current time to make it dynamic
-    const now = new Date();
-    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const secondsSinceStartOfDay = (now.getTime() - startOfDay.getTime()) / 1000;
-    const progress = (secondsSinceStartOfDay % flightDuration) / flightDuration;
+const prompt = ai.definePrompt(
+    {
+      name: 'trackFlightPrompt',
+      input: { schema: TrackFlightInputSchema },
+      output: { schema: TrackFlightOutputSchema },
+      tools: [googleSearch],
+      prompt: `You are a flight data specialist. Your task is to find the real-time status and telemetry for the flight number {{{flightNumber}}}.
 
-    // Interpolate position
-    const latitude = origin.lat + (destination.lat - origin.lat) * progress;
-    const longitude = origin.lon + (destination.lon - origin.lon) * progress;
+    Use the googleSearch tool to find the most accurate and up-to-date information possible. Search for terms like "live status of flight {{{flightNumber}}}" or "{{{flightNumber}}} flight tracker".
 
-    // Calculate heading
-    const y = destination.lon - origin.lon;
-    const x = destination.lat - origin.lat;
-    const heading = (Math.atan2(y, x) * 180) / Math.PI;
+    From the search results, extract the following information:
+    1.  **Flight Number**: The flight number provided.
+    2.  **Origin**: Airport code, city, and approximate coordinates.
+    3.  **Destination**: Airport code, city, and approximate coordinates.
+    4.  **Aircraft**: The aircraft model.
+    5.  **Status**: The current flight status (e.g., "En Route", "Landed", "Delayed").
+    6.  **Telemetry**:
+        -   Current latitude and longitude.
+        -   Altitude in feet.
+        -   Ground speed in knots.
+        -   Heading in degrees.
+        -   Vertical speed in feet per minute.
+        -   Progress percentage.
+        -   ETA (Estimated Time of Arrival).
+        -   Elapsed Time.
 
-    // Simulate other telemetry data
-    const altitude = 35000 + Math.sin(progress * Math.PI) * 2000 - 1000 + (Math.random() - 0.5) * 500;
-    const speed = 450 + (Math.random() - 0.5) * 20;
-    const vSpeed = Math.cos(progress * Math.PI) * 100 + (Math.random() - 0.5) * 50;
-
-    const secondsElapsed = progress * flightDuration;
-    const hoursElapsed = Math.floor(secondsElapsed / 3600);
-    const minutesElapsed = Math.floor((secondsElapsed % 3600) / 60);
-
-    const secondsRemaining = flightDuration - secondsElapsed;
-    const hoursRemaining = Math.floor(secondsRemaining / 3600);
-    const minutesRemaining = Math.floor((secondsRemaining % 3600) / 60);
-
-    return {
-      flightNumber,
-      origin,
-      destination,
-      aircraft: { type: 'Boeing 737-900' },
-      status: 'En Route',
-      telemetry: {
-        latitude,
-        longitude,
-        altitude,
-        speed,
-        heading,
-        vSpeed,
-        progress: progress * 100,
-        eta: `${hoursRemaining}h ${minutesRemaining}m`,
-        elapsedTime: `${hoursElapsed}h ${minutesElapsed}m`,
-      },
-    };
-  }
+    If you cannot find a piece of information, make a reasonable estimate based on the available data. For example, if you can find the origin and destination but not the live position, you can estimate progress based on a typical flight duration. Ensure all numerical fields are filled.
+    `,
+    },
 );
 
 
@@ -120,9 +89,11 @@ const trackFlightFlow = ai.defineFlow(
     outputSchema: TrackFlightOutputSchema,
   },
   async (input) => {
-    // Directly call the tool instead of going through the AI model
-    // to avoid hitting rate limits on frequent requests.
-    return getFlightData(input);
+    const {output} = await prompt(input);
+    if (!output) {
+        throw new Error("Could not retrieve flight data.");
+    }
+    return output;
   }
 );
 
