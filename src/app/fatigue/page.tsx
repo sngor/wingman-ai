@@ -1,14 +1,18 @@
+
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2 } from 'lucide-react';
+import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2, List, History, ClipboardCheck } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, ChartTooltip } from '@/components/ui/chart';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { analyzeFatigue, type FatigueAnalysisOutput } from '@/ai/flows/fatigue-analyzer-flow';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import { format } from 'date-fns';
 
 const chartConfig = {
   focus: {
@@ -25,6 +29,8 @@ type ChartDataPoint = {
   focus: number;
 };
 
+type AnalysisLogEntry = FatigueAnalysisOutput & { timestamp: Date };
+
 export default function FatiguePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isCameraEnabled, setIsCameraEnabled] = useState(false);
@@ -37,6 +43,7 @@ export default function FatiguePage() {
   const [showAlert, setShowAlert] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [lastAnalysis, setLastAnalysis] = useState<FatigueAnalysisOutput | null>(null);
+  const [analysisLog, setAnalysisLog] = useState<AnalysisLogEntry[]>([]);
 
   const stopAnalysis = useCallback(() => {
     if (analysisIntervalRef.current) {
@@ -79,6 +86,9 @@ export default function FatiguePage() {
     };
 
     if (isCameraEnabled) {
+      setAnalysisLog([]); // Reset logs when camera is toggled
+      setChartData([]);
+      setLastAnalysis(null);
       getCameraPermission().then((stream) => {
         if (stream) {
           startAnalysis();
@@ -115,7 +125,9 @@ export default function FatiguePage() {
 
     try {
       const result = await analyzeFatigue({ imageDataUri });
+      const timestamp = new Date();
       setLastAnalysis(result);
+      setAnalysisLog(prev => [...prev, { ...result, timestamp }]);
       
       setChartData(prevData => {
         const newTime = 'Now';
@@ -158,6 +170,22 @@ export default function FatiguePage() {
     performAnalysis(); // Perform initial analysis immediately
     analysisIntervalRef.current = setInterval(performAnalysis, ANALYSIS_INTERVAL);
   }, [stopAnalysis, performAnalysis]);
+
+  const sessionSummary = (() => {
+      if (analysisLog.length === 0) {
+          return null;
+      }
+      const totalScore = analysisLog.reduce((sum, log) => sum + log.focusScore, 0);
+      const averageScore = totalScore / analysisLog.length;
+      const alerts = analysisLog.filter(log => log.focusScore < 65).length;
+      const duration = (analysisLog.length * ANALYSIS_INTERVAL) / 1000; // in seconds
+
+      return {
+          averageScore: Math.round(averageScore),
+          alerts,
+          duration,
+      }
+  })();
 
 
   return (
@@ -281,23 +309,81 @@ export default function FatiguePage() {
                     )}
                 </CardContent>
             </Card>
-
-            {showAlert && (
-                <Alert variant="destructive">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Cognitive Fatigue Alert</AlertTitle>
-                    <AlertDescription>
-                        A significant decrease in focus has been detected. Consider the following mitigation checklist:
-                        <ul className="list-disc pl-5 mt-2 space-y-1">
-                            <li>Perform a cognitive reset task (e.g., controlled breathing).</li>
-                            <li>If on autopilot, engage in a short hand-flown segment.</li>
-                            <li>Ensure you are adequately hydrated.</li>
-                        </ul>
-                    </AlertDescription>
-                </Alert>
-            )}
         </div>
+      </div>
+      {showAlert && (
+        <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Cognitive Fatigue Alert</AlertTitle>
+            <AlertDescription>
+                A significant decrease in focus has been detected. Consider the following mitigation checklist:
+                <ul className="list-disc pl-5 mt-2 space-y-1">
+                    <li>Perform a cognitive reset task (e.g., controlled breathing).</li>
+                    <li>If on autopilot, engage in a short hand-flown segment.</li>
+                    <li>Ensure you are adequately hydrated.</li>
+                </ul>
+            </AlertDescription>
+        </Alert>
+      )}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><List className="text-accent" /> Session Log</CardTitle>
+                <CardDescription>A running log of all fatigue analysis events during this session.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ScrollArea className="h-64 pr-4">
+                    {analysisLog.length > 0 ? (
+                        <div className="space-y-4">
+                            {analysisLog.slice().reverse().map((log, index) => (
+                                <div key={index} className="flex gap-4 text-sm">
+                                    <div className="font-mono text-muted-foreground">{format(log.timestamp, 'HH:mm:ss')}</div>
+                                    <div className="flex-1 space-y-1">
+                                        <p>Focus Score: <span className="font-semibold">{log.focusScore}%</span></p>
+                                        <p className="text-muted-foreground italic">"{log.analysis}"</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="flex h-full items-center justify-center text-muted-foreground">
+                            <p>{isCameraEnabled ? 'Waiting for first analysis...' : 'Enable camera to start logging.'}</p>
+                        </div>
+                    )}
+                </ScrollArea>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><ClipboardCheck className="text-accent" /> Session Summary</CardTitle>
+                <CardDescription>An overview of your cognitive performance this session.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {sessionSummary ? (
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="rounded-lg border p-4 text-center">
+                            <p className="text-2xl font-bold">{sessionSummary.averageScore}%</p>
+                            <p className="text-sm text-muted-foreground">Avg. Focus</p>
+                        </div>
+                         <div className="rounded-lg border p-4 text-center">
+                            <p className="text-2xl font-bold">{sessionSummary.alerts}</p>
+                            <p className="text-sm text-muted-foreground">Fatigue Alerts</p>
+                        </div>
+                         <div className="rounded-lg border p-4 text-center col-span-2">
+                            <p className="text-2xl font-bold">{Math.floor(sessionSummary.duration / 60)}m {sessionSummary.duration % 60}s</p>
+                            <p className="text-sm text-muted-foreground">Analysis Duration</p>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="flex h-full min-h-[150px] items-center justify-center text-muted-foreground">
+                        <p>{isCameraEnabled ? 'Waiting for data...' : 'Enable camera to get a summary.'}</p>
+                    </div>
+                )}
+            </CardContent>
+        </Card>
       </div>
     </div>
   );
 }
+
+    
