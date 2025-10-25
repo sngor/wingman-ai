@@ -10,6 +10,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
+import { getFlightData } from '@/lib/services/flight-service';
 
 const TrackFlightInputSchema = z.object({
   flightNumber: z.string().describe('The flight number to track (e.g., UA452).'),
@@ -49,32 +50,46 @@ const TrackFlightOutputSchema = z.object({
 export type TrackFlightOutput = z.infer<typeof TrackFlightOutputSchema>;
 
 
+const getFlightDataByFlightNumber = ai.defineTool(
+    {
+        name: 'getFlightDataByFlightNumber',
+        description: 'Get live flight data for a given flight number.',
+        inputSchema: z.object({ flightNumber: z.string() }),
+        outputSchema: z.any(),
+    },
+    async (input) => {
+        return await getFlightData(input.flightNumber);
+    }
+);
+
+
 const prompt = ai.definePrompt(
     {
       name: 'trackFlightPrompt',
       input: { schema: TrackFlightInputSchema },
       output: { schema: TrackFlightOutputSchema },
-      prompt: `You are an AI assistant that provides real-time flight tracking data by simulating a lookup on flightaware.com.
+      tools: [getFlightDataByFlightNumber],
+      prompt: `You are an AI assistant that provides real-time flight tracking data.
 
-For the flight {{{flightNumber}}}, generate a realistic but simulated response as if you had looked up the data on flightaware.com.
+Use the 'getFlightDataByFlightNumber' tool to get live data for the flight {{{flightNumber}}}.
 
-From the simulated data, extract the following details:
+From the returned data, extract and format the following details:
 1.  **Flight Number**: The flight number provided.
-2.  **Origin**: Airport code, city, and approximate coordinates. Use realistic data for a major airport.
-3.  **Destination**: Airport code, city, and approximate coordinates for another major airport.
-4.  **Aircraft**: A common aircraft model for the route.
+2.  **Origin**: Airport code, city, and coordinates.
+3.  **Destination**: Airport code, city, and coordinates.
+4.  **Aircraft**: The aircraft model.
 5.  **Status**: The current flight status (e.g., "En Route", "Landed", "Delayed").
 6.  **Telemetry**:
-    -   Current latitude and longitude (somewhere between origin and destination).
-    -   Altitude in feet (e.g., 35000).
-    -   Ground speed in knots (e.g., 450).
+    -   Current latitude and longitude.
+    -   Altitude in feet.
+    -   Ground speed in knots.
     -   Heading in degrees.
-    -   Vertical speed in feet per minute (can be near 0 if cruising).
+    -   Vertical speed in feet per minute.
     -   Progress as a percentage from 0 to 100.
     -   ETA (Estimated Time of Arrival) as a string (e.g., "2h 15m").
     -   Elapsed Time since departure as a string (e.g., "1h 30m").
 
-If the flight number looks invalid or is not a typical format, throw an error. Ensure all numerical fields are filled.
+If the tool returns an error or no data, throw an error. Ensure all numerical fields are filled.
     `,
     },
 );
