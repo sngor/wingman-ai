@@ -4,3 +4,4 @@ config();
 import '@/ai/flows/live-atc-speech-to-text-cross-reference.ts';
 import '@/ai/flows/adaptive-go-no-go-assistant.ts';
 import '@/ai/flows/automated-maintenance-reporter.ts';
+import '@/ai/flows/flight-tracker-flow.ts';

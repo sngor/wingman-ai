@@ -5,51 +5,70 @@ import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Progress } from '@/components/ui/progress';
-import { PlaneTakeoff, PlaneLanding, Clock, Gauge, Compass, ArrowUp, ChevronsUpDown } from 'lucide-react';
+import { PlaneTakeoff, PlaneLanding, Compass, ArrowUp, ChevronsUpDown, Gauge, Plane, Loader2 } from 'lucide-react';
 import { FlightInstrument } from '@/components/dashboard/flight-instrument';
-
-const FLIGHT_DURATION = 8 * 60 * 60; // 8 hours in seconds
+import { trackFlight, type TrackFlightOutput } from '@/ai/flows/flight-tracker-flow';
 
 export default function FlightTrackerPage() {
-  const [flightData, setFlightData] = useState({
-    altitude: 35000,
-    speed: 450,
-    heading: 270,
-    vSpeed: 0,
-    progress: 25,
-  });
+  const [flightData, setFlightData] = useState<TrackFlightOutput | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setFlightData((prev) => {
-        const newAltitude = Math.max(0, prev.altitude + (Math.random() - 0.5) * 50);
-        const newSpeed = Math.max(100, Math.min(550, prev.speed + (Math.random() - 0.5) * 5));
-        const newHeading = (prev.heading + (Math.random() - 0.5) * 2 + 360) % 360;
-        const newVSpeed = prev.vSpeed + (Math.random() - 0.5) * 50;
-        const newProgress = Math.min(100, prev.progress + (1 / FLIGHT_DURATION) * 100 * 2);
+    async function fetchFlightData() {
+      try {
+        const data = await trackFlight({ flightNumber: 'UA452' });
+        setFlightData(data);
+      } catch (error) {
+        console.error("Failed to fetch flight data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
 
-        return {
-          altitude: newAltitude,
-          speed: newSpeed,
-          heading: newHeading,
-          vSpeed: newVSpeed,
-          progress: newProgress,
-        };
-      });
-    }, 2000);
+    fetchFlightData();
+    const interval = setInterval(fetchFlightData, 5000); // Refresh every 5 seconds
 
     return () => clearInterval(interval);
   }, []);
 
   const mapImage = PlaceHolderImages.find((img) => img.id === 'flight-tracker-map');
-  
-  const secondsElapsed = (flightData.progress / 100) * FLIGHT_DURATION;
-  const hoursElapsed = Math.floor(secondsElapsed / 3600);
-  const minutesElapsed = Math.floor((secondsElapsed % 3600) / 60);
 
-  const secondsRemaining = FLIGHT_DURATION - secondsElapsed;
-  const hoursRemaining = Math.floor(secondsRemaining / 3600);
-  const minutesRemaining = Math.floor((secondsRemaining % 3600) / 60);
+  if (loading) {
+    return (
+        <div className="flex h-full w-full items-center justify-center">
+            <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p>Acquiring flight data link...</p>
+            </div>
+        </div>
+    )
+  }
+
+  if (!flightData) {
+    return (
+        <div className="flex h-full w-full items-center justify-center">
+            <p className="text-destructive">Could not load flight data.</p>
+        </div>
+    )
+  }
+
+  const { origin, destination, telemetry } = flightData;
+  const planeRotation = telemetry.heading - 90;
+
+  // Calculate plane's position on the map image as a percentage
+  const mapWidth = 100; // viewbox width
+  const mapHeight = 100; // viewbox height
+  
+  // A rough approximation of map bounds for the US
+  const mapBounds = {
+    lonMin: -125,
+    lonMax: -70,
+    latMin: 25,
+    latMax: 50,
+  };
+
+  const planeX = ((telemetry.longitude - mapBounds.lonMin) / (mapBounds.lonMax - mapBounds.lonMin)) * mapWidth;
+  const planeY = ((mapBounds.latMax - telemetry.latitude) / (mapBounds.latMax - mapBounds.latMin)) * mapHeight;
 
 
   return (
@@ -58,7 +77,7 @@ export default function FlightTrackerPage() {
         <Card className="h-full">
           <CardHeader>
             <CardTitle>Live Flight Tracker</CardTitle>
-            <CardDescription>Tracking flight UA452 from KSEA to KJFK</CardDescription>
+            <CardDescription>Tracking flight {flightData.flightNumber} from {origin.city} ({origin.code}) to {destination.city} ({destination.code})</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border">
@@ -72,10 +91,8 @@ export default function FlightTrackerPage() {
                 />
               )}
                <div className="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent" />
-               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                <div className="flex flex-col items-center text-white">
-                  <PlaneTakeoff className="h-12 w-12 text-white drop-shadow-lg" style={{transform: `rotate(${flightData.heading - 90}deg)`}}/>
-                </div>
+               <div className="absolute inset-0" style={{ left: `${planeX}%`, top: `${planeY}%`, transform: 'translate(-50%, -50%)' }}>
+                  <Plane className="h-8 w-8 text-white drop-shadow-lg" style={{transform: `rotate(${planeRotation}deg)`}}/>
                </div>
             </div>
           </CardContent>
@@ -91,17 +108,17 @@ export default function FlightTrackerPage() {
               <div className="flex justify-between text-sm text-muted-foreground">
                   <div className="flex items-center gap-2">
                       <PlaneTakeoff className="h-4 w-4" />
-                      <span>KSEA</span>
+                      <span>{origin.code}</span>
                   </div>
                   <div className="flex items-center gap-2">
                       <PlaneLanding className="h-4 w-4" />
-                      <span>KJFK</span>
+                      <span>{destination.code}</span>
                   </div>
               </div>
-              <Progress value={flightData.progress} />
+              <Progress value={telemetry.progress} />
               <div className="flex justify-between text-sm font-medium">
-                  <span>Elapsed: {hoursElapsed}h {minutesElapsed}m</span>
-                  <span>ETA: {hoursRemaining}h {minutesRemaining}m</span>
+                  <span>Elapsed: {telemetry.elapsedTime}</span>
+                  <span>ETA: {telemetry.eta}</span>
               </div>
             </div>
           </CardContent>
@@ -115,25 +132,25 @@ export default function FlightTrackerPage() {
                     <FlightInstrument
                         icon={ArrowUp}
                         label="Altitude"
-                        value={flightData.altitude.toFixed(0)}
+                        value={telemetry.altitude.toFixed(0)}
                         unit="ft"
                     />
                     <FlightInstrument
                         icon={Gauge}
                         label="Ground Speed"
-                        value={flightData.speed.toFixed(0)}
+                        value={telemetry.speed.toFixed(0)}
                         unit="kts"
                     />
                     <FlightInstrument
                         icon={Compass}
                         label="Heading"
-                        value={flightData.heading.toFixed(0)}
+                        value={telemetry.heading.toFixed(0)}
                         unit="°"
                     />
                     <FlightInstrument
                         icon={ChevronsUpDown}
                         label="Vert. Speed"
-                        value={flightData.vSpeed.toFixed(0)}
+                        value={telemetry.vSpeed.toFixed(0)}
                         unit="ft/min"
                     />
                 </div>
