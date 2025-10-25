@@ -4,8 +4,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
-import { Loader2, Search, AlertTriangle, Settings, PlaneTakeoff, PlaneLanding, Plane, Calendar as CalendarIcon, Building } from 'lucide-react';
+import { Loader2, Search, AlertTriangle, Settings, Building, Plane } from 'lucide-react';
 import { processFlightData, type TrackFlightOutput } from '@/ai/flows/flight-tracker-flow';
 import { getFlightData } from '@/lib/services/flight-service';
 import { useAviationStackApiKey } from '@/hooks/use-aviationstack-api-key';
@@ -13,35 +12,13 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { FlightMap } from '@/components/flight-tracker/flight-map';
 import { FlightInfoCard } from '@/components/flight-tracker/flight-info-card';
-import { FlightTelemetry } from '@/components/flight-tracker/flight-telemetry';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
+import { Calendar as CalendarIcon } from 'lucide-react';
 
-// Function to calculate flight progress
-function calculateProgress(flightData: any): number {
-    if (flightData.flight_status === 'landed') return 100;
-    if (flightData.flight_status === 'scheduled') return 0;
-
-    const departureTime = flightData.departure?.actual ? Date.parse(flightData.departure.actual) : Date.parse(flightData.departure.scheduled);
-    const arrivalTime = flightData.arrival?.estimated ? Date.parse(flightData.arrival.estimated) : Date.parse(flightData.arrival.scheduled);
-
-    if (!departureTime || !arrivalTime) return 0;
-    
-    const now = Date.now();
-    if (now < departureTime) return 0;
-    if (now >= arrivalTime) return 100;
-
-    const totalDuration = arrivalTime - departureTime;
-    const elapsedDuration = now - departureTime;
-
-    if (totalDuration <= 0) return 0;
-
-    return Math.min(100, Math.max(0, (elapsedDuration / totalDuration) * 100));
-}
 
 export default function FlightTrackerPage() {
   const [processedFlightData, setProcessedFlightData] = useState<TrackFlightOutput | null>(null);
@@ -52,8 +29,6 @@ export default function FlightTrackerPage() {
   const [airlineInput, setAirlineInput] = useState('');
   const [flightInput, setFlightInput] = useState('UA2402');
   const [dateInput, setDateInput] = useState<Date | undefined>(new Date());
-
-  const [showDetails, setShowDetails] = useState(false);
 
   const { apiKey } = useAviationStackApiKey();
 
@@ -75,12 +50,11 @@ export default function FlightTrackerPage() {
         });
 
         if (rawData) {
-          const progress = calculateProgress(rawData);
-          const processed = await processFlightData(rawData, progress);
+          const processed = await processFlightData(rawData);
           if (processed) {
               setProcessedFlightData(processed);
           } else {
-              setError(`Could not process flight data for ${trackedFlight}. The flight may have already been completed.`);
+              setError(`Could not process flight data for ${trackedFlight}. The flight may have already been completed, or live data is unavailable.`);
               setProcessedFlightData(null);
           }
         } else {
@@ -107,7 +81,6 @@ export default function FlightTrackerPage() {
       setTrackedFlight(flightInput.toUpperCase());
       setProcessedFlightData(null);
       setError(null);
-      setShowDetails(false);
     }
   };
   
@@ -186,27 +159,19 @@ export default function FlightTrackerPage() {
                            <p className="text-lg font-semibold">{processedFlightData.arrival.iata}</p>
                         </div>
                     </div>
-                    <Badge className={cn("text-lg py-2 px-4 w-full sm:w-auto justify-center", 
-                        getStatusBadgeVariant(processedFlightData.status) === 'destructive' && "bg-green-600 hover:bg-green-700 text-white"
-                        )} 
-                        variant={getStatusBadgeVariant(processedFlightData.status)}>
-                        {processedFlightData.status}
-                    </Badge>
+                     <div className="flex items-center gap-2">
+                        {loading && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+                        <Badge className={cn("text-lg py-2 px-4 w-full sm:w-auto justify-center", 
+                            getStatusBadgeVariant(processedFlightData.status) === 'destructive' && "bg-green-600 hover:bg-green-700 text-white"
+                            )} 
+                            variant={getStatusBadgeVariant(processedFlightData.status)}>
+                            {processedFlightData.status}
+                        </Badge>
+                    </div>
                 </div>
             </CardHeader>
             <CardContent className="space-y-6">
                 <FlightInfoCard flightData={processedFlightData} />
-                <div className="text-center">
-                    <Button variant="ghost" onClick={() => setShowDetails(!showDetails)}>
-                        {showDetails ? 'Show Less' : 'Show More'}
-                    </Button>
-                </div>
-                {showDetails && (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t">
-                        <FlightTelemetry flightData={processedFlightData} />
-                        <FlightMap flightData={processedFlightData} />
-                    </div>
-                )}
             </CardContent>
              <CardFooter className="text-xs text-muted-foreground justify-center">
                 <p>Departure Timezone: {processedFlightData.departure.timezone}</p>
@@ -261,5 +226,3 @@ export default function FlightTrackerPage() {
     </div>
   );
 }
-
-    

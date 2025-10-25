@@ -1,20 +1,20 @@
 
 'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
+import { Progress } from '@/components/ui/progress';
 import type { TrackFlightOutput } from '@/ai/flows/flight-tracker-flow';
 import { format, parseISO } from 'date-fns';
 import { InfoBlock } from '../ui/info-block';
-import { Building, Plane, Tag } from 'lucide-react';
+import { Plane, Tag, Clock } from 'lucide-react';
 
 interface FlightInfoCardProps {
     flightData: TrackFlightOutput;
 }
 
-const formatTimeWithDate = (time: string | null) => {
+const formatTime = (time: string | null) => {
     if (!time) return 'N/A';
     try {
-        return format(parseISO(time), 'yyyy-MM-dd HH:mm:ss');
+        return format(parseISO(time), 'HH:mm:ss');
     } catch {
         return 'N/A';
     }
@@ -29,9 +29,9 @@ function AirportDetailCard({ title, data }: { title: string, data: TrackFlightOu
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                    <InfoBlock label="Scheduled" value={formatTimeWithDate(data.scheduled)} />
-                    <InfoBlock label="Estimated" value={formatTimeWithDate(data.estimated)} />
-                    <InfoBlock label="Actual" value={formatTimeWithDate(data.actual)} />
+                    <InfoBlock label="Scheduled" value={formatTime(data.scheduled)} />
+                    <InfoBlock label="Estimated" value={formatTime(data.estimated)} />
+                    <InfoBlock label="Actual" value={formatTime(data.actual)} />
                     <InfoBlock label="Runway" value={data.runway || 'N/A'} />
                     <InfoBlock label="Terminal" value={data.terminal || 'N/A'} />
                     <InfoBlock label="Gate" value={data.gate || 'N/A'} />
@@ -42,10 +42,22 @@ function AirportDetailCard({ title, data }: { title: string, data: TrackFlightOu
 }
 
 export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
-    const { departure, arrival, aircraft } = flightData;
+    const { departure, arrival, aircraft, progress, elapsedTime } = flightData;
 
     return (
         <div className="space-y-6">
+            <div className="space-y-2">
+                <div className="flex justify-between text-sm text-muted-foreground">
+                    <span>{departure.iata}</span>
+                    <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4" />
+                        <span>{elapsedTime}</span>
+                    </div>
+                    <span>{arrival.iata}</span>
+                </div>
+                <Progress value={progress} />
+            </div>
+
             <div className="flex flex-col md:flex-row gap-6">
                 <AirportDetailCard title="Departure" data={departure} />
                 <AirportDetailCard title="Arrival" data={arrival} />

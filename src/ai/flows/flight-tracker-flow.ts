@@ -10,7 +10,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, intervalToDuration, formatDuration } from 'date-fns';
 
 // Input is the raw data object from the aviationstack API
 const TrackFlightInputSchema = z.any();
@@ -44,35 +44,57 @@ const TrackFlightOutputSchema = z.object({
     icao: z.string().nullable().describe('The aircraft ICAO code.'),
     icao24: z.string().nullable().describe('The aircraft ICAO24 hex code.'),
   }),
-  telemetry: z.object({
-    eta: z.string().describe('Estimated time of arrival in a human-readable format (e.g., 2h 15m).'),
-    elapsedTime: z.string().describe('Time elapsed since departure in a human-readable format (e.g., 1h 30m).'),
-  }),
 });
 
 // Add a new type for the final processed data, including numeric fields
 export type TrackFlightOutput = z.infer<typeof TrackFlightOutputSchema> & {
-    departure: { lat: number, lon: number },
-    arrival: { lat: number, lon: number },
-    live: {
-        latitude: number,
-        longitude: number,
-        altitude: number,
-        speed_horizontal: number,
-        speed_vertical: number,
-        direction: number,
-    },
-    progress: number,
+    progress: number;
+    elapsedTime: string;
+}
+
+
+// Function to calculate flight progress and elapsed time
+function getFlightProgress(flightData: any): { progress: number, elapsedTime: string } {
+    const departureTimeStr = flightData.departure?.actual || flightData.departure?.scheduled;
+    const arrivalTimeStr = flightData.arrival?.actual || flightData.arrival?.estimated;
+
+    if (!departureTimeStr || !arrivalTimeStr) return { progress: 0, elapsedTime: 'N/A' };
+
+    const departureTime = parseISO(departureTimeStr);
+    const arrivalTime = parseISO(arrivalTimeStr);
+    const now = new Date();
+
+    if (flightData.flight_status === 'landed') {
+        const totalDuration = intervalToDuration({ start: departureTime, end: arrivalTime });
+        return { progress: 100, elapsedTime: formatDuration(totalDuration, { format: ['hours', 'minutes']}) || '0m' };
+    }
+     if (flightData.flight_status === 'scheduled' || now < departureTime) {
+        return { progress: 0, elapsedTime: '0m' };
+    }
+
+    const totalDurationMs = arrivalTime.getTime() - departureTime.getTime();
+    const elapsedDurationMs = now.getTime() - departureTime.getTime();
+    
+    if (totalDurationMs <= 0) {
+        return now >= arrivalTime ? { progress: 100, elapsedTime: 'Landed' } : { progress: 0, elapsedTime: '0m' };
+    }
+
+    const progress = Math.min(100, Math.max(0, (elapsedDurationMs / totalDurationMs) * 100));
+    
+    const elapsedDuration = intervalToDuration({ start: departureTime, end: now });
+    const formattedElapsedTime = formatDuration(elapsedDuration, { format: ['hours', 'minutes']}) || '0m';
+    
+    return { progress, elapsedTime: formattedElapsedTime };
 }
 
 
 // This flow now only processes data, it doesn't fetch it.
-export async function processFlightData(input: any, progress: number): Promise<TrackFlightOutput | null> {
+export async function processFlightData(input: any): Promise<TrackFlightOutput | null> {
     if (!input) return null;
 
     const result = await processFlightDataFlow({ flightDataJson: JSON.stringify(input) });
+    const { progress, elapsedTime } = getFlightProgress(input);
     
-    // Most data is now formatted by the AI, but we add fallbacks and conversions here.
     return {
       ...result,
       flightNumber: input.flight?.number || 'Unknown',
@@ -80,28 +102,8 @@ export async function processFlightData(input: any, progress: number): Promise<T
       airline: input.airline?.name || 'Unknown',
       status: input.flight_status || 'Unknown',
       date: input.flight_date,
-      departure: {
-          ...result.departure,
-          lat: input.departure?.latitude || 0,
-          lon: input.departure?.longitude || 0,
-      },
-      arrival: {
-          ...result.arrival,
-          lat: input.arrival?.latitude || 0,
-          lon: input.arrival?.longitude || 0,
-      },
-      aircraft: {
-          ...result.aircraft,
-      },
-      live: {
-          latitude: input.live?.latitude || 0,
-          longitude: input.live?.longitude || 0,
-          altitude: input.live?.altitude || 0,
-          speed_horizontal: input.live?.speed_horizontal || 0,
-          speed_vertical: input.live?.speed_vertical || 0,
-          direction: input.live?.direction || 0,
-      },
       progress,
+      elapsedTime,
     };
 }
 
@@ -115,7 +117,6 @@ const prompt = ai.definePrompt({
   Your task is to extract and format this information into the specified JSON output format.
   
   - For departure and arrival, extract all available details: airport, iata, icao, timezone, scheduled, actual, estimated, terminal, gate, and runway.
-  - The ETA ('arrival.estimated') and elapsed time (calculate from 'departure.actual' or 'departure.scheduled' to now) need to be in a human-readable format (e.g., "2h 15m"). If the flight has landed, calculate elapsed time from departure to arrival.
   - For aircraft, extract all available details: registration, iata, icao, and icao24.
   
   Here is the live flight data:
