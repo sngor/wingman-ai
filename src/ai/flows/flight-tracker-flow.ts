@@ -17,16 +17,22 @@ const TrackFlightInputSchema = z.any();
 export type TrackFlightInput = z.infer<typeof TrackFlightInputSchema>;
 
 const AirportInfoSchema = z.object({
-  code: z.string().describe('The IATA code for the airport.'),
-  city: z.string().describe('The city of the airport.'),
-  airportName: z.string().describe('The full name of the airport.'),
+  airport: z.string().describe('The full name of the airport.'),
+  iata: z.string().describe('The IATA code for the airport.'),
+  icao: z.string().describe('The ICAO code for the airport.'),
   timezone: z.string().describe('The timezone of the airport (e.g., "America/Los_Angeles").'),
-  scheduledTime: z.string().describe('The scheduled time in ISO 8601 format.'),
-  actualTime: z.string().nullable().describe('The actual time in ISO 8601 format, if available.'),
+  scheduled: z.string().describe('The scheduled time in ISO 8601 format.'),
+  actual: z.string().nullable().describe('The actual time in ISO 8601 format, if available.'),
+  estimated: z.string().describe('The estimated time in ISO 8601 format.'),
+  terminal: z.string().nullable().describe('The terminal number.'),
+  gate: z.string().nullable().describe('The gate number.'),
+  runway: z.string().nullable().describe('The runway used.'),
 });
 
 const TrackFlightOutputSchema = z.object({
   flightNumber: z.string(),
+  flightIata: z.string(),
+  date: z.string().describe('The date of the flight in YYYY-MM-DD format.'),
   airline: z.string().describe('The name of the airline.'),
   status: z.string().describe('The current status of the flight (e.g., En Route, Landed, Delayed).'),
   departure: AirportInfoSchema,
@@ -34,6 +40,9 @@ const TrackFlightOutputSchema = z.object({
   aircraft: z.object({
     type: z.string().describe('The type of aircraft (e.g., Boeing 737-900).'),
     registration: z.string().describe('The aircraft registration or tail number.'),
+    iata: z.string().nullable().describe('The aircraft IATA code.'),
+    icao: z.string().nullable().describe('The aircraft ICAO code.'),
+    icao24: z.string().nullable().describe('The aircraft ICAO24 hex code.'),
   }),
   telemetry: z.object({
     eta: z.string().describe('Estimated time of arrival in a human-readable format (e.g., 2h 15m).'),
@@ -45,29 +54,15 @@ const TrackFlightOutputSchema = z.object({
 export type TrackFlightOutput = z.infer<typeof TrackFlightOutputSchema> & {
     departure: { lat: number, lon: number },
     arrival: { lat: number, lon: number },
-    telemetry: {
+    live: {
         latitude: number,
         longitude: number,
         altitude: number,
-        speed: number,
-        heading: number,
-        vSpeed: number,
-        progress: number,
-    }
-}
-
-const formatTime = (time: string | null, timezone: string, includeDate: boolean = false) => {
-    if (!time) return 'N/A';
-    try {
-        const date = parseISO(time);
-        // This is a workaround to format in a specific timezone since toLocaleTimeString isn't available server-side easily.
-        // A full library like date-fns-tz would be better if available.
-        const zonedDate = new Date(date.toLocaleString('en-US', { timeZone: timezone }));
-        const formatString = includeDate ? 'p, MMM d' : 'p';
-        return format(zonedDate, formatString) + ` (${timezone.split('/')[1].replace('_', ' ')})`;
-    } catch {
-        return 'N/A';
-    }
+        speed_horizontal: number,
+        speed_vertical: number,
+        direction: number,
+    },
+    progress: number,
 }
 
 
@@ -80,38 +75,33 @@ export async function processFlightData(input: any, progress: number): Promise<T
     // Most data is now formatted by the AI, but we add fallbacks and conversions here.
     return {
       ...result,
-      flightNumber: input.flight?.iata || 'Unknown',
+      flightNumber: input.flight?.number || 'Unknown',
+      flightIata: input.flight?.iata || 'Unknown',
       airline: input.airline?.name || 'Unknown',
       status: input.flight_status || 'Unknown',
+      date: input.flight_date,
       departure: {
           ...result.departure,
           lat: input.departure?.latitude || 0,
           lon: input.departure?.longitude || 0,
-          scheduledTime: input.departure.scheduled,
-          actualTime: input.departure.actual,
       },
       arrival: {
           ...result.arrival,
           lat: input.arrival?.latitude || 0,
           lon: input.arrival?.longitude || 0,
-          scheduledTime: input.arrival.scheduled,
-          actualTime: input.arrival.actual,
       },
       aircraft: {
           ...result.aircraft,
-          type: input.aircraft?.model || 'Unknown',
-          registration: input.aircraft?.registration || 'N/A',
       },
-      telemetry: {
-          ...result.telemetry,
-          latitude: input.live?.latitude,
-          longitude: input.live?.longitude,
-          altitude: (input.live?.altitude || 0) * 3.28084, // meters to feet
-          speed: (input.live?.speed_horizontal || 0) * 0.54, // km/h to knots
-          heading: input.live?.direction || 0,
-          vSpeed: (input.live?.speed_vertical || 0) * 196.85, // m/s to fpm
-          progress,
-      }
+      live: {
+          latitude: input.live?.latitude || 0,
+          longitude: input.live?.longitude || 0,
+          altitude: input.live?.altitude || 0,
+          speed_horizontal: input.live?.speed_horizontal || 0,
+          speed_vertical: input.live?.speed_vertical || 0,
+          direction: input.live?.direction || 0,
+      },
+      progress,
     };
 }
 
@@ -124,9 +114,9 @@ const prompt = ai.definePrompt({
   
   Your task is to extract and format this information into the specified JSON output format.
   
-  - For departure and arrival, extract the full airport name, city, IATA code, timezone, scheduled, and actual times.
+  - For departure and arrival, extract all available details: airport, iata, icao, timezone, scheduled, actual, estimated, terminal, gate, and runway.
   - The ETA ('arrival.estimated') and elapsed time (calculate from 'departure.actual' or 'departure.scheduled' to now) need to be in a human-readable format (e.g., "2h 15m"). If the flight has landed, calculate elapsed time from departure to arrival.
-  - The aircraft registration is the tail number.
+  - For aircraft, extract all available details: registration, iata, icao, and icao24.
   
   Here is the live flight data:
   {{{flightDataJson}}}

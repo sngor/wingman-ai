@@ -1,7 +1,15 @@
+
 'use client';
 
 // Using aviationstack.com API. Requires an API key provided from the client.
 const API_URL = 'https://api.aviationstack.com/v1/flights';
+
+interface GetFlightDataParams {
+    flightNumber: string;
+    apiKey: string;
+    airlineName?: string;
+    date?: string;
+}
 
 /**
  * Fetches live flight data from the aviationstack.com API using a client-provided key.
@@ -10,7 +18,7 @@ const API_URL = 'https://api.aviationstack.com/v1/flights';
  * @param apiKey The user's AviationStack API key.
  * @returns The flight data or null if not found.
  */
-export async function getFlightData(flightNumber: string, apiKey: string): Promise<any> {
+export async function getFlightData({ flightNumber, apiKey, airlineName, date }: GetFlightDataParams): Promise<any> {
     if (!apiKey) {
         throw new Error('AviationStack API key is missing. Please add it in Settings.');
     }
@@ -21,6 +29,13 @@ export async function getFlightData(flightNumber: string, apiKey: string): Promi
             flight_iata: flightNumber.trim(),
             limit: '1',
         });
+        
+        if (airlineName) {
+            params.append('airline_name', airlineName);
+        }
+        if (date) {
+            params.append('flight_date', date);
+        }
 
         // This fetch call happens on the client.
         const response = await fetch(`${API_URL}?${params.toString()}`);
@@ -32,6 +47,10 @@ export async function getFlightData(flightNumber: string, apiKey: string): Promi
 
             if (response.status === 404) {
                 return null;
+            }
+             if (response.status === 422) { // Unprocessable entity, often validation error
+                const message = errorData?.error?.message || `The request could not be processed. Check your inputs.`;
+                 throw new Error(message);
             }
 
             const message = errorData?.error?.message || `API request failed with status ${response.status}.`;
@@ -51,6 +70,9 @@ export async function getFlightData(flightNumber: string, apiKey: string): Promi
     } catch (error) {
         console.error(`Failed to fetch flight data for ${flightNumber}:`, error);
         // Re-throwing the error to be handled by the caller.
+        if (error instanceof TypeError) {
+            return { success: false, message: 'A network error occurred. If you are on a free plan, it may not support HTTPS. Check your internet connection.' };
+        }
         throw error;
     }
 }

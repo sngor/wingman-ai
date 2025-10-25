@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { TrackFlightOutput } from '@/ai/flows/flight-tracker-flow';
 import { Plane, MapPin } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 
 interface FlightMapProps {
   flightData: TrackFlightOutput;
@@ -23,8 +23,8 @@ const latToY = (lat: number, height: number) => {
 export function FlightMap({ flightData }: FlightMapProps) {
   const mapImage = PlaceHolderImages.find((img) => img.id === 'flight-tracker-map');
 
-  const { departure, arrival, telemetry } = flightData;
-  const planeRotation = telemetry.heading - 90;
+  const { departure, arrival, live } = flightData;
+  const planeRotation = live.direction - 90;
 
   const width = 800; // Intrinsic width of the SVG
   const height = 400; // Intrinsic height of the SVG
@@ -34,8 +34,8 @@ export function FlightMap({ flightData }: FlightMapProps) {
   const endX = lonToX(arrival.lon, width);
   const endY = latToY(arrival.lat, height);
 
-  const planeX = lonToX(telemetry.longitude, width);
-  const planeY = latToY(telemetry.latitude, height);
+  const planeX = lonToX(live.longitude, width);
+  const planeY = latToY(live.latitude, height);
 
   // Great-circle path calculation (simplified for SVG)
   const dx = endX - startX;
@@ -45,66 +45,75 @@ export function FlightMap({ flightData }: FlightMapProps) {
   const pathData = `M${startX},${startY} Q${controlX},${controlY} ${endX},${endY}`;
 
   return (
-    <div className="relative aspect-[2/1] w-full overflow-hidden rounded-lg border bg-blue-900/20">
-      {mapImage && (
-        <Image
-          src={mapImage.imageUrl}
-          alt={mapImage.description}
-          fill
-          style={{ objectFit: 'cover' }}
-          className="opacity-30"
-          data-ai-hint={mapImage.imageHint}
-          priority
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent" />
-      <svg viewBox={`0 0 ${width} ${height}`} className="absolute inset-0 h-full w-full">
-        {/* Flight Path */}
-        <path d={pathData} stroke="hsl(var(--primary))" strokeWidth="2" fill="none" strokeDasharray="4 6" />
+    <Card>
+      <CardHeader>
+        <CardTitle>Aircraft Location</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <TooltipProvider>
+            <div className="relative aspect-[2/1] w-full overflow-hidden rounded-lg border bg-blue-900/20">
+                {mapImage && (
+                    <Image
+                    src={mapImage.imageUrl}
+                    alt={mapImage.description}
+                    fill
+                    style={{ objectFit: 'cover' }}
+                    className="opacity-30"
+                    data-ai-hint={mapImage.imageHint}
+                    priority
+                    />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent" />
+                <svg viewBox={`0 0 ${width} ${height}`} className="absolute inset-0 h-full w-full">
+                    {/* Flight Path */}
+                    <path d={pathData} stroke="hsl(var(--primary))" strokeWidth="2" fill="none" strokeDasharray="4 6" />
 
-        {/* Departure Pin */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <g transform={`translate(${startX}, ${startY})`} className="cursor-pointer">
-              <MapPin className="h-6 w-6 text-foreground drop-shadow-md" fill="hsl(var(--secondary))" strokeWidth={1.5}/>
-            </g>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{departure.airportName} ({departure.code})</p>
-          </TooltipContent>
-        </Tooltip>
+                    {/* Departure Pin */}
+                    <Tooltip>
+                    <TooltipTrigger asChild>
+                        <g transform={`translate(${startX}, ${startY})`} className="cursor-pointer">
+                        <MapPin className="h-6 w-6 text-foreground drop-shadow-md" fill="hsl(var(--secondary))" strokeWidth={1.5}/>
+                        </g>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{departure.airport} ({departure.iata})</p>
+                    </TooltipContent>
+                    </Tooltip>
 
-        {/* Arrival Pin */}
-         <Tooltip>
-          <TooltipTrigger asChild>
-            <g transform={`translate(${endX}, ${endY})`} className="cursor-pointer">
-              <MapPin className="h-6 w-6 text-foreground drop-shadow-md" fill="hsl(var(--primary))" strokeWidth={1.5}/>
-            </g>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{arrival.airportName} ({arrival.code})</p>
-          </TooltipContent>
-        </Tooltip>
+                    {/* Arrival Pin */}
+                    <Tooltip>
+                    <TooltipTrigger asChild>
+                        <g transform={`translate(${endX}, ${endY})`} className="cursor-pointer">
+                        <MapPin className="h-6 w-6 text-foreground drop-shadow-md" fill="hsl(var(--primary))" strokeWidth={1.5}/>
+                        </g>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{arrival.airport} ({arrival.iata})</p>
+                    </TooltipContent>
+                    </Tooltip>
 
 
-        {/* Plane Icon */}
-        {telemetry.latitude && telemetry.longitude && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <g transform={`translate(${planeX}, ${planeY})`}>
-                <Plane
-                  className="h-8 w-8 text-accent drop-shadow-lg transition-all duration-1000 ease-linear"
-                  style={{ transform: `rotate(${planeRotation}deg) translate(-16px, -16px)` }}
-                  strokeWidth={2}
-                />
-              </g>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{flightData.status} - {telemetry.altitude.toFixed(0)} ft</p>
-            </TooltipContent>
-          </Tooltip>
-        )}
-      </svg>
-    </div>
+                    {/* Plane Icon */}
+                    {live.latitude && live.longitude && (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                        <g transform={`translate(${planeX}, ${planeY})`}>
+                            <Plane
+                            className="h-8 w-8 text-accent drop-shadow-lg transition-all duration-1000 ease-linear"
+                            style={{ transform: `rotate(${planeRotation}deg) translate(-16px, -16px)` }}
+                            strokeWidth={2}
+                            />
+                        </g>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                        <p>{flightData.status} - {(live.altitude * 3.28084).toFixed(0)} ft</p>
+                        </TooltipContent>
+                    </Tooltip>
+                    )}
+                </svg>
+            </div>
+        </TooltipProvider>
+      </CardContent>
+    </Card>
   );
 }

@@ -5,15 +5,20 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, Search, AlertTriangle, Settings, PlaneTakeoff, PlaneLanding } from 'lucide-react';
+import { Loader2, Search, AlertTriangle, Settings, PlaneTakeoff, PlaneLanding, Plane, Calendar as CalendarIcon, Building } from 'lucide-react';
 import { processFlightData, type TrackFlightOutput } from '@/ai/flows/flight-tracker-flow';
 import { getFlightData } from '@/lib/services/flight-service';
 import { useAviationStackApiKey } from '@/hooks/use-aviationstack-api-key';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 import { FlightMap } from '@/components/flight-tracker/flight-map';
 import { FlightInfoCard } from '@/components/flight-tracker/flight-info-card';
 import { FlightTelemetry } from '@/components/flight-tracker/flight-telemetry';
+import { format, parseISO } from 'date-fns';
+import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 // Function to calculate flight progress
 function calculateProgress(flightData: any): number {
@@ -42,7 +47,13 @@ export default function FlightTrackerPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [trackedFlight, setTrackedFlight] = useState<string | null>(null);
-  const [flightInput, setFlightInput] = useState('BA2490');
+  
+  const [airlineInput, setAirlineInput] = useState('');
+  const [flightInput, setFlightInput] = useState('UA2402');
+  const [dateInput, setDateInput] = useState<Date | undefined>(new Date());
+
+  const [showDetails, setShowDetails] = useState(false);
+
   const { apiKey } = useAviationStackApiKey();
 
   useEffect(() => {
@@ -55,7 +66,13 @@ export default function FlightTrackerPage() {
       setLoading(true);
       setError(null);
       try {
-        const rawData = await getFlightData(trackedFlight, apiKey);
+        const rawData = await getFlightData({
+            flightNumber: trackedFlight, 
+            apiKey, 
+            airlineName: airlineInput, 
+            date: dateInput ? format(dateInput, 'yyyy-MM-dd') : undefined
+        });
+
         if (rawData) {
           const progress = calculateProgress(rawData);
           const processed = await processFlightData(rawData, progress);
@@ -66,7 +83,7 @@ export default function FlightTrackerPage() {
               setProcessedFlightData(null);
           }
         } else {
-          setError(`Could not find flight data for ${trackedFlight}. Please check the flight number and try again.`);
+          setError(`Could not find flight data for ${trackedFlight}. Please check the flight number, airline, and date, then try again.`);
           setProcessedFlightData(null);
         }
       } catch (error: any) {
@@ -82,16 +99,28 @@ export default function FlightTrackerPage() {
     interval = setInterval(fetchAndProcessFlightData, 60000); // Refresh every 60 seconds
 
     return () => clearInterval(interval);
-  }, [trackedFlight, apiKey]);
+  }, [trackedFlight, apiKey, airlineInput, dateInput]);
 
   const handleTrackFlight = () => {
     if (flightInput) {
       setTrackedFlight(flightInput.toUpperCase());
       setProcessedFlightData(null);
       setError(null);
+      setShowDetails(false);
     }
   };
   
+  const getStatusBadgeVariant = (status: string | undefined) => {
+    if (!status) return 'secondary';
+    const lowerStatus = status.toLowerCase();
+    if (lowerStatus.includes('landed')) return 'default';
+    if (lowerStatus.includes('en-route') || lowerStatus.includes('airborne')) return 'destructive'; // Using destructive for green-like in dark mode
+    if (lowerStatus.includes('scheduled')) return 'secondary';
+    if (lowerStatus.includes('delayed')) return 'outline';
+    return 'secondary';
+  }
+
+
   const renderContent = () => {
     if (!apiKey) {
         return (
@@ -116,7 +145,7 @@ export default function FlightTrackerPage() {
           <div className="flex h-full w-full items-center justify-center col-span-full">
               <div className="flex flex-col items-center gap-2 text-muted-foreground">
                   <Loader2 className="h-8 w-8 animate-spin" />
-                  <p>Searching for flight {trackedFlight}...</p>
+                  <p>Searching for flight {flightInput}...</p>
               </div>
           </div>
       )
@@ -138,53 +167,52 @@ export default function FlightTrackerPage() {
     }
 
     if (!processedFlightData) {
-      return (
-          <div className="flex h-full w-full items-center justify-center col-span-full">
-              <p className="text-muted-foreground">Enter a flight number to begin tracking.</p>
-          </div>
-      )
+      return null;
     }
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
-                 <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center justify-between">
-                            <span>Live Flight Progress</span>
-                            {loading && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-4">
-                            <FlightMap flightData={processedFlightData} />
-                            <Progress value={processedFlightData.telemetry.progress} />
-                            <div className="flex justify-between text-sm font-medium">
-                                <div className="flex items-center gap-2">
-                                    <PlaneTakeoff className="h-4 w-4" />
-                                    <span>{processedFlightData.departure.code}</span>
-                                </div>
-                                <div className="flex-grow text-center text-muted-foreground">
-                                    Status: <span className="font-semibold text-foreground">{processedFlightData.status}</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span>{processedFlightData.arrival.code}</span>
-                                    <PlaneLanding className="h-4 w-4" />
-                                </div>
-                            </div>
-                            <div className="flex justify-between text-sm text-muted-foreground">
-                                <span>Elapsed: {processedFlightData.telemetry.elapsedTime}</span>
-                                <span>ETA: {processedFlightData.telemetry.eta}</span>
-                            </div>
+        <Card>
+            <CardHeader>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                        <div className="flex-shrink-0">
+                            <p className="text-xl sm:text-2xl font-bold">{processedFlightData.flightIata}</p>
+                            <p className="text-sm text-muted-foreground">{processedFlightData.airline}</p>
                         </div>
-                    </CardContent>
-                </Card>
-                <FlightTelemetry telemetry={processedFlightData.telemetry} />
-            </div>
-            <div className="space-y-6 lg:col-span-1">
-               <FlightInfoCard flightData={processedFlightData} />
-            </div>
-        </div>
+                        <div className="hidden sm:flex items-center gap-2 text-muted-foreground">
+                           <p className="text-lg font-semibold">{processedFlightData.departure.iata}</p>
+                           <Plane className="h-5 w-5"/>
+                           <p className="text-lg font-semibold">{processedFlightData.arrival.iata}</p>
+                        </div>
+                    </div>
+                    <Badge className={cn("text-lg py-2 px-4 w-full sm:w-auto justify-center", 
+                        getStatusBadgeVariant(processedFlightData.status) === 'destructive' && "bg-green-600 hover:bg-green-700 text-white"
+                        )} 
+                        variant={getStatusBadgeVariant(processedFlightData.status)}>
+                        {processedFlightData.status}
+                    </Badge>
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <FlightInfoCard flightData={processedFlightData} />
+                <div className="text-center">
+                    <Button variant="ghost" onClick={() => setShowDetails(!showDetails)}>
+                        {showDetails ? 'Show Less' : 'Show More'}
+                    </Button>
+                </div>
+                {showDetails && (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t">
+                        <FlightTelemetry flightData={processedFlightData} />
+                        <FlightMap flightData={processedFlightData} />
+                    </div>
+                )}
+            </CardContent>
+             <CardFooter className="text-xs text-muted-foreground justify-center">
+                <p>Departure Timezone: {processedFlightData.departure.timezone}</p>
+                <span className="mx-2">•</span>
+                <p>Arrival Timezone: {processedFlightData.arrival.timezone}</p>
+            </CardFooter>
+        </Card>
     )
   }
 
@@ -193,20 +221,35 @@ export default function FlightTrackerPage() {
         <Card>
             <CardHeader>
                 <CardTitle>Track a Flight</CardTitle>
-                <CardDescription>Enter a flight number to start tracking its live progress and telemetry.</CardDescription>
+                <CardDescription>Enter flight details to start tracking live progress.</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="flex w-full max-w-sm items-center space-x-2">
-                    <Input 
-                        type="text" 
-                        placeholder="e.g., BA2490" 
-                        value={flightInput}
-                        onChange={(e) => setFlightInput(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleTrackFlight()}
-                    />
-                    <Button onClick={handleTrackFlight} disabled={loading || !flightInput}>
-                        <Search className="mr-2" />
-                        Track
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                    <div className="space-y-2">
+                        <Label htmlFor="airline-input">Airline (e.g. United Airlines)</Label>
+                        <Input id="airline-input" icon={Building} placeholder="Airline Name" value={airlineInput} onChange={(e) => setAirlineInput(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="flight-input">Flight Number (e.g. UA2402)</Label>
+                        <Input id="flight-input" icon={Plane} placeholder="Flight Number" value={flightInput} onChange={(e) => setFlightInput(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                         <Label htmlFor="date-input">Date</Label>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button id="date-input" variant="outline" className={cn("w-full justify-start text-left font-normal", !dateInput && "text-muted-foreground")}>
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {dateInput ? format(dateInput, "PPP") : <span>Pick a date</span>}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                                <Calendar mode="single" selected={dateInput} onSelect={setDateInput} initialFocus />
+                            </PopoverContent>
+                        </Popover>
+                    </div>
+                    <Button onClick={handleTrackFlight} disabled={loading || !flightInput} className="w-full lg:w-auto">
+                        <Search className="mr-2 h-4 w-4" />
+                        Search Flight
                     </Button>
                 </div>
             </CardContent>
@@ -217,4 +260,3 @@ export default function FlightTrackerPage() {
     </div>
   );
 }
-
