@@ -47,69 +47,82 @@ const TrackFlightOutputSchema = z.object({
     elapsedTime: z.string().describe('Time elapsed since departure in a human-readable format (e.g., 1h 30m).'),
   }),
 });
+
 export type TrackFlightOutput = z.infer<typeof TrackFlightOutputSchema>;
 
 
 const getFlightDataByFlightNumber = ai.defineTool(
-    {
-        name: 'getFlightDataByFlightNumber',
-        description: 'Get live flight data for a given flight number.',
-        inputSchema: z.object({ flightNumber: z.string() }),
-        outputSchema: z.any(),
+  {
+    name: 'getFlightDataByFlightNumber',
+    description: 'Get live flight data for a given flight number.',
+    inputSchema: z.object({ flightNumber: z.string() }),
+    outputSchema: z.any(),
+  },
+  async ({ flightNumber }) => {
+    return await getFlightData(flightNumber);
+  }
+);
+
+
+export async function trackFlight(input: TrackFlightInput): Promise<TrackFlightOutput | null> {
+  const flightData = await getFlightData(input.flightNumber);
+  if (!flightData) return null;
+
+  const result = await trackFlightFlow(flightData);
+
+  // The API doesn't provide progress, so we calculate a simple version.
+  // This is a rough estimation and could be improved.
+  const estTotalTime = (flightData.schd_from || 0) - (flightData.schd_to || 0);
+  const elapsed = Date.now()/1000 - (flightData.schd_from || 0);
+  const progress = Math.min(100, Math.max(0, (elapsed / estTotalTime) * 100));
+
+  return {
+    ...result,
+    flightNumber: flightData.flight_no || input.flightNumber,
+    aircraft: {
+        type: flightData.ac_type || 'Unknown',
     },
-    async (input) => {
-        return await getFlightData(input.flightNumber);
+    status: flightData.status || 'Unknown',
+    telemetry: {
+        ...result.telemetry,
+        latitude: flightData.lat,
+        longitude: flightData.lon,
+        altitude: flightData.alt_geom || flightData.alt_baro || 0,
+        speed: flightData.gs || 0,
+        heading: flightData.track || 0,
+        vSpeed: flightData.baro_rate || 0,
+        progress,
     }
-);
+  };
+}
 
-
-const prompt = ai.definePrompt(
-    {
-      name: 'trackFlightPrompt',
-      input: { schema: TrackFlightInputSchema },
-      output: { schema: TrackFlightOutputSchema },
-      tools: [getFlightDataByFlightNumber],
-      prompt: `You are an AI assistant that provides real-time flight tracking data.
-
-Use the 'getFlightDataByFlightNumber' tool to get live data for the flight {{{flightNumber}}}.
-
-From the returned data, extract and format the following details:
-1.  **Flight Number**: The flight number provided.
-2.  **Origin**: Airport code, city, and coordinates.
-3.  **Destination**: Airport code, city, and coordinates.
-4.  **Aircraft**: The aircraft model.
-5.  **Status**: The current flight status (e.g., "En Route", "Landed", "Delayed").
-6.  **Telemetry**:
-    -   Current latitude and longitude.
-    -   Altitude in feet.
-    -   Ground speed in knots.
-    -   Heading in degrees.
-    -   Vertical speed in feet per minute.
-    -   Progress as a percentage from 0 to 100.
-    -   ETA (Estimated Time of Arrival) as a string (e.g., "2h 15m").
-    -   Elapsed Time since departure as a string (e.g., "1h 30m").
-
-If the tool returns an error or no data, throw an error. Ensure all numerical fields are filled.
-    `,
-    },
-);
-
+const prompt = ai.definePrompt({
+  name: 'flightTrackerPrompt',
+  input: { schema: z.any() },
+  output: { schema: TrackFlightOutputSchema },
+  prompt: `You are a flight data processor. You will be given a JSON object with live flight data.
+  
+  Your task is to extract and format this information into a specific JSON output.
+  
+  - The origin and destination airports are in the 'from' and 'to' fields. You need to extract the city and latitude/longitude.
+  - The ETA and elapsed time need to be calculated based on scheduled and actual departure/arrival times. Provide them in a human-readable format (e.g., "2h 15m").
+  
+  Here is the live flight data:
+  {{{jsonStringify this}}}
+  `,
+});
 
 const trackFlightFlow = ai.defineFlow(
   {
     name: 'trackFlightFlow',
-    inputSchema: TrackFlightInputSchema,
+    inputSchema: z.any(),
     outputSchema: TrackFlightOutputSchema,
   },
-  async (input) => {
-    const {output} = await prompt(input);
+  async (flightData) => {
+    const {output} = await prompt(flightData);
     if (!output) {
-        throw new Error(`Could not retrieve flight data for ${input.flightNumber}.`);
+        throw new Error("Could not retrieve flight data.");
     }
     return output;
   }
 );
-
-export async function trackFlight(input: TrackFlightInput): Promise<TrackFlightOutput> {
-    return trackFlightFlow(input);
-}
