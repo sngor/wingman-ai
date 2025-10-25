@@ -17,7 +17,7 @@ export const aircraftChecklists: Checklist[] = [
     items: [
       { id: 'cabin-docs', title: '1. Cabin', action: 'ARROW Docs - Check' },
       { id: 'cabin-hobbs', title: '2. Cabin', action: 'Hobbs/Tach - Record' },
-      { id'control-lock', title: '3. Cabin', action: 'Control Lock - Remove' },
+      { id: 'control-lock', title: '3. Cabin', action: 'Control Lock - Remove' },
       { id: 'ignition', title: '4. Cabin', action: 'Ignition - OFF' },
       { id: 'avionics', title: '5. Cabin', action: 'Avionics Master - OFF' },
       { id: 'master-switch', title: '6. Cabin', action: 'Master Switch - ON' },
@@ -37,7 +37,7 @@ export const aircraftChecklists: Checklist[] = [
       { id: 'left-gear', title: '20. Left Wing', action: 'Tire, Strut, Brakes - Check' },
       { id: 'left-fuel', title: '21. Left Wing', action: 'Fuel Tank - Sump & Check Qty' },
       { id: 'left-wing-leading', title: '22. Left Wing', action: 'Pitot Tube, Leading Edge - Remove Cover, Check' },
-      { id: 'left-wing-tip', title '23. Left Wing', action: 'Tip, Nav Light, Tie-Down - Check, Remove' },
+      { id: 'left-wing-tip', title: '23. Left Wing', action: 'Tip, Nav Light, Tie-Down - Check, Remove' },
       { id: 'left-wing-trailing', title: '24. Left Wing', action: 'Aileron, Flap - Check' },
     ],
   },
