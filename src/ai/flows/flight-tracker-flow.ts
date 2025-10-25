@@ -54,25 +54,29 @@ const prompt = ai.definePrompt(
       name: 'trackFlightPrompt',
       input: { schema: TrackFlightInputSchema },
       output: { schema: TrackFlightOutputSchema },
-      prompt: `You are a flight data specialist. Your task is to find the real-time status and telemetry for the flight number {{{flightNumber}}}.
+      prompt: `You are an AI assistant with access to real-time flight tracking data from flightaware.com.
 
-    From the search results, extract the following information:
-    1.  **Flight Number**: The flight number provided.
-    2.  **Origin**: Airport code, city, and approximate coordinates.
-    3.  **Destination**: Airport code, city, and approximate coordinates.
-    4.  **Aircraft**: The aircraft model.
-    5.  **Status**: The current flight status (e.g., "En Route", "Landed", "Delayed").
-    6.  **Telemetry**:
-        -   Current latitude and longitude.
-        -   Altitude in feet.
-        -   Ground speed in knots.
-        -   Heading in degrees.
-        -   Vertical speed in feet per minute.
-        -   Progress percentage.
-        -   ETA (Estimated Time of Arrival).
-        -   Elapsed Time.
+Your task is to find the current information for flight {{{flightNumber}}} and provide the data in the required JSON format.
 
-    If you cannot find a piece of information, make a reasonable estimate based on the available data. For example, if you can find the origin and destination but not the live position, you can estimate progress based on a typical flight duration. Ensure all numerical fields are filled.
+Source the information from the live data available on https://www.flightaware.com/live/flight/{{{flightNumber}}}.
+
+Extract the following details:
+1.  **Flight Number**: The flight number provided.
+2.  **Origin**: Airport code, city, and approximate coordinates.
+3.  **Destination**: Airport code, city, and approximate coordinates.
+4.  **Aircraft**: The aircraft model.
+5.  **Status**: The current flight status (e.g., "En Route", "Landed", "Delayed").
+6.  **Telemetry**:
+    -   Current latitude and longitude.
+    -   Altitude in feet.
+    -   Ground speed in knots.
+    -   Heading in degrees.
+    -   Vertical speed in feet per minute.
+    -   Progress as a percentage from 0 to 100.
+    -   ETA (Estimated Time of Arrival) as a string.
+    -   Elapsed Time since departure as a string.
+
+If you cannot find a specific piece of information, make a reasonable estimate based on the available data. Ensure all numerical fields are filled.
     `,
     },
 );
