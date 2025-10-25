@@ -1,5 +1,5 @@
 
-import { Wind, Zap, Droplets, Flame } from 'lucide-react';
+import { Wind, Zap, Droplets, Flame, CloudSnow, MicOff } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface Scenario {
@@ -92,6 +92,44 @@ export const scenarios: Record<string, Scenario> = {
         'Initiate an emergency descent to the nearest suitable airport.',
         'Declare "Mayday" and inform ATC of the fire and your intentions.',
         'Prepare for an emergency evacuation after landing.',
+    ]
+  },
+  icingConditions: {
+    title: 'Icing Conditions Encountered',
+    icon: CloudSnow,
+    diversions: [
+      { name: 'KSEA - SeaTac Intl (lower elev)', distance: '30 NM', runway: '11,901 ft', fuel: '-300 lbs', ils: true },
+      { name: 'KBFI - Boeing Field (lower elev)', distance: '32 NM', runway: '10,000 ft', fuel: '-320 lbs', ils: true },
+      { name: 'KOLM - Olympia Regional (lower elev)', distance: '45 NM', runway: '5,501 ft', fuel: '-450 lbs', ils: true },
+    ],
+    checklist: [
+        'Exit icing conditions immediately. Descend, climb, or turn to an area of warmer air.',
+        'Activate all available anti-icing and de-icing equipment (pitot heat, wing/prop de-ice).',
+        'Increase engine power to maintain airspeed and prevent stall.',
+        'Monitor airspeed indicator and be aware of potential stall warnings.',
+        'Avoid abrupt maneuvers. Fly the aircraft smoothly.',
+        'If performance is degrading, declare an emergency and inform ATC.',
+        'Plan for a higher-speed approach and landing, as stall speed will be increased.',
+        'Avoid using flaps for landing unless specified by the POH, as it can change stall characteristics.',
+    ]
+  },
+  commFailure: {
+    title: 'Loss of Communications',
+    icon: MicOff,
+    diversions: [
+        { name: 'KPAE - Paine Field', distance: '25 NM', runway: '11,000 ft', fuel: '-250 lbs', ils: true },
+        { name: 'KTIW - Tacoma Narrows', distance: '15 NM', runway: '5,002 ft', fuel: '-150 lbs', ils: true },
+        { name: 'S43 - Harvey Field (non-towered)', distance: '18 NM', runway: '2,671 ft', fuel: '-180 lbs', ils: false },
+    ],
+    checklist: [
+        'Troubleshoot the radio: Check volume, frequency, circuit breakers, and connections.',
+        'Attempt to use a secondary radio or handheld transceiver if available.',
+        'Set transponder to squawk 7600 to alert ATC of radio failure.',
+        'Follow IFR lost comms procedures (AVE-F and MEA) if in IMC.',
+        'If in VMC, remain VMC and land as soon as practicable.',
+        'Monitor for ATC instructions via light gun signals from the control tower.',
+        'Acknowledge light gun signals by rocking wings (day) or flashing nav lights (night).',
+        'Fly a standard traffic pattern and be predictable.',
     ]
   }
 };
