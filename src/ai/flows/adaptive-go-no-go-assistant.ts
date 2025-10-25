@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleSearch} from '@genkit-ai/google-genai';
 
 const AdaptiveGoNoGoAssistantInputSchema = z.object({
   pilotPerformanceData: z.string().describe('Historical performance data of the pilot.'),
@@ -36,14 +37,17 @@ const prompt = ai.definePrompt({
   name: 'adaptiveGoNoGoAssistantPrompt',
   input: {schema: AdaptiveGoNoGoAssistantInputSchema},
   output: {schema: AdaptiveGoNoGoAssistantOutputSchema},
+  tools: [googleSearch],
   prompt: `You are an expert aviation safety analyst. Analyze the following data to provide a personalized risk score (0-100), the top three critical hazards, and a recommendation on whether to proceed with the flight.
+
+Use the web search tool to get more context on weather phenomena, decode and understand the implications of NOTAMs, and research details about the destination airport's complexity, such as typical congestion, challenging approaches, or recent incidents.
 
 Pilot Performance Data: {{{pilotPerformanceData}}}
 Weather Conditions: {{{weatherConditions}}}
 NOTAMs: {{{notams}}}
 Destination Complexity: {{{destinationComplexity}}}
 
-Provide the risk score, top three hazards, and recommendation in the following JSON format:
+Provide the risk score, top three hazards, and a recommendation in the following JSON format:
 {
   "riskScore": number,
   "topHazards": [string, string, string],
