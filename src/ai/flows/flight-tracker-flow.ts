@@ -104,7 +104,7 @@ const trackFlightFlow = ai.defineFlow(
   async (input) => {
     const {output} = await prompt(input);
     if (!output) {
-        throw new Error("Could not retrieve flight data.");
+        throw new Error(`Could not retrieve flight data for ${input.flightNumber}.`);
     }
     return output;
   }

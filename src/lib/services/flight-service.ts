@@ -9,23 +9,19 @@ interface FlightData {
 /**
  * Fetches live flight data from the ADSBexchange API.
  * @param flightNumber The flight number (e.g., "SWA123", "UAL452").
- * @returns The flight data or an error object.
+ * @returns The flight data or throws an error.
  */
 export async function getFlightData(flightNumber: string): Promise<any> {
     const fetch = (await import('node-fetch')).default;
     try {
         const response = await fetch(`${API_URL}/${flightNumber.trim()}`);
         if (!response.ok) {
-            console.error(`API request failed with status ${response.status}: ${response.statusText}`);
-            const errorBody = await response.text();
-            console.error('Error Body:', errorBody);
-            throw new Error(`Network response was not ok. Status: ${response.status}.`);
+            throw new Error(`API request failed with status ${response.status}.`);
         }
         const data = await response.json() as FlightData;
         
         if (!data.ac || data.ac.length === 0) {
-            console.log(`No aircraft data found for flight ${flightNumber}`);
-            return { error: 'No aircraft data found for this flight number.' };
+           throw new Error(`No aircraft data found for flight ${flightNumber}.`);
         }
 
         // Return the first aircraft found for simplicity
@@ -33,6 +29,9 @@ export async function getFlightData(flightNumber: string): Promise<any> {
 
     } catch (error) {
         console.error(`Failed to fetch flight data for ${flightNumber}:`, error);
-        return { error: 'Failed to fetch flight data.' };
+        if (error instanceof Error) {
+            throw error;
+        }
+        throw new Error('Failed to fetch flight data.');
     }
 }
