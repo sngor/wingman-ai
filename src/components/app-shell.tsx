@@ -10,6 +10,7 @@ import {
   RadioTower,
   AlertTriangle,
   Wrench,
+  Map,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -24,6 +25,7 @@ import {
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/flight-tracker', icon: Map, label: 'Flight Tracker' },
   { href: '/go-no-go', icon: ClipboardCheck, label: 'Go/No-Go Assistant' },
   { href: '/atc', icon: RadioTower, label: 'ATC Cross-Reference' },
   { href: '/maintenance', icon: Wrench, label: 'Maintenance Reporter' },

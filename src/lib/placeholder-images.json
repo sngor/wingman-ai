@@ -5,6 +5,12 @@
       "description": "An abstract representation of a flight map",
       "imageUrl": "https://images.unsplash.com/photo-1588366575179-e5cb056efe21?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmxpZ2h0JTIwbWFwfGVufDB8fHx8MTc2MTM3NTA0OXww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "flight map"
+    },
+    {
+      "id": "flight-tracker-map",
+      "description": "A detailed map for flight tracking with a plane icon.",
+      "imageUrl": "https://images.unsplash.com/photo-1650526087824-163941841b52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3b3JsZCUyMG1hcHxlbnwwfHx8fDE3NjEzNDQzNzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "world map"
     }
   ]
 }
