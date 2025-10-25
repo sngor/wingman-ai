@@ -54,3 +54,48 @@ export async function getFlightData(flightNumber: string, apiKey: string): Promi
         throw error;
     }
 }
+
+
+/**
+ * Tests the AviationStack API key by making a lightweight request.
+ * @param apiKey The API key to test.
+ * @returns An object with success status and a message.
+ */
+export async function testAviationStackApiKey(apiKey: string): Promise<{ success: boolean; message: string }> {
+  if (!apiKey) {
+    return { success: false, message: 'API key is empty.' };
+  }
+
+  const params = new URLSearchParams({
+    access_key: apiKey,
+    limit: '1',
+  });
+
+  try {
+    const response = await fetch(`${API_URL}?${params.toString()}`);
+    const data = await response.json();
+
+    if (!response.ok || data.error) {
+      const errorCode = data?.error?.code;
+      if (errorCode === 'invalid_access_key') {
+        return { success: false, message: 'Invalid API Key. Please check the key and try again.' };
+      }
+      if (errorCode === 'inactive_subscription') {
+        return { success: false, message: 'This API key is associated with an inactive subscription.' };
+      }
+       return { success: false, message: data?.error?.message || 'An unknown API error occurred.' };
+    }
+
+    if (data.data) {
+        return { success: true, message: 'Connection successful!' };
+    }
+
+    return { success: false, message: 'API response was not in the expected format.' };
+  } catch (error) {
+    console.error('Failed to test API key:', error);
+    if (error instanceof TypeError) {
+        return { success: false, message: 'A network error occurred. Please check your internet connection.' };
+    }
+    return { success: false, message: 'An unexpected error occurred during the test.' };
+  }
+}
