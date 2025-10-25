@@ -1,7 +1,7 @@
 'use client';
 
 // Using aviationstack.com API. Requires an API key provided from the client.
-const API_URL = 'http://api.aviationstack.com/v1/flights';
+const API_URL = 'https://api.aviationstack.com/v1/flights';
 
 /**
  * Fetches live flight data from the aviationstack.com API using a client-provided key.
