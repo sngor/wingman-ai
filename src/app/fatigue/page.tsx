@@ -18,7 +18,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 const MAX_DATA_COUNT = 20;
-const ANALYSIS_INTERVAL = 5000; // 5 seconds
+const ANALYSIS_INTERVAL = 10000; // 10 seconds
 
 type ChartDataPoint = {
   time: string;
