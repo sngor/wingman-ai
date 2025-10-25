@@ -7,12 +7,11 @@ import { z } from 'zod';
 import { adaptiveGoNoGoAssistant, type AdaptiveGoNoGoAssistantOutput } from '@/ai/flows/adaptive-go-no-go-assistant';
 
 import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertCircle, CheckCircle2, ShieldAlert, Loader2 } from 'lucide-react';
-import { ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { ChartConfig, ChartContainer } from '@/components/ui/chart';
+import { AlertCircle, CheckCircle2, ShieldAlert, Loader2, Info } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 
 const formSchema = z.object({
   pilotPerformanceData: z.string().min(10, { message: 'Please provide more detail about pilot performance.' }),
@@ -20,11 +19,6 @@ const formSchema = z.object({
   notams: z.string().min(10, { message: 'Please provide more detail about NOTAMs.' }),
   destinationComplexity: z.string().min(10, { message: 'Please provide more detail about destination complexity.' }),
 });
-
-const chartConfig = {
-  risk: { label: 'Risk' },
-  safe: { label: 'Safe' },
-} satisfies ChartConfig;
 
 export function AssistantForm() {
   const [result, setResult] = useState<AdaptiveGoNoGoAssistantOutput | null>(null);
@@ -35,8 +29,8 @@ export function AssistantForm() {
     defaultValues: {
       pilotPerformanceData: 'Recent IFR currency, 8 hours in last 30 days. Last flight 3 days ago. Average sleep 7 hours.',
       weatherConditions: 'KLAX 25012G18KT 10SM BKN080 25/15 A2992. Destination METAR: KSFO 24008KT 10SM FEW025 SCT040 18/12 A3001.',
-      notams: 'KSFO RWY 10L/28R closed. Taxiway B closed between B1 and B2.',
-      destinationComplexity: 'KSFO is a high-density airport with complex STARs and potential for marine layer fog.',
+      notams: 'KSFO RWY 10L/28R closed for construction until 2024-12-31 23:59Z. Taxiway B closed between B1 and B2.',
+      destinationComplexity: 'KSFO is a high-density airport with complex STARs and frequent parallel runway operations. Marine layer fog is common, potentially requiring CAT III approaches.',
     },
   });
 
@@ -54,20 +48,22 @@ export function AssistantForm() {
   }
   
   const riskScore = result?.riskScore || 0;
-  const chartData = [{ name: 'risk', value: riskScore, fill: 'hsl(var(--destructive))' }, { name: 'safe', value: 100 - riskScore, fill: 'hsl(var(--secondary))' }];
+  const chartData = [{ name: 'risk', value: riskScore }, { name: 'safe', value: 100 - riskScore }];
+  const riskColor = riskScore > 75 ? 'hsl(var(--destructive))' : riskScore > 40 ? 'hsl(var(--accent))' : 'hsl(var(--primary))';
+
 
   return (
     <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
             name="pilotPerformanceData"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Pilot Performance Data</FormLabel>
+                <FormLabel>Pilot Data</FormLabel>
                 <FormControl>
-                  <Textarea placeholder="e.g., flight hours, recency, fatigue..." {...field} rows={4} />
+                  <Textarea placeholder="e.g., flight hours, recency, fatigue..." {...field} rows={3} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -93,7 +89,7 @@ export function AssistantForm() {
               <FormItem>
                 <FormLabel>NOTAMs</FormLabel>
                 <FormControl>
-                  <Textarea placeholder="e.g., runway closures, navaid outages..." {...field} rows={4} />
+                  <Textarea placeholder="e.g., runway closures, navaid outages..." {...field} rows={3} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -106,13 +102,17 @@ export function AssistantForm() {
               <FormItem>
                 <FormLabel>Destination Complexity</FormLabel>
                 <FormControl>
-                  <Textarea placeholder="e.g., terrain, airspace class, approaches..." {...field} rows={4} />
+                  <Textarea placeholder="e.g., terrain, airspace class, approaches..." {...field} rows={3} />
                 </FormControl>
+                 <FormDescription className="flex items-start gap-2">
+                    <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                    <span>The AI will use web search to enrich its analysis based on your inputs.</span>
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <Button type="submit" disabled={loading}>
+          <Button type="submit" disabled={loading} className="w-full">
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Analyze Risk
           </Button>
@@ -121,10 +121,11 @@ export function AssistantForm() {
 
       <div className="space-y-6">
         {loading && (
-          <div className="flex h-full items-center justify-center rounded-lg border border-dashed">
+          <div className="flex h-full min-h-[500px] items-center justify-center rounded-lg border border-dashed">
             <div className="text-center text-muted-foreground">
               <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin" />
               <p>Analyzing risk profile...</p>
+              <p className="text-xs">This may take a moment.</p>
             </div>
           </div>
         )}
@@ -132,28 +133,36 @@ export function AssistantForm() {
           <div className="space-y-6">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <Card>
-                <CardHeader>
-                  <CardTitle>Risk Score</CardTitle>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base font-medium">Risk Score</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <ChartContainer config={chartConfig} className="mx-auto aspect-square h-48">
-                    <PieChart>
-                      <Pie data={chartData} dataKey="value" nameKey="name" innerRadius={50} outerRadius={70} startAngle={90} endAngle={450}>
-                        {chartData.map((entry, index) => (
-                           <Cell key={`cell-${index}`} fill={entry.fill} />
-                        ))}
-                      </Pie>
-                      <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-3xl font-bold font-headline">{riskScore}</text>
-                    </PieChart>
-                  </ChartContainer>
+                <CardContent className="pb-4">
+                    <div className="h-48 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                                <Pie data={chartData} dataKey="value" nameKey="name" innerRadius="60%" outerRadius="80%" startAngle={90} endAngle={450} paddingAngle={2}>
+                                    <Cell key="cell-risk" fill={riskColor} />
+                                    <Cell key="cell-safe" fill="hsl(var(--muted))" />
+                                </Pie>
+                                <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-4xl font-bold font-headline" style={{fill: riskColor}}>{riskScore}</text>
+                                <text x="50%" y="68%" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">/ 100</text>
+                            </PieChart>
+                        </ResponsiveContainer>
+                    </div>
                 </CardContent>
               </Card>
-              <Card className={riskScore > 50 ? 'border-destructive' : riskScore > 25 ? 'border-yellow-500' : 'border-green-500'}>
-                <CardHeader>
-                  <CardTitle>Recommendation</CardTitle>
+              <Card style={{borderColor: riskColor}}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base font-medium">Recommendation</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center justify-center text-center">
-                  {riskScore > 50 ? <AlertCircle className="h-12 w-12 text-destructive" /> : <CheckCircle2 className="h-12 w-12 text-green-500" />}
+                  {riskScore > 75 ? (
+                    <AlertCircle className="h-12 w-12 text-destructive" />
+                  ) : riskScore > 40 ? (
+                    <AlertCircle className="h-12 w-12 text-accent" />
+                  ) : (
+                    <CheckCircle2 className="h-12 w-12 text-primary" />
+                  )}
                   <p className="mt-4 text-lg font-semibold">{result.recommendation}</p>
                 </CardContent>
               </Card>

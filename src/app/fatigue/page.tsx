@@ -1,14 +1,11 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Eye, Camera, Activity } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid } from '@/components/ui/chart';
+'use client';
 
-const chartData = [
-  { time: '-30min', focus: 88 },
-  { time: '-20min', focus: 85 },
-  { time: '-10min', focus: 72 },
-  { time: 'Now', focus: 65 },
-];
+import { useState, useEffect, useRef } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { BarChart, Eye, Camera, Activity, AlertTriangle } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from '@/components/ui/chart';
+import { useToast } from '@/hooks/use-toast';
 
 const chartConfig = {
   focus: {
@@ -17,19 +14,106 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
+const INITIAL_DATA_COUNT = 10;
+const MAX_DATA_COUNT = 20;
+
 export default function FatiguePage() {
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const { toast } = useToast();
+  const [chartData, setChartData] = useState(() => {
+    return Array.from({ length: INITIAL_DATA_COUNT }, (_, i) => ({
+      time: `-${(INITIAL_DATA_COUNT - i - 1) * 10}s`,
+      focus: Math.floor(Math.random() * 20) + 75,
+    }));
+  });
+  const [showAlert, setShowAlert] = useState(false);
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        console.error('Camera API not available in this browser.');
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Not Supported',
+          description: 'Your browser does not support camera access.',
+        });
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+        setHasCameraPermission(true);
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions to use this feature.',
+        });
+      }
+    };
+
+    getCameraPermission();
+
+    // Cleanup function to stop video stream
+    return () => {
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+        }
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setChartData(prevData => {
+        const lastFocus = prevData[prevData.length - 1].focus;
+        const newFocus = Math.max(
+          40,
+          Math.min(100, lastFocus + (Math.random() - 0.55) * 15)
+        );
+
+        if (newFocus < 65 && !showAlert) {
+          setShowAlert(true);
+        } else if (newFocus >= 70 && showAlert) {
+          setShowAlert(false);
+        }
+
+        const newData = [
+          ...prevData,
+          {
+            time: 'Now',
+            focus: Math.round(newFocus),
+          },
+        ];
+
+        if (newData.length > MAX_DATA_COUNT) {
+          return newData.slice(newData.length - MAX_DATA_COUNT);
+        }
+        return newData;
+      });
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [showAlert]);
+
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Fatigue &amp; Focus Tracker</CardTitle>
           <CardDescription>
-            This feature uses non-intrusive methods to predict fatigue spikes and helps you maintain peak cognitive performance.
+            Using non-intrusive methods to predict fatigue spikes and help maintain peak cognitive performance.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">
-            Using your device's camera (with your explicit permission) or data from a connected wearable, C2P can analyze subtle changes in eye movement, blink rate, and heart rate variability. This data helps predict upcoming fatigue, allowing for proactive mitigation.
+            Using your device's camera (with your permission), C2P can analyze subtle changes in eye movement and blink rate. This data, optionally combined with data from a connected wearable, helps predict upcoming fatigue, allowing for proactive mitigation. Your camera feed is processed locally and never leaves your device.
           </p>
         </CardContent>
       </Card>
@@ -43,10 +127,31 @@ export default function FatiguePage() {
           </CardHeader>
           <CardContent>
             <ChartContainer config={chartConfig} className="h-[250px] w-full">
-              <BarChartComponent data={chartData} accessibilityLayer>
+              <BarChartComponent data={chartData} accessibilityLayer margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                 <CartesianGrid vertical={false} />
-                <XAxis dataKey="time" tickLine={false} tickMargin={10} axisLine={false} />
-                <YAxis hide={true} domain={[0, 100]}/>
+                <XAxis dataKey="time" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value, index) => {
+                    if (index % 2 === 0) return value;
+                    return '';
+                }}/>
+                <YAxis hide={true} domain={[0, 100]} />
+                 <Tooltip
+                    cursor={{ fill: 'hsla(var(--background))' }}
+                    content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                            return (
+                            <div className="rounded-lg border bg-background p-2 shadow-sm">
+                                <div className="grid grid-cols-2 gap-2">
+                                <div className="flex flex-col">
+                                    <span className="text-[0.70rem] uppercase text-muted-foreground">Focus</span>
+                                    <span className="font-bold text-foreground">{payload[0].value}%</span>
+                                </div>
+                                </div>
+                            </div>
+                            )
+                        }
+                        return null
+                    }}
+                />
                 <Bar dataKey="focus" fill="var(--color-focus)" radius={4} />
               </BarChartComponent>
             </ChartContainer>
@@ -57,33 +162,44 @@ export default function FatiguePage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Camera className="text-accent" /> Data Sources
+                <Camera className="text-accent" /> Live Camera Feed
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex items-center justify-around">
-                <div className="text-center text-muted-foreground">
-                    <Eye className="h-10 w-10 mx-auto mb-2"/>
-                    <p>Blink Rate Analysis</p>
-                </div>
-                <div className="text-center text-muted-foreground">
-                    <Activity className="h-10 w-10 mx-auto mb-2"/>
-                    <p>HRV from Wearable</p>
-                </div>
+            <CardContent>
+              <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
+                <video ref={videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
+                {hasCameraPermission === false && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground">
+                        <Camera className="h-10 w-10 mb-2"/>
+                        <p>Camera access denied.</p>
+                        <p className="text-xs">Please enable camera permissions in your browser.</p>
+                    </div>
+                )}
+                 {hasCameraPermission === null && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground">
+                        <Camera className="h-10 w-10 mb-2"/>
+                        <p>Awaiting camera permission...</p>
+                    </div>
+                )}
+              </div>
             </CardContent>
           </Card>
+          
+          {showAlert && (
+            <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Fatigue Alert</AlertTitle>
+                <AlertDescription>
+                    Decreased focus trend detected. Consider mitigation checklist:
+                    <ul className="list-disc pl-5 mt-2">
+                        <li>Perform a cognitive reset task.</li>
+                        <li>Engage in a short hand-flown segment.</li>
+                        <li>Hydrate.</li>
+                    </ul>
+                </AlertDescription>
+            </Alert>
+          )}
 
-           <Alert variant="destructive">
-            <Eye className="h-4 w-4" />
-            <AlertTitle>Fatigue Alert</AlertTitle>
-            <AlertDescription>
-                Decreased focus trend detected. Consider mitigation checklist:
-                <ul className="list-disc pl-5 mt-2">
-                    <li>Perform a cognitive reset task.</li>
-                    <li>Engage in a short hand-flown segment.</li>
-                    <li>Hydrate.</li>
-                </ul>
-            </AlertDescription>
-          </Alert>
         </div>
       </div>
     </div>
