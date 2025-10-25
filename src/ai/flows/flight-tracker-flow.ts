@@ -113,15 +113,6 @@ const getFlightData = ai.defineTool(
 );
 
 
-const prompt = ai.definePrompt({
-    name: 'flightTrackerPrompt',
-    input: { schema: TrackFlightInputSchema },
-    output: { schema: TrackFlightOutputSchema },
-    tools: [getFlightData],
-    prompt: `Get the flight data for the flight number {{{flightNumber}}}.`
-});
-
-
 const trackFlightFlow = ai.defineFlow(
   {
     name: 'trackFlightFlow',
@@ -129,12 +120,9 @@ const trackFlightFlow = ai.defineFlow(
     outputSchema: TrackFlightOutputSchema,
   },
   async (input) => {
-    const response = await prompt(input);
-    const toolResponse = response.toolRequest?.tool?.getFlightData;
-    if (!toolResponse) {
-        throw new Error("Could not retrieve flight data.");
-    }
-    return toolResponse;
+    // Directly call the tool instead of going through the AI model
+    // to avoid hitting rate limits on frequent requests.
+    return getFlightData(input);
   }
 );
 
