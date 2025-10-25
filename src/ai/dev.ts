@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/live-atc-speech-to-text-cross-reference.ts';
+import '@/ai/flows/adaptive-go-no-go-assistant.ts';
+import '@/ai/flows/automated-maintenance-reporter.ts';
