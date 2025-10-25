@@ -15,11 +15,12 @@ import {
   Sidebar,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarInset,
   SidebarHeader,
   SidebarTrigger,
+  SidebarInset,
+  useSidebar,
 } from '@/components/ui/sidebar';
+import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -29,45 +30,59 @@ const navItems = [
   { href: '/fatigue', icon: Eye, label: 'Fatigue Tracker' },
 ];
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+function MainNav() {
+  const pathname = usePathname();
+  const { isOpen } = useSidebar();
+
+  return (
+    <SidebarMenu>
+      <nav className="flex flex-col gap-2 p-4">
+        {navItems.map((item) => (
+          <Link href={item.href} key={item.href}>
+            <SidebarMenuItem
+              isActive={pathname.startsWith(item.href)}
+              tooltip={item.label}
+            >
+              <item.icon className="h-5 w-5" />
+              <span className={cn(!isOpen && "hidden")}>{item.label}</span>
+            </SidebarMenuItem>
+          </Link>
+        ))}
+      </nav>
+    </SidebarMenu>
+  );
+}
+
+function MainHeader() {
   const pathname = usePathname();
   const activeLabel = navItems.find((item) => pathname.startsWith(item.href))?.label || 'Dashboard';
 
   return (
+      <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/90 px-4 backdrop-blur-sm md:h-16 md:px-6">
+        <SidebarTrigger />
+        <h1 className="text-lg font-semibold md:text-xl">{activeLabel}</h1>
+      </header>
+  )
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
     <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader className="p-4">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <Plane className="size-8 text-accent" />
-            <h1 className="text-xl font-bold font-headline">C2P</h1>
-          </Link>
-        </SidebarHeader>
-        <SidebarMenu>
-          {navItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith(item.href)}
-                tooltip={{ children: item.label }}
-              >
-                <Link href={item.href}>
-                  <item.icon />
-                  <span>{item.label}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </Sidebar>
-      <SidebarInset>
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/90 px-4 backdrop-blur-sm md:h-16 md:px-6">
-          <div className="md:hidden">
-            <SidebarTrigger />
-          </div>
-          <h1 className="text-lg font-semibold md:text-xl">{activeLabel}</h1>
-        </header>
-        <main className="flex-1 p-4 md:p-6">{children}</main>
-      </SidebarInset>
+      <div className="flex min-h-screen w-full">
+        <Sidebar>
+          <SidebarHeader>
+            <Link href="/dashboard" className="flex items-center gap-2">
+              <Plane className="size-8 text-accent" />
+              <span className="text-xl font-bold">C2P</span>
+            </Link>
+          </SidebarHeader>
+          <MainNav />
+        </Sidebar>
+        <div className="flex flex-1 flex-col">
+          <MainHeader />
+          <main className="flex-1 p-4 md:p-6">{children}</main>
+        </div>
+      </div>
     </SidebarProvider>
   );
 }

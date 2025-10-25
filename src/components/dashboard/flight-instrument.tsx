@@ -14,7 +14,7 @@ export function FlightInstrument({ icon: Icon, label, value, unit }: FlightInstr
       <CardContent className="flex flex-col items-center justify-center p-4">
         <Icon className="mb-2 h-5 w-5 text-accent" />
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-xl font-bold font-headline">
+        <p className="text-xl font-bold">
           {value}
           <span className="ml-1 text-xs font-normal text-muted-foreground">{unit}</span>
         </p>

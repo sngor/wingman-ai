@@ -121,7 +121,7 @@ export default function WhatIfPage() {
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0 ml-4">
-                  <p className="font-bold font-headline text-lg">{airport.distance}</p>
+                  <p className="font-bold text-lg">{airport.distance}</p>
                   <p className="text-sm text-destructive">{airport.fuel}</p>
                 </div>
               </div>

@@ -140,7 +140,7 @@ export function AssistantForm() {
                                     <Cell key="cell-risk" fill={riskColor} />
                                     <Cell key="cell-safe" fill="hsl(var(--muted))" />
                                 </Pie>
-                                <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-4xl font-bold font-headline" style={{fill: riskColor}}>{riskScore}</text>
+                                <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-4xl font-bold" style={{fill: riskColor}}>{riskScore}</text>
                                 <text x="50%" y="68%" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">/ 100</text>
                             </PieChart>
                         </ResponsiveContainer>
