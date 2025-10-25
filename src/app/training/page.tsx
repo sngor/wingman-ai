@@ -12,6 +12,7 @@ import { Search, BrainCircuit, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { generateTestPrepQuestion, type TestPrepQuestionOutput } from '@/ai/flows/test-prep-flow';
 import { useToast } from '@/hooks/use-toast';
+import { Label } from '@/components/ui/label';
 
 
 const farAimData = [
