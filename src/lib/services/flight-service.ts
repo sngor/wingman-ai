@@ -7,7 +7,6 @@ const API_URL = 'https://api.aviationstack.com/v1/flights';
 interface GetFlightDataParams {
     flightNumber: string;
     apiKey: string;
-    date?: string;
 }
 
 /**
@@ -17,7 +16,7 @@ interface GetFlightDataParams {
  * @param apiKey The user's AviationStack API key.
  * @returns The flight data or null if not found.
  */
-export async function getFlightData({ flightNumber, apiKey, date }: GetFlightDataParams): Promise<any> {
+export async function getFlightData({ flightNumber, apiKey }: GetFlightDataParams): Promise<any> {
     if (!apiKey) {
         throw new Error('AviationStack API key is missing. Please add it in Settings.');
     }
@@ -29,10 +28,6 @@ export async function getFlightData({ flightNumber, apiKey, date }: GetFlightDat
             limit: '1',
         });
         
-        if (date) {
-            params.append('flight_date', date);
-        }
-
         // This fetch call happens on the client.
         const response = await fetch(`${API_URL}?${params.toString()}`);
         

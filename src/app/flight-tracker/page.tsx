@@ -10,14 +10,10 @@ import { getFlightData } from '@/lib/services/flight-service';
 import { useAviationStackApiKey } from '@/hooks/use-aviationstack-api-key';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
 import { FlightInfoCard } from '@/components/flight-tracker/flight-info-card';
-import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
-import { Calendar as CalendarIcon } from 'lucide-react';
 
 
 export default function FlightTrackerPage() {
@@ -27,7 +23,6 @@ export default function FlightTrackerPage() {
   const [trackedFlight, setTrackedFlight] = useState<string | null>(null);
   
   const [flightInput, setFlightInput] = useState('UA2402');
-  const [dateInput, setDateInput] = useState<Date | undefined>(new Date());
 
   const { apiKey } = useAviationStackApiKey();
 
@@ -43,8 +38,7 @@ export default function FlightTrackerPage() {
       try {
         const rawData = await getFlightData({
             flightNumber: trackedFlight, 
-            apiKey, 
-            date: dateInput ? format(dateInput, 'yyyy-MM-dd') : undefined
+            apiKey,
         });
 
         if (rawData) {
@@ -56,7 +50,7 @@ export default function FlightTrackerPage() {
               setProcessedFlightData(null);
           }
         } else {
-          setError(`Could not find flight data for ${trackedFlight}. Please check the flight number and date, then try again.`);
+          setError(`Could not find flight data for ${trackedFlight}. Please check the flight number and try again.`);
           setProcessedFlightData(null);
         }
       } catch (error: any) {
@@ -72,7 +66,7 @@ export default function FlightTrackerPage() {
     interval = setInterval(fetchAndProcessFlightData, 60000); // Refresh every 60 seconds
 
     return () => clearInterval(interval);
-  }, [trackedFlight, apiKey, dateInput]);
+  }, [trackedFlight, apiKey]);
 
   const handleTrackFlight = () => {
     if (flightInput) {
@@ -185,29 +179,15 @@ export default function FlightTrackerPage() {
         <Card>
             <CardHeader>
                 <CardTitle>Track a Flight</CardTitle>
-                <CardDescription>Enter flight details to start tracking live progress.</CardDescription>
+                <CardDescription>Enter a real-time flight number to start tracking.</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-                    <div className="space-y-2 sm:col-span-1">
+                <div className="flex flex-col sm:flex-row gap-4 items-end">
+                    <div className="space-y-2 flex-1">
                         <Label htmlFor="flight-input">Flight Number (e.g. UA2402)</Label>
                         <Input id="flight-input" icon={Plane} placeholder="Flight Number" value={flightInput} onChange={(e) => setFlightInput(e.target.value)} />
                     </div>
-                    <div className="space-y-2 sm:col-span-1">
-                         <Label htmlFor="date-input">Date</Label>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <Button id="date-input" variant="outline" className={cn("w-full justify-start text-left font-normal", !dateInput && "text-muted-foreground")}>
-                                    <CalendarIcon className="mr-2 h-4 w-4" />
-                                    {dateInput ? format(dateInput, "PPP") : <span>Pick a date</span>}
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0">
-                                <Calendar mode="single" selected={dateInput} onSelect={setDateInput} initialFocus />
-                            </PopoverContent>
-                        </Popover>
-                    </div>
-                    <Button onClick={handleTrackFlight} disabled={loading || !flightInput} className="w-full sm:col-span-1">
+                    <Button onClick={handleTrackFlight} disabled={loading || !flightInput} className="w-full sm:w-auto">
                         <Search className="mr-2 h-4 w-4" />
                         Search Flight
                     </Button>
