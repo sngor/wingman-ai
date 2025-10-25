@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -71,7 +72,7 @@ export default function SettingsPage() {
 
   // Reset test status when the API key changes
   const apiKeyInForm = form.watch('apiKey');
-  React.useEffect(() => {
+  useEffect(() => {
     if (apiKeyInForm !== apiKey) {
         setTestStatus('idle');
     }
