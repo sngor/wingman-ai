@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Loader2, Search, AlertTriangle, Settings, Building, Plane } from 'lucide-react';
+import { Loader2, Search, AlertTriangle, Settings, Plane } from 'lucide-react';
 import { processFlightData, type TrackFlightOutput } from '@/ai/flows/flight-tracker-flow';
 import { getFlightData } from '@/lib/services/flight-service';
 import { useAviationStackApiKey } from '@/hooks/use-aviationstack-api-key';
@@ -26,7 +26,6 @@ export default function FlightTrackerPage() {
   const [error, setError] = useState<string | null>(null);
   const [trackedFlight, setTrackedFlight] = useState<string | null>(null);
   
-  const [airlineInput, setAirlineInput] = useState('');
   const [flightInput, setFlightInput] = useState('UA2402');
   const [dateInput, setDateInput] = useState<Date | undefined>(new Date());
 
@@ -45,7 +44,6 @@ export default function FlightTrackerPage() {
         const rawData = await getFlightData({
             flightNumber: trackedFlight, 
             apiKey, 
-            airlineName: airlineInput, 
             date: dateInput ? format(dateInput, 'yyyy-MM-dd') : undefined
         });
 
@@ -58,7 +56,7 @@ export default function FlightTrackerPage() {
               setProcessedFlightData(null);
           }
         } else {
-          setError(`Could not find flight data for ${trackedFlight}. Please check the flight number, airline, and date, then try again.`);
+          setError(`Could not find flight data for ${trackedFlight}. Please check the flight number and date, then try again.`);
           setProcessedFlightData(null);
         }
       } catch (error: any) {
@@ -74,7 +72,7 @@ export default function FlightTrackerPage() {
     interval = setInterval(fetchAndProcessFlightData, 60000); // Refresh every 60 seconds
 
     return () => clearInterval(interval);
-  }, [trackedFlight, apiKey, airlineInput, dateInput]);
+  }, [trackedFlight, apiKey, dateInput]);
 
   const handleTrackFlight = () => {
     if (flightInput) {
@@ -190,16 +188,12 @@ export default function FlightTrackerPage() {
                 <CardDescription>Enter flight details to start tracking live progress.</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-                    <div className="space-y-2">
-                        <Label htmlFor="airline-input">Airline (e.g. United Airlines)</Label>
-                        <Input id="airline-input" icon={Building} placeholder="Airline Name" value={airlineInput} onChange={(e) => setAirlineInput(e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div className="space-y-2 sm:col-span-1">
                         <Label htmlFor="flight-input">Flight Number (e.g. UA2402)</Label>
                         <Input id="flight-input" icon={Plane} placeholder="Flight Number" value={flightInput} onChange={(e) => setFlightInput(e.target.value)} />
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-2 sm:col-span-1">
                          <Label htmlFor="date-input">Date</Label>
                         <Popover>
                             <PopoverTrigger asChild>
@@ -213,7 +207,7 @@ export default function FlightTrackerPage() {
                             </PopoverContent>
                         </Popover>
                     </div>
-                    <Button onClick={handleTrackFlight} disabled={loading || !flightInput} className="w-full lg:w-auto">
+                    <Button onClick={handleTrackFlight} disabled={loading || !flightInput} className="w-full sm:col-span-1">
                         <Search className="mr-2 h-4 w-4" />
                         Search Flight
                     </Button>
