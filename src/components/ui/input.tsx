@@ -2,9 +2,10 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { LucideProps } from "lucide-react";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  icon?: React.ElementType;
+  icon?: React.ForwardRefExoticComponent<Omit<LucideProps, "ref"> & React.RefAttributes<SVGSVGElement>>;
 }
 
 

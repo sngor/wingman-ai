@@ -11,7 +11,7 @@ interface FlightInfoCardProps {
     flightData: TrackFlightOutput;
 }
 
-const formatTime = (time: string | null) => {
+const formatTime = (time: string | null | undefined) => {
     if (!time) return 'N/A';
     try {
         return format(parseISO(time), 'HH:mm:ss');
@@ -68,8 +68,8 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
                     <CardTitle className="text-lg font-semibold">Aircraft Details</CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                    <InfoBlock label="Type" value={aircraft.type} icon={Plane}/>
-                    <InfoBlock label="Registration" value={aircraft.registration} icon={Tag} />
+                    <InfoBlock label="Type" value={aircraft.type || 'N/A'} icon={Plane}/>
+                    <InfoBlock label="Registration" value={aircraft.registration || 'N/A'} icon={Tag} />
                     <InfoBlock label="IATA" value={aircraft.iata || 'N/A'} />
                     <InfoBlock label="ICAO" value={aircraft.icao || 'N/A'} />
                     <InfoBlock label="ICAO24" value={aircraft.icao24 || 'N/A'} />

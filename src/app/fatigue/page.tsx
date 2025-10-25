@@ -51,7 +51,6 @@ export default function FatiguePage() {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getTracks().forEach(track => track.stop());
       videoRef.current.srcObject = null;
-      setHasCameraPermission(null);
     }
     stopAnalysis();
   }, [stopAnalysis]);
