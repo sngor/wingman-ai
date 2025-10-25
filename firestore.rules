@@ -1,0 +1,90 @@
+/**
+ * @file Firebase Security Rules for Cognitive Co-Pilot (C2P) application.
+ *
+ * @description This ruleset enforces a strict user-ownership model for both user accounts and user profiles.
+ * All data is nested under /userAccounts/{userAccountId} and /userProfiles/{userProfileId},
+ * where {userAccountId} and {userProfileId} MUST match the authenticated user's UID.
+ *
+ * Data Structure:
+ * - /userAccounts/{userAccountId}: Stores user account information, linked to an external authentication provider.
+ * - /userProfiles/{userProfileId}: Stores additional user profile information.
+ *
+ * Key Security Decisions:
+ * - Users can only access their own account and profile data.
+ * - Listing of user accounts and profiles is restricted to prevent unauthorized data access.
+ * - The 'id' field in both UserAccount and UserProfile MUST match the document ID to enforce path-based ownership and prevent unauthorized data creation/modification.
+ *
+ * Denormalization for Authorization:
+ * - The 'id' field within both the UserAccount and UserProfile documents is used to ensure that the authenticated user's UID matches the document ID.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user account information. Only the authenticated user can read, create, update, or delete their own account.
+     * @path /userAccounts/{userAccountId}
+     * @allow (create) - User with UID 'user123' can create a new account with id: 'user123'.
+     * @allow (get, update, delete) - User with UID 'user123' can read, update, or delete their account with id: 'user123'.
+     * @deny (create) - User with UID 'user456' cannot create an account with id: 'user123'.
+     * @deny (get, update, delete) - User with UID 'user456' cannot read, update, or delete account with id: 'user123'.
+     * @principle Enforces document ownership based on the userAccountId.
+     */
+    match /userAccounts/{userAccountId} {
+      // Helper function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the user is the owner of the account
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
+
+      // Helper function to check if the user is the existing owner of the account
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userAccountId);
+      allow list: if false;
+
+      allow create: if isOwner(userAccountId) && request.resource.data.id == userAccountId;
+      allow update: if isExistingOwner(userAccountId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userAccountId);
+    }
+
+    /**
+     * @description Controls access to user profile information. Only the authenticated user can read, create, update, or delete their own profile.
+     * @path /userProfiles/{userProfileId}
+     * @allow (create) - User with UID 'user123' can create a new profile with id: 'user123'.
+     * @allow (get, update, delete) - User with UID 'user123' can read, update, or delete their profile with id: 'user123'.
+     * @deny (create) - User with UID 'user456' cannot create a profile with id: 'user123'.
+     * @deny (get, update, delete) - User with UID 'user456' cannot read, update, or delete profile with id: 'user123'.
+     * @principle Enforces document ownership based on the userProfileId.
+     */
+    match /userProfiles/{userProfileId} {
+      // Helper function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the user is the owner of the profile
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
+
+      // Helper function to check if the user is the existing owner of the profile
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userProfileId);
+      allow list: if false;
+
+      allow create: if isOwner(userProfileId) && request.resource.data.id == userProfileId;
+      allow update: if isExistingOwner(userProfileId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userProfileId);
+    }
+  }
+}

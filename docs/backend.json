@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "UserAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAccount",
+      "type": "object",
+      "description": "Stores user account information, linked to an external authentication provider (e.g., Google).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user account."
+        },
+        "externalAuthProvider": {
+          "type": "string",
+          "description": "The name of the external authentication provider (e.g., 'Google')."
+        },
+        "externalId": {
+          "type": "string",
+          "description": "The user's unique identifier from the external authentication provider."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's display name (e.g., as provided by Google)."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserAccount 1:1 UserProfile)"
+        }
+      },
+      "required": [
+        "id",
+        "externalAuthProvider",
+        "externalId",
+        "email",
+        "displayName",
+        "userProfileId"
+      ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Stores additional user profile information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL of the user's profile picture.",
+          "format": "uri"
+        },
+        "preferredUnits": {
+          "type": "string",
+          "description": "The users preferred units of measurement."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/userAccounts/{userAccountId}",
+        "definition": {
+          "entityName": "UserAccount",
+          "schema": {
+            "$ref": "#/backend/entities/UserAccount"
+          },
+          "description": "Stores user account information. The 'userAccountId' MUST match the Firebase Auth UID for path-based ownership. This enforces that only the user can read/write their own account. Includes the userProfileId for referencing the associated profile.",
+          "params": [
+            {
+              "name": "userAccountId",
+              "description": "The unique ID of the user account, matching the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{userProfileId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. The 'userProfileId' MUST match the Firebase Auth UID for path-based ownership. This enforces that only the user can read/write their own profile.",
+          "params": [
+            {
+              "name": "userProfileId",
+              "description": "The unique ID of the user profile, matching the Firebase Auth UID."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed to support user authentication with Google and manage user profiles and accounts for the Cognitive Co-Pilot (C2P) application. It prioritizes authorization independence and clarity, ensuring secure and scalable access control. The structure also provides paths for managing data display. \n\nKey design choices and justifications:\n\n1.  User Authentication and Profiles:\n    *   User accounts are stored in the `/userAccounts/{userAccountId}` collection. Each document contains core account information (external auth provider, external ID, email, display name) and a reference to the associated user profile.\n    *   User profiles are stored in the `/userProfiles/{userProfileId}` collection. This separation allows for independent management of account and profile data.\n\n2.  Authorization Independence:\n    *   The design relies on path-based ownership for user accounts and profiles (`/userAccounts/{userAccountId}` and `/userProfiles/{userProfileId}`).  Authorization rules can directly check `request.auth.uid == userAccountId` or `request.auth.uid == userProfileId` without needing to read parent documents.\n\n3.  Security Rules Support (QAPs):\n    *   List operations are secured by ensuring that only the authenticated user can access their own profile and account data.\n\n4. Data Display: \n    * Real-time data display can be streamed from flight data (via connected avionics or EFB data input) in the paths specified. \n\n5. Future Considerations:\n    *   The structure is extensible to accommodate other app requirements. For example, collections for flight logs, maintenance records, or AI-generated data can be added under the `/users/{userId}` path or at the top level, depending on access control requirements."
+  }
+}
