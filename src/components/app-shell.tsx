@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   Wrench,
   Map,
+  ListChecks,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -27,6 +28,7 @@ const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/flight-tracker', icon: Map, label: 'Flight Tracker' },
   { href: '/go-no-go', icon: ClipboardCheck, label: 'Go/No-Go Assistant' },
+  { href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { href: '/atc', icon: RadioTower, label: 'ATC Cross-Reference' },
   { href: '/maintenance', icon: Wrench, label: 'Maintenance Reporter' },
   { href: '/what-if', icon: AlertTriangle, label: 'Scenario Planner' },
