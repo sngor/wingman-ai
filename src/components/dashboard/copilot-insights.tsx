@@ -1,41 +1,43 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { ShieldAlert, CloudDrizzle, Info } from 'lucide-react';
+'use client';
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AssistantForm } from '@/components/go-no-go/assistant-form';
+import { CrossReferenceTool } from '@/components/atc/cross-reference-tool';
+import { ReporterTool } from '@/components/maintenance/reporter-tool';
 
 export function CopilotInsights() {
   return (
-    <Card>
+    <Card className="h-full flex flex-col">
       <CardHeader>
-        <CardTitle>C2P Insights</CardTitle>
+        <CardTitle>C2P Co-Pilot</CardTitle>
+        <CardDescription>
+          Your suite of AI-powered analysis and reporting tools.
+        </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <Alert variant="destructive">
-          <ShieldAlert className="h-4 w-4" />
-          <AlertTitle>Watchdog Alert: Flaps</AlertTitle>
-          <AlertDescription>
-            Approach flaps not set. Altitude below 1500 ft AGL.
-          </AlertDescription>
-        </Alert>
-
-        <Alert>
-          <CloudDrizzle className="h-4 w-4 text-accent" />
-          <AlertTitle>Weather Update</AlertTitle>
-          <AlertDescription>
-            Destination METAR updated. Moderate turbulence reported below 8,000 ft.
-          </AlertDescription>
-        </Alert>
-
-        <Alert>
-          <Info className="h-4 w-4 text-accent" />
-          <AlertTitle>Procedural Reminder</AlertTitle>
-          <AlertDescription>
-            ILS frequency for RWY 28R at destination is 110.3 MHz.
-          </AlertDescription>
-        </Alert>
-
-        <div className="pt-4 text-center text-sm text-muted-foreground">
-          <p>All systems nominal. Monitoring...</p>
-        </div>
+      <CardContent className="flex-1 flex flex-col">
+        <Tabs defaultValue="go-no-go" className="flex-1 flex flex-col">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="go-no-go">Go/No-Go</TabsTrigger>
+            <TabsTrigger value="atc">ATC</TabsTrigger>
+            <TabsTrigger value="maint">Maintenance</TabsTrigger>
+          </TabsList>
+          <TabsContent value="go-no-go" className="flex-1 overflow-y-auto mt-4">
+            <AssistantForm />
+          </TabsContent>
+          <TabsContent value="atc" className="flex-1 overflow-y-auto mt-4">
+            <CrossReferenceTool />
+          </TabsContent>
+          <TabsContent value="maint" className="flex-1 overflow-y-auto mt-4">
+            <ReporterTool />
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );
