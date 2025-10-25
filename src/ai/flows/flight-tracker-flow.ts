@@ -10,7 +10,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { googleSearch } from '@genkit-ai/google-genai';
 
 const TrackFlightInputSchema = z.object({
   flightNumber: z.string().describe('The flight number to track (e.g., UA452).'),
@@ -55,14 +54,11 @@ const prompt = ai.definePrompt(
       name: 'trackFlightPrompt',
       input: { schema: TrackFlightInputSchema },
       output: { schema: TrackFlightOutputSchema },
-      tools: [googleSearch],
-      prompt: `You are an AI assistant with access to real-time flight tracking data.
+      prompt: `You are an AI assistant that provides real-time flight tracking data from flightaware.com.
 
 Your task is to find the current information for flight {{{flightNumber}}} and provide the data in the required JSON format.
 
-Use the googleSearch tool to find live data from flightaware.com for the given flight number. For example, search for "flightaware.com live flight status {{{flightNumber}}}".
-
-From the search results, extract the following details:
+From flightaware.com, extract the following details:
 1.  **Flight Number**: The flight number provided.
 2.  **Origin**: Airport code, city, and approximate coordinates.
 3.  **Destination**: Airport code, city, and approximate coordinates.
