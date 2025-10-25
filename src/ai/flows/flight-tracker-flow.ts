@@ -105,10 +105,10 @@ export async function trackFlight(input: TrackFlightInput): Promise<TrackFlightO
         ...result.telemetry,
         latitude: flightData.live?.latitude || result.origin.lat,
         longitude: flightData.live?.longitude || result.origin.lon,
-        altitude: flightData.live?.altitude * 3.28084 || 0, // meters to feet
-        speed: flightData.live?.speed_horizontal * 0.54 || 0, // km/h to knots
+        altitude: (flightData.live?.altitude || 0) * 3.28084, // meters to feet
+        speed: (flightData.live?.speed_horizontal || 0) * 0.54, // km/h to knots
         heading: flightData.live?.direction || 0,
-        vSpeed: flightData.live?.speed_vertical * 196.85 || 0, // m/s to fpm
+        vSpeed: (flightData.live?.speed_vertical || 0) * 196.85, // m/s to fpm
         progress,
     }
   };

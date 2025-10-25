@@ -13,7 +13,7 @@ export async function getFlightData(flightNumber: string): Promise<any> {
 
     if (!accessKey || accessKey === 'YOUR_AVIATIONSTACK_API_KEY') {
         console.error('AviationStack API key is missing. Please add it to your .env file.');
-        throw new Error('AviationStack API key is missing.');
+        throw new Error('AviationStack API key is missing. Please sign up for a free key at aviationstack.com and add it to the .env file.');
     }
 
     const fetch = (await import('node-fetch')).default;

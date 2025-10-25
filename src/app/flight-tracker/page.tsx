@@ -77,10 +77,15 @@ export default function FlightTrackerPage() {
       setError(null);
       try {
         const data = await trackFlight({ flightNumber: trackedFlight });
-        setFlightData(data);
-      } catch (error) {
+        if (data) {
+          setFlightData(data);
+        } else {
+          setError(`Could not find flight data for ${trackedFlight}. Please check the flight number and try again.`);
+          setFlightData(null); // Clear old data on error
+        }
+      } catch (error: any) {
         console.error("Failed to fetch flight data:", error);
-        setError(`Could not find flight data for ${trackedFlight}. Please check the flight number and try again.`);
+        setError(error.message || `An error occurred while tracking ${trackedFlight}.`);
         setFlightData(null); // Clear old data on error
       } finally {
         setLoading(false);
@@ -88,7 +93,7 @@ export default function FlightTrackerPage() {
     }
 
     fetchFlightData();
-    interval = setInterval(fetchFlightData, 30000); // Refresh every 30 seconds
+    interval = setInterval(fetchFlightData, 60000); // Refresh every 60 seconds
 
     return () => clearInterval(interval);
   }, [trackedFlight]);
@@ -97,6 +102,7 @@ export default function FlightTrackerPage() {
     if (flightInput) {
       setTrackedFlight(flightInput.toUpperCase());
       setFlightData(null);
+      setError(null);
     }
   };
   
@@ -117,7 +123,7 @@ export default function FlightTrackerPage() {
     if (error) {
         return (
             <div className="flex h-full w-full items-center justify-center col-span-full">
-                <Card className="border-destructive">
+                <Card className="border-destructive bg-destructive/10">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><AlertTriangle className="text-destructive"/> Flight Not Found</CardTitle>
                     </CardHeader>
@@ -151,14 +157,14 @@ export default function FlightTrackerPage() {
       latMax: 90,
     };
     
-    const interpolatedPosition = interpolateGreatCircle(
-        origin.lat, origin.lon,
-        destination.lat, destination.lon,
-        telemetry.progress / 100
-    );
+    // Use live telemetry if available, otherwise interpolate
+    const planePosition = {
+        lat: telemetry.latitude !== 0 ? telemetry.latitude : interpolateGreatCircle(origin.lat, origin.lon, destination.lat, destination.lon, telemetry.progress / 100).lat,
+        lon: telemetry.longitude !== 0 ? telemetry.longitude : interpolateGreatCircle(origin.lat, origin.lon, destination.lat, destination.lon, telemetry.progress / 100).lon,
+    }
 
-    const planeX = ((interpolatedPosition.lon - mapBounds.lonMin) / (mapBounds.lonMax - mapBounds.lonMin)) * mapWidth;
-    const planeY = ((mapBounds.latMax - interpolatedPosition.lat) / (mapBounds.latMax - mapBounds.latMin)) * mapHeight;
+    const planeX = ((planePosition.lon - mapBounds.lonMin) / (mapBounds.lonMax - mapBounds.lonMin)) * mapWidth;
+    const planeY = ((mapBounds.latMax - planePosition.lat) / (mapBounds.latMax - mapBounds.latMin)) * mapHeight;
 
 
     return (
@@ -186,7 +192,7 @@ export default function FlightTrackerPage() {
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent" />
                     <div className="absolute inset-0" style={{ left: `${planeX}%`, top: `${planeY}%`, transform: 'translate(-50%, -50%)' }}>
-                        <Plane className="h-8 w-8 text-white drop-shadow-lg" style={{transform: `rotate(${planeRotation}deg)`}}/>
+                        <Plane className="h-8 w-8 text-accent drop-shadow-lg" style={{transform: `rotate(${planeRotation}deg)`}}/>
                     </div>
                     </div>
                 </CardContent>
