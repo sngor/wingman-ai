@@ -13,12 +13,13 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleSearch} from '@genkit-ai/google-genai';
 
 const AutomatedMaintenanceReportInputSchema = z.object({
   voiceRecordingDataUri: z
     .string()
     .describe(
-      'A voice recording of the discrepancy or squawk, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' 
+      'A voice recording of the discrepancy or squawk, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
     ),
 });
 export type AutomatedMaintenanceReportInput = z.infer<typeof AutomatedMaintenanceReportInputSchema>;
@@ -38,11 +39,14 @@ const prompt = ai.definePrompt({
   name: 'automatedMaintenanceReportPrompt',
   input: {schema: AutomatedMaintenanceReportInputSchema},
   output: {schema: AutomatedMaintenanceReportOutputSchema},
+  tools: [googleSearch],
   prompt: `You are an expert aviation maintenance technician.
 
 You will receive a voice recording of a pilot describing a discrepancy or squawk with their aircraft.
 
 Your task is to transcribe the recording, categorize the severity of the issue based on aviation regulations (MEL/CDL), and automatically format a professional, electronic maintenance write-up that is immediately available to ground maintenance crew upon landing. The maintenance report should be detailed and easy to understand for the maintenance crew.
+
+Use the web search tool to find the most up-to-date information for troubleshooting and repair procedures.
 
 Here is the voice recording: {{media url=voiceRecordingDataUri}}
 `,
