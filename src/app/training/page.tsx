@@ -54,7 +54,7 @@ function Flashcard({ question, answer, isLoading }: FlashcardProps) {
     }
 
     return (
-      <div className="[perspective:1000px] min-h-[14rem]" onClick={() => setIsFlipped(!isFlipped)}>
+      <div className="[perspective:1000px] h-56 w-full" onClick={() => setIsFlipped(!isFlipped)}>
         <div className={cn("relative h-full w-full rounded-lg shadow-md transition-transform duration-500 [transform-style:preserve-3d]", isFlipped && "[transform:rotateY(180deg)]")}>
           <div className="absolute inset-0 flex items-center justify-center rounded-lg border bg-card p-6 text-center [backface-visibility:hidden]">
             <div>
