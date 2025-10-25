@@ -41,19 +41,23 @@ export async function getFlightData({ flightNumber, apiKey, airlineName, date }:
         const response = await fetch(`${API_URL}?${params.toString()}`);
         
         if (!response.ok) {
-            // aviationstack API returns error details in the body
-            const errorData = await response.json();
-            console.error('AviationStack API error:', errorData);
+            let message = `API request failed with status ${response.status}.`;
+            try {
+                const errorData = await response.json();
+                console.error('AviationStack API error:', errorData);
+                 if (errorData?.error?.message) {
+                    message = errorData.error.message;
+                 }
+            } catch (e) {
+                // If parsing JSON fails, use the status text.
+                message = response.statusText || message;
+                console.error('AviationStack API error could not be parsed as JSON.', {status: response.status, statusText: response.statusText});
+            }
 
             if (response.status === 404) {
                 return null;
             }
-             if (response.status === 422) { // Unprocessable entity, often validation error
-                const message = errorData?.error?.message || `The request could not be processed. Check your inputs.`;
-                 throw new Error(message);
-            }
-
-            const message = errorData?.error?.message || `API request failed with status ${response.status}.`;
+            
             throw new Error(message);
         }
 
@@ -71,7 +75,7 @@ export async function getFlightData({ flightNumber, apiKey, airlineName, date }:
         console.error(`Failed to fetch flight data for ${flightNumber}:`, error);
         // Re-throwing the error to be handled by the caller.
         if (error instanceof TypeError) {
-            return { success: false, message: 'A network error occurred. If you are on a free plan, it may not support HTTPS. Check your internet connection.' };
+            throw new Error('A network error occurred. If you are on a free plan, it may not support HTTPS. Check your internet connection.');
         }
         throw error;
     }
