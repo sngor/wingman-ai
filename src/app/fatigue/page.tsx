@@ -3,10 +3,12 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Camera, AlertTriangle } from 'lucide-react';
+import { BarChart, Camera, AlertTriangle, VideoOff } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, ChartTooltip } from '@/components/ui/chart';
 import { useToast } from '@/hooks/use-toast';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 const chartConfig = {
   focus: {
@@ -20,6 +22,7 @@ const MAX_DATA_COUNT = 20;
 
 export default function FatiguePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [isCameraEnabled, setIsCameraEnabled] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
   const [chartData, setChartData] = useState(() => {
@@ -56,6 +59,7 @@ export default function FatiguePage() {
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
+        setIsCameraEnabled(false);
         toast({
           variant: 'destructive',
           title: 'Camera Access Denied',
@@ -64,15 +68,25 @@ export default function FatiguePage() {
       }
     };
 
-    getCameraPermission();
-
-    return () => {
+    const stopCamera = () => {
         if (videoRef.current && videoRef.current.srcObject) {
             const stream = videoRef.current.srcObject as MediaStream;
             stream.getTracks().forEach(track => track.stop());
+            videoRef.current.srcObject = null;
+            setHasCameraPermission(null);
         }
     }
-  }, [toast]);
+
+    if (isCameraEnabled) {
+      getCameraPermission();
+    } else {
+      stopCamera();
+    }
+
+    return () => {
+      stopCamera();
+    }
+  }, [isCameraEnabled, toast]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -133,22 +147,38 @@ export default function FatiguePage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Camera className="text-accent" /> Live Camera Feed
-            </CardTitle>
+             <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                <Camera className="text-accent" /> Live Camera Feed
+                </CardTitle>
+                <div className="flex items-center space-x-2">
+                    <Switch
+                        id="camera-toggle"
+                        checked={isCameraEnabled}
+                        onCheckedChange={setIsCameraEnabled}
+                    />
+                    <Label htmlFor="camera-toggle">{isCameraEnabled ? 'On' : 'Off'}</Label>
+                </div>
+            </div>
             <CardDescription>Your camera is used for local analysis.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
               <video ref={videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
-              {hasCameraPermission === false && (
+              {!isCameraEnabled && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
+                    <VideoOff className="h-10 w-10 mb-2"/>
+                    <p>Camera is off.</p>
+                </div>
+              )}
+              {isCameraEnabled && hasCameraPermission === false && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
                       <Camera className="h-10 w-10 mb-2"/>
                       <p>Camera access denied.</p>
                       <p className="text-xs">Please enable camera permissions in your browser.</p>
                   </div>
               )}
-               {hasCameraPermission === null && (
+               {isCameraEnabled && hasCameraPermission === null && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
                       <Camera className="h-10 w-10 mb-2"/>
                       <p>Awaiting camera permission...</p>
