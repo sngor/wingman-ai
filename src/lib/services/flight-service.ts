@@ -44,14 +44,12 @@ export async function getFlightData({ flightNumber, apiKey, airlineName, date }:
             let message = `API request failed with status ${response.status}.`;
             try {
                 const errorData = await response.json();
-                console.error('AviationStack API error:', errorData);
                  if (errorData?.error?.message) {
                     message = errorData.error.message;
                  }
             } catch (e) {
                 // If parsing JSON fails, use the status text.
                 message = response.statusText || message;
-                console.error('AviationStack API error could not be parsed as JSON.', {status: response.status, statusText: response.statusText});
             }
 
             if (response.status === 404) {
