@@ -1,3 +1,4 @@
+
 // Using a free, public API from ADSBexchange. No API key required.
 const API_URL = 'https://api.adsb.lol/v2/flight';
 
@@ -16,6 +17,9 @@ export async function getFlightData(flightNumber: string): Promise<any> {
     try {
         const response = await fetch(`${API_URL}/${flightNumber.trim()}`);
         if (!response.ok) {
+            if (response.status === 404) {
+                 throw new Error(`No aircraft data found for flight ${flightNumber}.`);
+            }
             throw new Error(`API request failed with status ${response.status}.`);
         }
         const data = await response.json() as FlightData;
