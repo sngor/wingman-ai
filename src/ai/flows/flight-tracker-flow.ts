@@ -9,8 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-import { googleSearch } from '@genkit-ai/google-genai/plugins';
+import { z } from 'zod';
 
 const TrackFlightInputSchema = z.object({
   flightNumber: z.string().describe('The flight number to track (e.g., UA452).'),
@@ -55,10 +54,7 @@ const prompt = ai.definePrompt(
       name: 'trackFlightPrompt',
       input: { schema: TrackFlightInputSchema },
       output: { schema: TrackFlightOutputSchema },
-      tools: [googleSearch],
       prompt: `You are a flight data specialist. Your task is to find the real-time status and telemetry for the flight number {{{flightNumber}}}.
-
-    Use the googleSearch tool to find the most accurate and up-to-date information possible. Search for terms like "live status of flight {{{flightNumber}}}" or "{{{flightNumber}}} flight tracker".
 
     From the search results, extract the following information:
     1.  **Flight Number**: The flight number provided.
