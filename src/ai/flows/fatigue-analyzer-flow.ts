@@ -10,7 +10,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-export const FatigueAnalysisInputSchema = z.object({
+const FatigueAnalysisInputSchema = z.object({
   imageDataUri: z
     .string()
     .describe(
@@ -19,7 +19,7 @@ export const FatigueAnalysisInputSchema = z.object({
 });
 export type FatigueAnalysisInput = z.infer<typeof FatigueAnalysisInputSchema>;
 
-export const FatigueAnalysisOutputSchema = z.object({
+const FatigueAnalysisOutputSchema = z.object({
   focusScore: z
     .number()
     .min(0)
