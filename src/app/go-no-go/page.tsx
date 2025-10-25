@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 export default function GoNoGoPage() {
   return (
-    <Card>
+    <Card className="w-full max-w-6xl mx-auto">
       <CardHeader>
         <CardTitle>Adaptive Go/No-Go Assistant</CardTitle>
         <CardDescription>

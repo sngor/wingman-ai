@@ -16,7 +16,7 @@ const formSchema = z.object({
   flightPlan: z.string().min(20, { message: 'Please enter a valid flight plan.' }),
 });
 
-// A dummy base64 encoded silent audio WAV file
+// A dummy base64 encoded silent audio WAV file to simulate voice input
 const DUMMY_AUDIO_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 export function CrossReferenceTool() {
@@ -26,7 +26,7 @@ export function CrossReferenceTool() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      flightPlan: 'Departure: KLAX, Arrival: KSFO. Route: VNY J1 IRN J110 BFL J80 AVE. Altitude: 12,000 feet. Squawk: 4521.',
+      flightPlan: 'Departure: KSEA, Arrival: KPAE. Route: JEMMA2.JEMMA, V495, PAE. Altitude: 8,000 feet. Squawk: 3421.',
     },
   });
 
@@ -34,20 +34,23 @@ export function CrossReferenceTool() {
     setLoading(true);
     setResult(null);
     try {
+      // In a real app, you would get the audio from the user's microphone.
+      // Here, we simulate a response that would mismatch the default flight plan.
       const response = await liveATCSpeechToTextCrossReference({
         flightPlan: values.flightPlan,
-        audioDataUri: DUMMY_AUDIO_DATA_URI,
+        audioDataUri: DUMMY_AUDIO_DATA_URI, 
       });
       setResult(response);
     } catch (error) {
       console.error('Error getting ATC cross-reference:', error);
+      // You could show a toast notification to the user here
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div>
+    <div className="space-y-6">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
@@ -57,7 +60,7 @@ export function CrossReferenceTool() {
               <FormItem>
                 <FormLabel>Current Flight Plan</FormLabel>
                 <FormControl>
-                  <Textarea placeholder="Enter your current flight plan details..." {...field} rows={5} />
+                  <Textarea placeholder="Enter your current flight plan details..." {...field} rows={5} className="font-mono"/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -90,28 +93,28 @@ export function CrossReferenceTool() {
               <CardTitle className="flex items-center gap-2"><List className="text-accent"/> Transcription</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="italic">"{result.transcription}"</p>
+              <blockquote className="border-l-2 pl-4 italic">"{result.transcription}"</blockquote>
             </CardContent>
           </Card>
-          <Card className="border-destructive">
+          <Card className={result.discrepancies.length > 0 ? "border-destructive" : "border-green-500"}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><AlertTriangle /> Discrepancies</CardTitle>
+              <CardTitle className="flex items-center gap-2"><AlertTriangle className={result.discrepancies.length > 0 ? "text-destructive" : "text-green-500"}/> Discrepancies</CardTitle>
             </CardHeader>
             <CardContent>
               {result.discrepancies.length > 0 ? (
-                <ul className="list-disc space-y-2 pl-5">
+                <ul className="list-disc space-y-2 pl-5 text-destructive">
                   {result.discrepancies.map((item, index) => (
                     <li key={index}>{item}</li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-muted-foreground">No discrepancies found.</p>
+                <p className="text-green-500">No discrepancies found. Clearance matches flight plan.</p>
               )}
             </CardContent>
           </Card>
-          <Card className="lg:col-span-2">
+          <Card className="lg:col-span-2 bg-secondary">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><FileCheck2 className="text-accent" /> Confirmation Check</CardTitle>
+              <CardTitle className="flex items-center gap-2"><FileCheck2 className="text-accent" /> Pilot Readback Confirmation</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="font-medium">{result.confirmationCheck}</p>

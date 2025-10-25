@@ -4,26 +4,39 @@ import { useState } from 'react';
 import { automatedMaintenanceReport, type AutomatedMaintenanceReportOutput } from '@/ai/flows/automated-maintenance-reporter';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mic, Loader2, FileText } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Mic, Loader2, FileText, HardHat } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
-// A dummy base64 encoded silent audio WAV file
+// A dummy base64 encoded silent audio WAV file to simulate voice input
 const DUMMY_AUDIO_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 export function ReporterTool() {
   const [result, setResult] = useState<AutomatedMaintenanceReportOutput | null>(null);
   const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
 
   async function generateReport() {
     setLoading(true);
     setResult(null);
     try {
+      // In a real app, you would capture audio from the microphone
+      // and convert it to a data URI.
       const response = await automatedMaintenanceReport({
         voiceRecordingDataUri: DUMMY_AUDIO_DATA_URI,
       });
       setResult(response);
+      toast({
+        title: "Report Generated",
+        description: "Maintenance write-up has been created.",
+      });
     } catch (error) {
       console.error('Error generating maintenance report:', error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not generate maintenance report.",
+      });
     } finally {
       setLoading(false);
     }
@@ -31,7 +44,11 @@ export function ReporterTool() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-center">
+      <div className="text-center p-8 bg-muted/50 rounded-lg border border-dashed flex flex-col items-center gap-4">
+        <HardHat className="w-12 h-12 text-accent" />
+        <p className="max-w-md mx-auto text-muted-foreground">
+          Click the button to simulate recording a maintenance issue with your voice. The AI will generate a professional squawk report for the ground crew.
+        </p>
         <Button onClick={generateReport} disabled={loading} size="lg">
           {loading ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -55,9 +72,10 @@ export function ReporterTool() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><FileText className="text-accent" /> Generated Maintenance Report</CardTitle>
+            <CardDescription>This report is ready to be sent to the maintenance crew.</CardDescription>
           </CardHeader>
           <CardContent>
-            <pre className="whitespace-pre-wrap rounded-md bg-secondary p-4 font-code text-sm">
+            <pre className="whitespace-pre-wrap rounded-md bg-secondary p-4 font-code text-sm border">
               {result.maintenanceReport}
             </pre>
           </CardContent>

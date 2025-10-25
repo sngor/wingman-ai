@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { MapPin, Fuel, Wind, Zap, ListChecks } from 'lucide-react';
+import { MapPin, Wind, Zap, ListChecks, Droplets } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 const scenarios = {
@@ -22,12 +22,14 @@ const scenarios = {
        { name: 'S43 - Harvey Field', distance: '18 NM', runway: '2,671 ft', fuel: '-180 lbs', ils: false },
     ],
     checklist: [
-      'Maintain directional control',
-      'Set max thrust on operative engine',
-      'Pitch for Vyse (best single-engine speed)',
-      'Retract gear and flaps',
-      'Identify and verify failed engine',
-      'Feather and secure failed engine',
+      'Maintain directional control and level flight.',
+      'Set max continuous thrust on operative engine.',
+      'Pitch for Vyse (best single-engine speed).',
+      'Retract landing gear and flaps when clear.',
+      'Identify, verify, and feather failed engine.',
+      'Execute engine securing procedure.',
+      'Declare an emergency and communicate with ATC.',
+      'Plan and execute diversion to nearest suitable airport.',
     ],
   },
   electricalFailure: {
@@ -39,14 +41,35 @@ const scenarios = {
       { name: 'KOLM - Olympia Regional', distance: '40 NM', runway: '5,501 ft', fuel: '-400 lbs', ils: true },
     ],
     checklist: [
-      'Check circuit breakers',
-      'Attempt to reset main generator',
-      'Activate standby alternator/battery',
-      'Shed non-essential electrical load',
-      'Use standby instruments',
-      'Inform ATC of situation if comms available',
+      'Check master switch and circuit breakers.',
+      'Attempt to reset main alternator/generator.',
+      'Activate standby battery/alternator if available.',
+      'Shed non-essential electrical load immediately.',
+      'Transition to standby flight instruments.',
+      'Inform ATC of situation if comms are available.',
+      'Prepare for a no-flaps, gear-down landing if manual extension is required.',
+      'Use visual approach procedures for landing.',
     ],
   },
+  hydraulicFailure: {
+    title: 'Complete Hydraulic Failure',
+    icon: Droplets,
+    diversions: [
+        { name: 'KAWO - Arlington Municipal', distance: '22 NM', runway: '5,332 ft', fuel: '-220 lbs', ils: true },
+        { name: 'KBLI - Bellingham Intl', distance: '55 NM', runway: '6,701 ft', fuel: '-550 lbs', ils: true },
+        { name: 'KNUW - Whidbey Island NAS', distance: '30 NM', runway: '8,000 ft', fuel: '-300 lbs', ils: true },
+    ],
+    checklist: [
+        'Maintain aircraft control; higher control forces expected.',
+        'Check hydraulic fluid quantity and pressure gauges.',
+        'Attempt to isolate leak by turning off pumps one by one.',
+        'If pressure is lost, deploy manual/alternate systems for flight controls.',
+        'Use alternate landing gear extension procedure.',
+        'Plan for a long, straight-in approach.',
+        'Braking may be limited or unavailable; use aerodynamic braking.',
+        'Declare an emergency and inform ATC of control difficulties.',
+    ]
+  }
 };
 
 type ScenarioKey = keyof typeof scenarios;
@@ -73,6 +96,7 @@ export default function WhatIfPage() {
             <SelectContent>
               <SelectItem value="engineFailure">Engine 1 Failure</SelectItem>
               <SelectItem value="electricalFailure">Total Electrical Failure</SelectItem>
+              <SelectItem value="hydraulicFailure">Complete Hydraulic Failure</SelectItem>
             </SelectContent>
           </Select>
         </CardContent>
@@ -88,15 +112,15 @@ export default function WhatIfPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {scenarioData.diversions.map(airport => (
-              <div key={airport.name} className="flex items-start justify-between rounded-lg border p-4">
+              <div key={airport.name} className="flex items-start justify-between rounded-lg border p-4 transition-colors hover:bg-muted/50">
                 <div>
                   <p className="font-semibold">{airport.name}</p>
-                  <div className="text-sm text-muted-foreground flex items-center gap-4 mt-1">
+                  <div className="text-sm text-muted-foreground flex items-center flex-wrap gap-x-4 gap-y-1 mt-1">
                     <span>Runway: {airport.runway}</span>
-                    {airport.ils && <Badge variant="outline" className="text-green-400 border-green-400/50">ILS</Badge>}
+                    {airport.ils && <Badge variant="outline" className="text-green-400 border-green-400/50">ILS Available</Badge>}
                   </div>
                 </div>
-                <div className="text-right flex-shrink-0">
+                <div className="text-right flex-shrink-0 ml-4">
                   <p className="font-bold font-headline text-lg">{airport.distance}</p>
                   <p className="text-sm text-destructive">{airport.fuel}</p>
                 </div>
@@ -116,8 +140,8 @@ export default function WhatIfPage() {
           <CardContent>
             <ul className="space-y-3">
               {scenarioData.checklist.map((item, index) => (
-                <li key={index} className="flex items-center gap-3">
-                  <div className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-mono">{index + 1}</div>
+                <li key={index} className="flex items-start gap-3">
+                  <div className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-mono mt-0.5">{index + 1}</div>
                   <span>{item}</span>
                 </li>
               ))}
