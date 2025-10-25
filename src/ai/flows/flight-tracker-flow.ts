@@ -68,29 +68,47 @@ export async function trackFlight(input: TrackFlightInput): Promise<TrackFlightO
   const flightData = await getFlightData(input.flightNumber);
   if (!flightData) return null;
 
+  // The new API gives us most data directly, but we still need the AI to format some fields.
   const result = await trackFlightFlow(flightData);
+  
+  const departureTime = flightData.departure.actual ? Date.parse(flightData.departure.actual) : Date.now();
+  const estimatedArrival = flightData.arrival.estimated ? Date.parse(flightData.arrival.estimated) : Date.now();
+  const scheduledArrival = flightData.arrival.scheduled ? Date.parse(flightData.arrival.scheduled) : Date.now();
+  const scheduledDeparture = flightData.departure.scheduled ? Date.parse(flightData.departure.scheduled) : Date.now();
+  
+  const totalDuration = scheduledArrival - scheduledDeparture;
+  const elapsedDuration = Date.now() - departureTime;
 
-  // The API doesn't provide progress, so we calculate a simple version.
-  // This is a rough estimation and could be improved.
-  const estTotalTime = (flightData.schd_from || 0) - (flightData.schd_to || 0);
-  const elapsed = Date.now()/1000 - (flightData.schd_from || 0);
-  const progress = Math.min(100, Math.max(0, (elapsed / estTotalTime) * 100));
-
+  let progress = 0;
+  if (totalDuration > 0) {
+      progress = Math.min(100, Math.max(0, (elapsedDuration / totalDuration) * 100));
+  }
+  
   return {
-    ...result,
-    flightNumber: flightData.flight_no || input.flightNumber,
-    aircraft: {
-        type: flightData.ac_type || 'Unknown',
+    ...result, // Contains AI-formatted fields like ETA and elapsed time
+    flightNumber: flightData.flight.iata || input.flightNumber,
+    origin: {
+        ...result.origin,
+        lat: flightData.departure.latitude || 0,
+        lon: flightData.departure.longitude || 0,
     },
-    status: flightData.status || 'Unknown',
+    destination: {
+        ...result.destination,
+        lat: flightData.arrival.latitude || 0,
+        lon: flightData.arrival.longitude || 0,
+    },
+    aircraft: {
+        type: flightData.aircraft?.model || 'Unknown',
+    },
+    status: flightData.flight_status || 'Unknown',
     telemetry: {
         ...result.telemetry,
-        latitude: flightData.lat,
-        longitude: flightData.lon,
-        altitude: flightData.alt_geom || flightData.alt_baro || 0,
-        speed: flightData.gs || 0,
-        heading: flightData.track || 0,
-        vSpeed: flightData.baro_rate || 0,
+        latitude: flightData.live?.latitude || result.origin.lat,
+        longitude: flightData.live?.longitude || result.origin.lon,
+        altitude: flightData.live?.altitude * 3.28084 || 0, // meters to feet
+        speed: flightData.live?.speed_horizontal * 0.54 || 0, // km/h to knots
+        heading: flightData.live?.direction || 0,
+        vSpeed: flightData.live?.speed_vertical * 196.85 || 0, // m/s to fpm
         progress,
     }
   };
@@ -100,12 +118,14 @@ const prompt = ai.definePrompt({
   name: 'flightTrackerPrompt',
   input: { schema: z.any() },
   output: { schema: TrackFlightOutputSchema },
-  prompt: `You are a flight data processor. You will be given a JSON object with live flight data.
+  prompt: `You are a flight data processor. You will be given a JSON object with live flight data from aviationstack.com.
   
-  Your task is to extract and format this information into a specific JSON output.
+  Your task is to extract and format this information into the specified JSON output format.
   
-  - The origin and destination airports are in the 'from' and 'to' fields. You need to extract the city and latitude/longitude.
-  - The ETA and elapsed time need to be calculated based on scheduled and actual departure/arrival times. Provide them in a human-readable format (e.g., "2h 15m").
+  - For origin, extract 'departure.airport' for the city and 'departure.iata' for the code.
+  - For destination, extract 'arrival.airport' for the city and 'arrival.iata' for the code.
+  - The ETA ('arrival.estimated') and elapsed time (calculate from 'departure.actual' or 'departure.scheduled' to now) need to be in a human-readable format (e.g., "2h 15m"). If the flight has landed, calculate elapsed time from departure to arrival.
+  - Most other fields in the output schema are filled directly. Provide placeholder values if the data is missing.
   
   Here is the live flight data:
   {{{jsonStringify this}}}
