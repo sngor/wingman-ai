@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -22,10 +23,15 @@ export default function FatiguePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
   const [chartData, setChartData] = useState(() => {
-    return Array.from({ length: INITIAL_DATA_COUNT }, (_, i) => ({
-      time: `-${(INITIAL_DATA_COUNT - i - 1) * 2}s`,
-      focus: Math.floor(Math.random() * 20) + 75,
-    }));
+    // Initialize with a slightly decreasing trend
+    let lastFocus = 95;
+    return Array.from({ length: INITIAL_DATA_COUNT }, (_, i) => {
+      lastFocus = Math.max(70, lastFocus - Math.random() * 2);
+      return {
+        time: `-${(INITIAL_DATA_COUNT - i - 1) * 2}s`,
+        focus: Math.round(lastFocus),
+      };
+    });
   });
   const [showAlert, setShowAlert] = useState(false);
 
@@ -72,10 +78,12 @@ export default function FatiguePage() {
     const interval = setInterval(() => {
       setChartData(prevData => {
         const lastRecord = prevData[prevData.length - 1];
-        const lastFocus = lastRecord ? lastRecord.focus : 75;
+        const lastFocus = lastRecord ? lastRecord.focus : 85;
+        
+        // Simulate a more realistic decline with some variability
         const newFocus = Math.max(
-          40,
-          Math.min(100, lastFocus + (Math.random() - 0.55) * 15)
+          40, // Floor value
+          Math.min(100, lastFocus + (Math.random() - 0.55) * 10) // More downward bias
         );
 
         if (newFocus < 65 && !showAlert) {
@@ -85,7 +93,11 @@ export default function FatiguePage() {
         }
 
         const newTime = 'Now';
-        const updatedData = prevData.map(d => ({ ...d, time: d.time.startsWith('Now') ? '' : d.time }));
+        // Keep previous data points, just update their time labels
+        const updatedData = prevData.map((d, i) => ({
+            ...d,
+            time: `-${(prevData.length - i) * 2}s`,
+        }));
         
         const newData = [
           ...updatedData,
@@ -95,12 +107,7 @@ export default function FatiguePage() {
           },
         ].slice(-MAX_DATA_COUNT);
 
-        return newData.map((d, i) => {
-            if (d.time === 'Now') return d;
-            const secondsAgo = (newData.length - 1 - i) * 2;
-            return { ...d, time: `-${secondsAgo}s` };
-        });
-
+        return newData;
       });
     }, 2000);
 
@@ -117,7 +124,7 @@ export default function FatiguePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="max-w-3xl">
+          <p className="max-w-3xl text-muted-foreground">
             Using your device's camera, C2P can analyze subtle changes in eye movement and blink rate. This data, optionally combined with data from a connected wearable, helps predict upcoming fatigue, allowing for proactive mitigation. Your camera feed is processed locally and never leaves your device.
           </p>
         </CardContent>
@@ -127,84 +134,83 @@ export default function FatiguePage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BarChart className="text-accent" /> Cognitive Focus Trend
+              <Camera className="text-accent" /> Live Camera Feed
             </CardTitle>
+            <CardDescription>Your camera is used for local analysis.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={chartConfig} className="h-[250px] w-full">
-              <BarChartComponent data={chartData} accessibilityLayer margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="hsl(var(--border) / 0.5)" />
-                <XAxis dataKey="time" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value, index) => {
-                    if (value === 'Now' || index % 2 === 0) return value;
-                    return '';
-                }}/>
-                <YAxis hide={true} domain={[40, 100]} />
-                 <ChartTooltip
-                    cursor={{ fill: 'hsl(var(--primary) / 0.1)' }}
-                    content={({ active, payload }) => {
-                        if (active && payload && payload.length) {
-                            return (
-                            <div className="rounded-lg border bg-background/90 backdrop-blur-sm p-2 shadow-lg">
-                                <div className="grid grid-cols-2 gap-2">
-                                <div className="flex flex-col">
-                                    <span className="text-[0.70rem] uppercase text-muted-foreground">Focus</span>
-                                    <span className="font-bold text-foreground">{payload[0].value}%</span>
-                                </div>
-                                </div>
-                            </div>
-                            )
-                        }
-                        return null
-                    }}
-                />
-                <Bar dataKey="focus" fill="var(--color-focus)" radius={4} />
-              </BarChartComponent>
-            </ChartContainer>
+            <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
+              <video ref={videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
+              {hasCameraPermission === false && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
+                      <Camera className="h-10 w-10 mb-2"/>
+                      <p>Camera access denied.</p>
+                      <p className="text-xs">Please enable camera permissions in your browser.</p>
+                  </div>
+              )}
+               {hasCameraPermission === null && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
+                      <Camera className="h-10 w-10 mb-2"/>
+                      <p>Awaiting camera permission...</p>
+                  </div>
+              )}
+            </div>
           </CardContent>
         </Card>
-
+        
         <div className="space-y-6">
-          <Card>
+            <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Camera className="text-accent" /> Live Camera Feed
-              </CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                <BarChart className="text-accent" /> Cognitive Focus Trend
+                </CardTitle>
+                <CardDescription>Real-time analysis of your focus level.</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
-                <video ref={videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
-                {hasCameraPermission === false && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
-                        <Camera className="h-10 w-10 mb-2"/>
-                        <p>Camera access denied.</p>
-                        <p className="text-xs">Please enable camera permissions in your browser.</p>
-                    </div>
-                )}
-                 {hasCameraPermission === null && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
-                        <Camera className="h-10 w-10 mb-2"/>
-                        <p>Awaiting camera permission...</p>
-                    </div>
-                )}
-              </div>
+                <ChartContainer config={chartConfig} className="h-[200px] w-full">
+                <BarChartComponent data={chartData} accessibilityLayer margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="hsl(var(--border) / 0.5)" />
+                    <XAxis dataKey="time" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => {
+                        if (value === 'Now' || value.endsWith('0s')) return value;
+                        return '';
+                    }}/>
+                    <YAxis hide={true} domain={[40, 100]} />
+                    <ChartTooltip
+                        cursor={{ fill: 'hsl(var(--primary) / 0.1)' }}
+                        content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                                return (
+                                <div className="rounded-lg border bg-background/95 p-2 shadow-lg backdrop-blur">
+                                    <div className="flex flex-col">
+                                        <span className="text-xs uppercase text-muted-foreground">Focus Level</span>
+                                        <span className="font-bold text-lg text-foreground">{payload[0].value}%</span>
+                                    </div>
+                                </div>
+                                )
+                            }
+                            return null
+                        }}
+                    />
+                    <Bar dataKey="focus" fill="var(--color-focus)" radius={4} />
+                </BarChartComponent>
+                </ChartContainer>
             </CardContent>
-          </Card>
-          
-          {showAlert && (
-            <Alert variant="destructive">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Fatigue Alert</AlertTitle>
-                <AlertDescription>
-                    Decreased focus trend detected. Consider mitigation checklist:
-                    <ul className="list-disc pl-5 mt-2">
-                        <li>Perform a cognitive reset task.</li>
-                        <li>Engage in a short hand-flown segment.</li>
-                        <li>Hydrate.</li>
-                    </ul>
-                </AlertDescription>
-            </Alert>
-          )}
+            </Card>
 
+            {showAlert && (
+                <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Cognitive Fatigue Alert</AlertTitle>
+                    <AlertDescription>
+                        A significant decrease in focus has been detected. Consider the following mitigation checklist:
+                        <ul className="list-disc pl-5 mt-2 space-y-1">
+                            <li>Perform a cognitive reset task (e.g., controlled breathing).</li>
+                            <li>If on autopilot, engage in a short hand-flown segment.</li>
+                            <li>Ensure you are adequately hydrated.</li>
+                        </ul>
+                    </AlertDescription>
+                </Alert>
+            )}
         </div>
       </div>
     </div>
