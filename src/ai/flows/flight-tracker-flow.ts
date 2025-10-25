@@ -86,7 +86,7 @@ export async function processFlightData(input: TrackFlightInput): Promise<TrackF
 
 const prompt = ai.definePrompt({
   name: 'flightDataProcessorPrompt',
-  input: { schema: TrackFlightInputSchema },
+  input: { schema: z.object({ flightDataJson: z.string() }) },
   output: { schema: TrackFlightOutputSchema },
   prompt: `You are a flight data processor. You will be given a JSON object with live flight data from aviationstack.com.
   
@@ -98,7 +98,7 @@ const prompt = ai.definePrompt({
   - If any data is missing from the input, provide reasonable placeholder values in the output. For example, if telemetry is missing, you can use origin coordinates.
   
   Here is the live flight data:
-  {{{jsonStringify this}}}
+  {{{flightDataJson}}}
   `,
 });
 
@@ -110,7 +110,7 @@ const processFlightDataFlow = ai.defineFlow(
     outputSchema: TrackFlightOutputSchema,
   },
   async (flightData) => {
-    const {output} = await prompt(flightData);
+    const {output} = await prompt({ flightDataJson: JSON.stringify(flightData) });
     if (!output) {
         throw new Error("Could not process flight data.");
     }
