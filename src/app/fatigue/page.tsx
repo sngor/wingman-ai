@@ -1,14 +1,14 @@
-
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Camera, AlertTriangle, VideoOff } from 'lucide-react';
+import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, ChartTooltip } from '@/components/ui/chart';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { analyzeFatigue, type FatigueAnalysisOutput } from '@/ai/flows/fatigue-analyzer-flow';
 
 const chartConfig = {
   focus: {
@@ -17,37 +17,50 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-const INITIAL_DATA_COUNT = 10;
 const MAX_DATA_COUNT = 20;
+const ANALYSIS_INTERVAL = 5000; // 5 seconds
+
+type ChartDataPoint = {
+  time: string;
+  focus: number;
+};
 
 export default function FatiguePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isCameraEnabled, setIsCameraEnabled] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
-  const [chartData, setChartData] = useState(() => {
-    // Initialize with a slightly decreasing trend
-    let lastFocus = 95;
-    return Array.from({ length: INITIAL_DATA_COUNT }, (_, i) => {
-      lastFocus = Math.max(70, lastFocus - Math.random() * 2);
-      return {
-        time: `-${(INITIAL_DATA_COUNT - i - 1) * 2}s`,
-        focus: Math.round(lastFocus),
-      };
-    });
-  });
+  
+  const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const [showAlert, setShowAlert] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [lastAnalysis, setLastAnalysis] = useState<FatigueAnalysisOutput | null>(null);
+
+  const stopAnalysis = useCallback(() => {
+    if (analysisIntervalRef.current) {
+      clearInterval(analysisIntervalRef.current);
+      analysisIntervalRef.current = null;
+    }
+    setIsAnalyzing(false);
+  }, []);
+
+  const stopCamera = useCallback(() => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+      setHasCameraPermission(null);
+    }
+    stopAnalysis();
+  }, [stopAnalysis]);
 
   useEffect(() => {
     const getCameraPermission = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        console.error('Camera API not available in this browser.');
         setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Not Supported',
-          description: 'Your browser does not support camera access.',
-        });
+        toast({ variant: 'destructive', title: 'Camera Not Supported' });
         return;
       }
       try {
@@ -56,29 +69,22 @@ export default function FatiguePage() {
           videoRef.current.srcObject = stream;
         }
         setHasCameraPermission(true);
+        return stream;
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
         setIsCameraEnabled(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions to use this feature.',
-        });
+        toast({ variant: 'destructive', title: 'Camera Access Denied' });
+        return null;
       }
     };
 
-    const stopCamera = () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-            videoRef.current.srcObject = null;
-            setHasCameraPermission(null);
-        }
-    }
-
     if (isCameraEnabled) {
-      getCameraPermission();
+      getCameraPermission().then((stream) => {
+        if (stream) {
+          startAnalysis();
+        }
+      });
     } else {
       stopCamera();
     }
@@ -86,47 +92,74 @@ export default function FatiguePage() {
     return () => {
       stopCamera();
     }
-  }, [isCameraEnabled, toast]);
+  }, [isCameraEnabled, toast, stopCamera]);
+  
+  const performAnalysis = useCallback(async () => {
+    if (!videoRef.current || !canvasRef.current || videoRef.current.paused || videoRef.current.ended) {
+      return;
+    }
+    setIsAnalyzing(true);
+    
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
 
-  useEffect(() => {
-    const interval = setInterval(() => {
+    const context = canvas.getContext('2d');
+    if (!context) {
+        setIsAnalyzing(false);
+        return;
+    }
+
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imageDataUri = canvas.toDataURL('image/jpeg', 0.8);
+
+    try {
+      const result = await analyzeFatigue({ imageDataUri });
+      setLastAnalysis(result);
+      
       setChartData(prevData => {
-        const lastRecord = prevData[prevData.length - 1];
-        const lastFocus = lastRecord ? lastRecord.focus : 85;
-        
-        // Simulate a more realistic decline with some variability
-        const newFocus = Math.max(
-          40, // Floor value
-          Math.min(100, lastFocus + (Math.random() - 0.55) * 10) // More downward bias
-        );
-
-        if (newFocus < 65 && !showAlert) {
-          setShowAlert(true);
-        } else if (newFocus >= 70 && showAlert) {
-          setShowAlert(false);
-        }
-
         const newTime = 'Now';
-        // Keep previous data points, just update their time labels
         const updatedData = prevData.map((d, i) => ({
             ...d,
-            time: `-${(prevData.length - i) * 2}s`,
+            time: `-${(prevData.length - i) * (ANALYSIS_INTERVAL / 1000)}s`,
         }));
         
         const newData = [
           ...updatedData,
           {
             time: newTime,
-            focus: Math.round(newFocus),
+            focus: result.focusScore,
           },
         ].slice(-MAX_DATA_COUNT);
 
+        if (result.focusScore < 65 && !showAlert) {
+          setShowAlert(true);
+        } else if (result.focusScore >= 70 && showAlert) {
+          setShowAlert(false);
+        }
+
         return newData;
       });
-    }, 2000);
 
-    return () => clearInterval(interval);
-  }, [showAlert]);
+    } catch (error) {
+      console.error('Fatigue analysis failed:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Analysis Failed',
+        description: 'Could not analyze video frame.',
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  }, [showAlert, toast]);
+
+  const startAnalysis = useCallback(() => {
+    stopAnalysis();
+    performAnalysis(); // Perform initial analysis immediately
+    analysisIntervalRef.current = setInterval(performAnalysis, ANALYSIS_INTERVAL);
+  }, [stopAnalysis, performAnalysis]);
+
 
   return (
     <div className="space-y-6">
@@ -134,12 +167,12 @@ export default function FatiguePage() {
         <CardHeader>
           <CardTitle>Fatigue &amp; Focus Tracker</CardTitle>
           <CardDescription>
-            Using non-intrusive methods to predict fatigue spikes and help maintain peak cognitive performance.
+            Using non-intrusive AI analysis to predict fatigue spikes and help maintain peak cognitive performance.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="max-w-3xl text-muted-foreground">
-            Using your device's camera, C2P can analyze subtle changes in eye movement and blink rate. This data, optionally combined with data from a connected wearable, helps predict upcoming fatigue, allowing for proactive mitigation. Your camera feed is processed locally and never leaves your device.
+            Using your device's camera, C2P analyzes subtle changes in eye movement and facial cues. Your camera feed is processed to generate a focus score, and the image data is not stored.
           </p>
         </CardContent>
       </Card>
@@ -160,11 +193,12 @@ export default function FatiguePage() {
                     <Label htmlFor="camera-toggle">{isCameraEnabled ? 'On' : 'Off'}</Label>
                 </div>
             </div>
-            <CardDescription>Your camera is used for local analysis.</CardDescription>
+            <CardDescription>Your camera is used for local, real-time AI analysis.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
               <video ref={videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
+              <canvas ref={canvasRef} className="hidden" />
               {!isCameraEnabled && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
                     <VideoOff className="h-10 w-10 mb-2"/>
@@ -194,7 +228,7 @@ export default function FatiguePage() {
                 <CardTitle className="flex items-center gap-2">
                 <BarChart className="text-accent" /> Cognitive Focus Trend
                 </CardTitle>
-                <CardDescription>Real-time analysis of your focus level.</CardDescription>
+                <CardDescription>Real-time analysis of your focus level, updated every {ANALYSIS_INTERVAL / 1000} seconds.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ChartContainer config={chartConfig} className="h-[200px] w-full">
@@ -204,7 +238,7 @@ export default function FatiguePage() {
                         if (value === 'Now' || value.endsWith('0s')) return value;
                         return '';
                     }}/>
-                    <YAxis hide={true} domain={[40, 100]} />
+                    <YAxis hide={true} domain={[0, 100]} />
                     <ChartTooltip
                         cursor={{ fill: 'hsl(var(--primary) / 0.1)' }}
                         content={({ active, payload }) => {
@@ -225,6 +259,28 @@ export default function FatiguePage() {
                 </BarChartComponent>
                 </ChartContainer>
             </CardContent>
+            </Card>
+
+            <Card className="min-h-[140px]">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <BrainCircuit className="text-accent" /> AI Analysis
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="flex items-center justify-center">
+                    {isAnalyzing ? (
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                            <span>Analyzing frame...</span>
+                        </div>
+                    ) : lastAnalysis ? (
+                        <p className="text-center italic">"{lastAnalysis.analysis}"</p>
+                    ) : (
+                        <p className="text-center text-muted-foreground">
+                            {isCameraEnabled ? 'Waiting for first analysis...' : 'Enable camera to begin analysis.'}
+                        </p>
+                    )}
+                </CardContent>
             </Card>
 
             {showAlert && (
