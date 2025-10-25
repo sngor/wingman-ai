@@ -57,9 +57,9 @@ export default function FlightTrackerPage() {
         const rawData = await getFlightData(trackedFlight, apiKey);
         if (rawData) {
           const progress = calculateProgress(rawData);
-          const processed = await processFlightData(rawData);
+          const processed = await processFlightData(rawData, progress);
           if (processed) {
-              setProcessedFlightData({ ...processed, telemetry: { ...processed.telemetry, progress }});
+              setProcessedFlightData(processed);
           } else {
               setError(`Could not process flight data for ${trackedFlight}.`);
               setProcessedFlightData(null);
@@ -160,10 +160,10 @@ export default function FlightTrackerPage() {
       latMax: 90,
     };
     
-    // Use live telemetry if available
+    // Use live telemetry if available, otherwise use origin
     const planePosition = {
-        lat: telemetry.latitude,
-        lon: telemetry.longitude,
+        lat: telemetry.latitude ?? origin.lat,
+        lon: telemetry.longitude ?? origin.lon,
     }
 
     const planeX = ((planePosition.lon - mapBounds.lonMin) / (mapBounds.lonMax - mapBounds.lonMin)) * mapWidth;
@@ -194,9 +194,11 @@ export default function FlightTrackerPage() {
                         />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent" />
-                    <div className="absolute inset-0" style={{ left: `${planeX}%`, top: `${planeY}%`, transform: 'translate(-50%, -50%)' }}>
-                        <Plane className="h-8 w-8 text-accent drop-shadow-lg" style={{transform: `rotate(${planeRotation}deg)`}}/>
-                    </div>
+                    { telemetry.latitude && telemetry.longitude &&
+                        <div className="absolute inset-0" style={{ left: `${planeX}%`, top: `${planeY}%`, transform: 'translate(-50%, -50%)' }}>
+                            <Plane className="h-8 w-8 text-accent drop-shadow-lg" style={{transform: `rotate(${planeRotation}deg)`}}/>
+                        </div>
+                    }
                     </div>
                 </CardContent>
                 </Card>
