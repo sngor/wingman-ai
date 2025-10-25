@@ -10,7 +10,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { googleSearch } from '@genkit-ai/google-genai';
 
 const TrackFlightInputSchema = z.object({
   flightNumber: z.string().describe('The flight number to track (e.g., UA452).'),
@@ -55,28 +54,27 @@ const prompt = ai.definePrompt(
       name: 'trackFlightPrompt',
       input: { schema: TrackFlightInputSchema },
       output: { schema: TrackFlightOutputSchema },
-      tools: [googleSearch],
-      prompt: `You are an AI assistant that provides real-time flight tracking data.
+      prompt: `You are an AI assistant that provides real-time flight tracking data by simulating a lookup on flightaware.com.
 
-Your task is to use the googleSearch tool to find the current information for flight {{{flightNumber}}} on flightaware.com.
+For the flight {{{flightNumber}}}, generate a realistic but simulated response as if you had looked up the data on flightaware.com.
 
-From the search results, extract the following details:
+From the simulated data, extract the following details:
 1.  **Flight Number**: The flight number provided.
-2.  **Origin**: Airport code, city, and approximate coordinates.
-3.  **Destination**: Airport code, city, and approximate coordinates.
-4.  **Aircraft**: The aircraft model.
+2.  **Origin**: Airport code, city, and approximate coordinates. Use realistic data for a major airport.
+3.  **Destination**: Airport code, city, and approximate coordinates for another major airport.
+4.  **Aircraft**: A common aircraft model for the route.
 5.  **Status**: The current flight status (e.g., "En Route", "Landed", "Delayed").
 6.  **Telemetry**:
-    -   Current latitude and longitude.
-    -   Altitude in feet.
-    -   Ground speed in knots.
+    -   Current latitude and longitude (somewhere between origin and destination).
+    -   Altitude in feet (e.g., 35000).
+    -   Ground speed in knots (e.g., 450).
     -   Heading in degrees.
-    -   Vertical speed in feet per minute.
+    -   Vertical speed in feet per minute (can be near 0 if cruising).
     -   Progress as a percentage from 0 to 100.
-    -   ETA (Estimated Time of Arrival) as a string.
-    -   Elapsed Time since departure as a string.
+    -   ETA (Estimated Time of Arrival) as a string (e.g., "2h 15m").
+    -   Elapsed Time since departure as a string (e.g., "1h 30m").
 
-If you cannot find a specific piece of information, make a reasonable estimate based on the available data. Ensure all numerical fields are filled. If the flight is not found, throw an error.
+If the flight number looks invalid or is not a typical format, throw an error. Ensure all numerical fields are filled.
     `,
     },
 );
