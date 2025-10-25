@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -13,7 +14,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {googleSearch} from '@genkit-ai/google-genai';
+import {googleSearch} from '@genkit-ai/google-genai/plugins';
 
 const AutomatedMaintenanceReportInputSchema = z.object({
   voiceRecordingDataUri: z
