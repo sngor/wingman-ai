@@ -7,10 +7,10 @@ import { z } from 'zod';
 import { adaptiveGoNoGoAssistant, type AdaptiveGoNoGoAssistantOutput } from '@/ai/flows/adaptive-go-no-go-assistant';
 
 import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertCircle, CheckCircle2, ShieldAlert, Loader2, Info } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ShieldAlert, Loader2 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 
 const formSchema = z.object({
@@ -104,10 +104,6 @@ export function AssistantForm() {
                 <FormControl>
                   <Textarea placeholder="e.g., terrain, airspace class, approaches..." {...field} rows={3} />
                 </FormControl>
-                 <FormDescription className="flex items-start gap-2">
-                    <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                    <span>The AI will use web search to enrich its analysis based on your inputs.</span>
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
