@@ -1,39 +1,27 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { FlightInstrument } from './flight-instrument';
-import { ArrowUp, GaugeCircle, Compass, ChevronsUpDown } from 'lucide-react';
+import { ArrowUp, GaugeCircle, Compass, ChevronsUpDown, Info } from 'lucide-react';
 
 export function FlightDataDisplay() {
-  const [flightData, setFlightData] = useState({
-    altitude: 10000,
-    speed: 250,
-    heading: 180,
-    vSpeed: 500,
+  const [flightData] = useState({
+    altitude: 0,
+    speed: 0,
+    heading: 0,
+    vSpeed: 0,
   });
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setFlightData((prev) => ({
-        altitude: Math.max(0, prev.altitude + (Math.random() - 0.5) * 100),
-        speed: Math.max(100, Math.min(400, prev.speed + (Math.random() - 0.5) * 10)),
-        heading: (prev.heading + (Math.random() - 0.5) * 5 + 360) % 360,
-        vSpeed: (Math.random() - 0.5) * 1000,
-      }));
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map-background');
 
   return (
-    <Card className="flex flex-col h-full">
+    <Card className="flex h-full flex-col">
       <CardHeader>
         <CardTitle>Primary Flight Data</CardTitle>
+        <CardDescription>Live data from your connected aircraft will be displayed here.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-6">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -76,8 +64,8 @@ export function FlightDataDisplay() {
           )}
           <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-background/50 to-transparent">
             <div className="text-center text-muted-foreground">
-              <Compass className="mx-auto mb-2 h-10 w-10" />
-              <p>Live Map View</p>
+              <Info className="mx-auto mb-2 h-10 w-10" />
+              <p>Connect to a supported EFB or flight simulator</p>
               <p className="text-xs">(Feature coming soon)</p>
             </div>
           </div>
