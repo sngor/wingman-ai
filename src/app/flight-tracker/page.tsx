@@ -2,106 +2,91 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Progress } from '@/components/ui/progress';
-import { PlaneTakeoff, PlaneLanding, Compass, ArrowUp, ChevronsUpDown, Gauge, Plane, Loader2, Search, AlertTriangle } from 'lucide-react';
+import { PlaneTakeoff, PlaneLanding, Compass, ArrowUp, ChevronsUpDown, Gauge, Plane, Loader2, Search, AlertTriangle, Settings } from 'lucide-react';
 import { FlightInstrument } from '@/components/dashboard/flight-instrument';
-import { trackFlight, type TrackFlightOutput } from '@/ai/flows/flight-tracker-flow';
+import { processFlightData, type TrackFlightOutput } from '@/ai/flows/flight-tracker-flow';
+import { getFlightData } from '@/lib/services/flight-service';
+import { useAviationStackApiKey } from '@/hooks/use-aviationstack-api-key';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
-// Function to calculate great-circle path interpolation
-function interpolateGreatCircle(
-    lat1: number, lon1: number,
-    lat2: number, lon2: number,
-    fraction: number
-) {
-    const toRadians = (deg: number) => deg * Math.PI / 180;
-    const toDegrees = (rad: number) => rad * 180 / Math.PI;
+// Function to calculate flight progress
+function calculateProgress(flightData: any): number {
+    if (flightData.flight_status === 'landed') return 100;
+    if (flightData.flight_status === 'scheduled') return 0;
 
-    const lat1Rad = toRadians(lat1);
-    const lon1Rad = toRadians(lon1);
-    const lat2Rad = toRadians(lat2);
-    const lon2Rad = toRadians(lon2);
+    const departureTime = flightData.departure?.actual ? Date.parse(flightData.departure.actual) : Date.parse(flightData.departure.scheduled);
+    const arrivalTime = flightData.arrival?.estimated ? Date.parse(flightData.arrival.estimated) : Date.parse(flightData.arrival.scheduled);
 
-    const dLon = lon2Rad - lon1Rad;
+    if (!departureTime || !arrivalTime) return 0;
+    
+    const now = Date.now();
+    if (now < departureTime) return 0;
+    if (now >= arrivalTime) return 100;
 
-    const Bx = Math.cos(lat2Rad) * Math.cos(dLon);
-    const By = Math.cos(lat2Rad) * Math.sin(dLon);
-    const lat = Math.atan2(
-        Math.sin(lat1Rad) + Math.sin(lat2Rad),
-        Math.sqrt((Math.cos(lat1Rad) + Bx) * (Math.cos(lat1Rad) + Bx) + By * By)
-    );
-    const lon = lon1Rad + Math.atan2(By, Math.cos(lat1Rad) + Bx);
+    const totalDuration = arrivalTime - departureTime;
+    const elapsedDuration = now - departureTime;
 
-    // Haversine formula for distance
-    const R = 3958.8; // Earth radius in miles
-    const a = Math.sin((lat2Rad - lat1Rad) / 2) * Math.sin((lat2Rad - lat1Rad) / 2) +
-            Math.cos(lat1Rad) * Math.cos(lat2Rad) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    const d = R * c;
+    if (totalDuration <= 0) return 0;
 
-    const f = fraction;
-
-    const A = Math.sin((1 - f) * (d/R)) / Math.sin(d/R);
-    const B = Math.sin(f * (d/R)) / Math.sin(d/R);
-
-    const x = A * Math.cos(lat1Rad) * Math.cos(lon1Rad) + B * Math.cos(lat2Rad) * Math.cos(lon2Rad);
-    const y = A * Math.cos(lat1Rad) * Math.sin(lon1Rad) + B * Math.cos(lat2Rad) * Math.sin(lon2Rad);
-    const z = A * Math.sin(lat1Rad) + B * Math.sin(lat2Rad);
-
-    const finalLat = toDegrees(Math.atan2(z, Math.sqrt(x * x + y * y)));
-    const finalLon = toDegrees(Math.atan2(y, x));
-
-    return { lat: finalLat, lon: finalLon };
+    return Math.min(100, Math.max(0, (elapsedDuration / totalDuration) * 100));
 }
 
-
 export default function FlightTrackerPage() {
-  const [flightData, setFlightData] = useState<TrackFlightOutput | null>(null);
+  const [processedFlightData, setProcessedFlightData] = useState<TrackFlightOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [trackedFlight, setTrackedFlight] = useState<string | null>(null);
   const [flightInput, setFlightInput] = useState('UA452');
+  const { apiKey } = useAviationStackApiKey();
 
   useEffect(() => {
-    if (!trackedFlight) return;
+    if (!trackedFlight || !apiKey) return;
 
     let interval: NodeJS.Timeout;
 
-    async function fetchFlightData() {
-      if(!trackedFlight) return;
+    async function fetchAndProcessFlightData() {
+      if(!trackedFlight || !apiKey) return;
       setLoading(true);
       setError(null);
       try {
-        const data = await trackFlight({ flightNumber: trackedFlight });
-        if (data) {
-          setFlightData(data);
+        const rawData = await getFlightData(trackedFlight, apiKey);
+        if (rawData) {
+          const progress = calculateProgress(rawData);
+          const processed = await processFlightData(rawData);
+          if (processed) {
+              setProcessedFlightData({ ...processed, telemetry: { ...processed.telemetry, progress }});
+          } else {
+              setError(`Could not process flight data for ${trackedFlight}.`);
+              setProcessedFlightData(null);
+          }
         } else {
           setError(`Could not find flight data for ${trackedFlight}. Please check the flight number and try again.`);
-          setFlightData(null); // Clear old data on error
+          setProcessedFlightData(null);
         }
       } catch (error: any) {
-        console.error("Failed to fetch flight data:", error);
+        console.error("Failed to fetch or process flight data:", error);
         setError(error.message || `An error occurred while tracking ${trackedFlight}.`);
-        setFlightData(null); // Clear old data on error
+        setProcessedFlightData(null);
       } finally {
         setLoading(false);
       }
     }
 
-    fetchFlightData();
-    interval = setInterval(fetchFlightData, 60000); // Refresh every 60 seconds
+    fetchAndProcessFlightData();
+    interval = setInterval(fetchAndProcessFlightData, 60000); // Refresh every 60 seconds
 
     return () => clearInterval(interval);
-  }, [trackedFlight]);
+  }, [trackedFlight, apiKey]);
 
   const handleTrackFlight = () => {
     if (flightInput) {
       setTrackedFlight(flightInput.toUpperCase());
-      setFlightData(null);
+      setProcessedFlightData(null);
       setError(null);
     }
   };
@@ -109,7 +94,25 @@ export default function FlightTrackerPage() {
   const mapImage = PlaceHolderImages.find((img) => img.id === 'flight-tracker-map');
 
   const renderContent = () => {
-    if (loading && !flightData) {
+    if (!apiKey) {
+        return (
+            <div className="flex h-full w-full items-center justify-center col-span-full">
+                <Card className="border-accent bg-accent/10 text-center">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 justify-center"><Settings className="text-accent"/> API Key Required</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p>Please add your AviationStack API key in the settings page to use the flight tracker.</p>
+                        <Button asChild className="mt-4">
+                            <Link href="/settings">Go to Settings</Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+        )
+    }
+
+    if (loading && !processedFlightData) {
       return (
           <div className="flex h-full w-full items-center justify-center col-span-full">
               <div className="flex flex-col items-center gap-2 text-muted-foreground">
@@ -135,7 +138,7 @@ export default function FlightTrackerPage() {
         )
     }
 
-    if (!flightData) {
+    if (!processedFlightData) {
       return (
           <div className="flex h-full w-full items-center justify-center col-span-full">
               <p className="text-muted-foreground">Enter a flight number to begin tracking.</p>
@@ -143,7 +146,7 @@ export default function FlightTrackerPage() {
       )
     }
 
-    const { origin, destination, telemetry } = flightData;
+    const { origin, destination, telemetry } = processedFlightData;
     const planeRotation = telemetry.heading - 90;
 
     const mapWidth = 100;
@@ -157,10 +160,10 @@ export default function FlightTrackerPage() {
       latMax: 90,
     };
     
-    // Use live telemetry if available, otherwise interpolate
+    // Use live telemetry if available
     const planePosition = {
-        lat: telemetry.latitude !== 0 ? telemetry.latitude : interpolateGreatCircle(origin.lat, origin.lon, destination.lat, destination.lon, telemetry.progress / 100).lat,
-        lon: telemetry.longitude !== 0 ? telemetry.longitude : interpolateGreatCircle(origin.lat, origin.lon, destination.lat, destination.lon, telemetry.progress / 100).lon,
+        lat: telemetry.latitude,
+        lon: telemetry.longitude,
     }
 
     const planeX = ((planePosition.lon - mapBounds.lonMin) / (mapBounds.lonMax - mapBounds.lonMin)) * mapWidth;
@@ -176,7 +179,7 @@ export default function FlightTrackerPage() {
                       <span>Live Flight Tracker</span>
                       {loading && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
                     </CardTitle>
-                    <CardDescription>Tracking flight {flightData.flightNumber} from {origin.city} ({origin.code}) to {destination.city} ({destination.code})</CardDescription>
+                    <CardDescription>Tracking flight {processedFlightData.flightNumber} from {origin.city} ({origin.code}) to {destination.city} ({destination.code})</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border bg-blue-900/20">

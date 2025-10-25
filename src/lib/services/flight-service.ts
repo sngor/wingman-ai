@@ -1,35 +1,41 @@
+'use client';
 
-
-// Using aviationstack.com API. Requires an API key.
+// Using aviationstack.com API. Requires an API key provided from the client.
 const API_URL = 'http://api.aviationstack.com/v1/flights';
 
 /**
- * Fetches live flight data from the aviationstack.com API.
+ * Fetches live flight data from the aviationstack.com API using a client-provided key.
+ * This function is intended to be called from the client-side.
  * @param flightNumber The IATA flight number (e.g., "UA452").
+ * @param apiKey The user's AviationStack API key.
  * @returns The flight data or null if not found.
  */
-export async function getFlightData(flightNumber: string): Promise<any> {
-    const accessKey = process.env.AVIATIONSTACK_API_KEY;
-
-    if (!accessKey || accessKey === 'YOUR_AVIATIONSTACK_API_KEY') {
-        console.error('AviationStack API key is missing. Please add it to your .env file.');
-        throw new Error('AviationStack API key is missing. Please sign up for a free key at aviationstack.com and add it to the .env file.');
+export async function getFlightData(flightNumber: string, apiKey: string): Promise<any> {
+    if (!apiKey) {
+        throw new Error('AviationStack API key is missing. Please add it in Settings.');
     }
 
-    const fetch = (await import('node-fetch')).default;
     try {
         const params = new URLSearchParams({
-            access_key: accessKey,
+            access_key: apiKey,
             flight_iata: flightNumber.trim(),
             limit: '1',
         });
-        const response = await fetch(`${API_URL}?${params.toString()}`);
 
+        // This fetch call happens on the client.
+        const response = await fetch(`${API_URL}?${params.toString()}`);
+        
         if (!response.ok) {
             // aviationstack API returns error details in the body
             const errorData = await response.json();
             console.error('AviationStack API error:', errorData);
-            throw new Error(`API request failed with status ${response.status}.`);
+
+            if (response.status === 404) {
+                return null;
+            }
+
+            const message = errorData?.error?.message || `API request failed with status ${response.status}.`;
+            throw new Error(message);
         }
 
         const data = await response.json() as any;

@@ -10,6 +10,7 @@ import {
   Map,
   ListChecks,
   LogOut,
+  Settings,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -41,6 +42,7 @@ const navItems = [
   { href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { href: '/what-if', icon: AlertTriangle, label: 'Scenario Planner' },
   { href: '/fatigue', icon: Eye, label: 'Fatigue Tracker' },
+  { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
 function MainNav() {
