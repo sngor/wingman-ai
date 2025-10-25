@@ -19,6 +19,7 @@ import { FlightTelemetry } from '@/components/flight-tracker/flight-telemetry';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
 
 // Function to calculate flight progress
 function calculateProgress(flightData: any): number {
@@ -260,3 +261,5 @@ export default function FlightTrackerPage() {
     </div>
   );
 }
+
+    
