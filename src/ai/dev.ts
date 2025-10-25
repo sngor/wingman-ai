@@ -6,3 +6,4 @@ import '@/ai/flows/live-atc-speech-to-text-cross-reference.ts';
 import '@/ai/flows/adaptive-go-no-go-assistant.ts';
 import '@/ai/flows/automated-maintenance-reporter.ts';
 import '@/ai/flows/fatigue-analyzer-flow.ts';
+import '@/ai/flows/test-prep-flow.ts';

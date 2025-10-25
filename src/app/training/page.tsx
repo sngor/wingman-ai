@@ -8,8 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, RotateCw } from 'lucide-react';
+import { Search, BrainCircuit, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { generateTestPrepQuestion, type TestPrepQuestionOutput } from '@/ai/flows/test-prep-flow';
+import { useToast } from '@/hooks/use-toast';
+
 
 const farAimData = [
   {
@@ -24,51 +27,96 @@ const farAimData = [
   },
 ];
 
-const testPrepQuestions = {
-  private: [
-    { question: 'What is the minimum visibility for a private pilot to operate in Class G airspace during the day?', answer: '1 statute mile' },
-    { question: 'What does the acronym "ARROW" stand for?', answer: 'Airworthiness Certificate, Registration Certificate, Radio Station License (international), Operating Limitations, Weight and Balance' },
-  ],
-  instrument: [
-    { question: 'What are the required instruments for IFR flight?', answer: 'GRABCARDD: Generator/Alternator, Radios, Altimeter (sensitive), Ball (inclinometer), Clock, Attitude Indicator, Rate-of-turn Indicator, Directional Gyro, DME (above FL240).' },
-    { question: 'When can you descend below the MDA or DA?', answer: 'All three conditions must be met: 1. The aircraft is continuously in a position from which a descent to a landing on the intended runway can be made at a normal rate of descent using normal maneuvers. 2. The flight visibility is not less than the visibility prescribed in the standard instrument approach being used. 3. At least one of the visual references for the intended runway is distinctly visible and identifiable to the pilot.' },
-  ],
-};
+type ExamType = 'Private Pilot' | 'Instrument Rating' | 'Commercial Pilot';
 
-type ExamType = keyof typeof testPrepQuestions;
+interface FlashcardProps {
+    question?: string;
+    answer?: string;
+    isLoading: boolean;
+}
 
-function Flashcard({ question, answer }: { question: string, answer: string }) {
+function Flashcard({ question, answer, isLoading }: FlashcardProps) {
     const [isFlipped, setIsFlipped] = useState(false);
+
+    React.useEffect(() => {
+        setIsFlipped(false);
+    }, [question]);
   
+    if (isLoading) {
+        return (
+            <div className="flex h-56 w-full items-center justify-center rounded-lg border-2 border-dashed bg-muted/50">
+                <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-8 w-8 animate-spin text-accent" />
+                    <p>Generating question...</p>
+                </div>
+            </div>
+        )
+    }
+
+    if (!question) {
+        return (
+             <div className="flex h-56 w-full items-center justify-center rounded-lg border-2 border-dashed bg-muted/50">
+                <div className="flex flex-col items-center gap-2 text-muted-foreground text-center">
+                    <BrainCircuit className="h-8 w-8 text-accent" />
+                    <p>Select an exam and topic to generate a question.</p>
+                </div>
+            </div>
+        )
+    }
+
     return (
-      <div className="[perspective:1000px]" onClick={() => setIsFlipped(!isFlipped)}>
-        <div className={cn("relative h-48 w-full rounded-lg shadow-md transition-transform duration-500 [transform-style:preserve-3d]", isFlipped && "[transform:rotateY(180deg)]")}>
+      <div className="[perspective:1000px] min-h-[14rem]" onClick={() => setIsFlipped(!isFlipped)}>
+        <div className={cn("relative h-full w-full rounded-lg shadow-md transition-transform duration-500 [transform-style:preserve-3d]", isFlipped && "[transform:rotateY(180deg)]")}>
           <div className="absolute inset-0 flex items-center justify-center rounded-lg border bg-card p-6 text-center [backface-visibility:hidden]">
             <div>
               <p className="text-sm font-semibold text-muted-foreground">Question</p>
               <p className="mt-2 text-lg">{question}</p>
             </div>
           </div>
-          <div className="absolute inset-0 flex items-center justify-center rounded-lg border bg-secondary p-6 text-center [transform:rotateY(180deg)] [backface-visibility:hidden]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center rounded-lg border bg-secondary p-6 text-center [transform:rotateY(180deg)] [backface-visibility:hidden]">
              <div>
               <p className="text-sm font-semibold text-accent">Answer</p>
-              <p className="mt-2">{answer}</p>
+              <p className="mt-2 text-sm md:text-base">{answer}</p>
             </div>
           </div>
         </div>
       </div>
     );
-  }
+}
 
 export default function TrainingPage() {
-    const [selectedExam, setSelectedExam] = useState<ExamType>('private');
-    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+    const [selectedExam, setSelectedExam] = useState<ExamType>('Private Pilot');
+    const [topic, setTopic] = useState('Airspace');
+    const [generatedQuestion, setGeneratedQuestion] = useState<TestPrepQuestionOutput | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const { toast } = useToast();
 
-    const questions = testPrepQuestions[selectedExam];
-    const currentQuestion = questions[currentQuestionIndex];
+    const handleGenerateQuestion = async () => {
+        if (!topic) {
+            toast({
+                variant: 'destructive',
+                title: 'Topic Required',
+                description: 'Please enter a topic to generate a question.',
+            });
+            return;
+        }
 
-    const handleNextQuestion = () => {
-        setCurrentQuestionIndex((prev) => (prev + 1) % questions.length);
+        setIsLoading(true);
+        setGeneratedQuestion(null);
+
+        try {
+            const result = await generateTestPrepQuestion({ examType: selectedExam, topic });
+            setGeneratedQuestion(result);
+        } catch (error) {
+            console.error("Failed to generate question:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Generation Failed',
+                description: 'Could not generate a question at this time.',
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
   return (
@@ -85,7 +133,7 @@ export default function TrainingPage() {
       <Tabs defaultValue="test-prep" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="far-aim">FAR/AIM Library</TabsTrigger>
-          <TabsTrigger value="test-prep">Test Prep &amp; Flashcards</TabsTrigger>
+          <TabsTrigger value="test-prep">AI Test Prep</TabsTrigger>
         </TabsList>
         <TabsContent value="far-aim" className="mt-6">
             <Card>
@@ -97,7 +145,7 @@ export default function TrainingPage() {
                     <div className="mb-6">
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                            <Input placeholder="Search regulations &amp; manuals..." className="pl-10" />
+                            <Input placeholder="Search regulations & manuals..." className="pl-10" />
                         </div>
                          <p className="text-xs text-muted-foreground mt-2">Feature in development. Search is currently disabled.</p>
                     </div>
@@ -117,31 +165,39 @@ export default function TrainingPage() {
         <TabsContent value="test-prep" className="mt-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Test Prep &amp; Flashcards</CardTitle>
-                    <CardDescription>Study guides and practice questions for various FAA written exams.</CardDescription>
+                    <CardTitle>AI-Powered Test Prep</CardTitle>
+                    <CardDescription>Generate practice questions for various FAA written exams on specific topics.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <Select onValueChange={(value) => {
-                            setSelectedExam(value as ExamType);
-                            setCurrentQuestionIndex(0);
-                        }} defaultValue={selectedExam}>
-                            <SelectTrigger className="w-full sm:w-[240px]">
-                                <SelectValue placeholder="Select an exam" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="private">Private Pilot Written</SelectItem>
-                                <SelectItem value="instrument">Instrument Rating Written</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <Button onClick={handleNextQuestion} variant="outline">
-                            <RotateCw className="mr-2" /> Next Question
+                    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label>Exam</Label>
+                                <Select onValueChange={(value) => setSelectedExam(value as ExamType)} defaultValue={selectedExam}>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select an exam" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Private Pilot">Private Pilot</SelectItem>
+                                        <SelectItem value="Instrument Rating">Instrument Rating</SelectItem>
+                                        <SelectItem value="Commercial Pilot">Commercial Pilot</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="topic-input">Topic</Label>
+                                <Input id="topic-input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g., Weather" />
+                            </div>
+                        </div>
+                        <Button onClick={handleGenerateQuestion} disabled={isLoading} className="w-full sm:w-auto">
+                            {isLoading ? <Loader2 className="mr-2" /> : <BrainCircuit className="mr-2" />}
+                            Generate Question
                         </Button>
                     </div>
 
-                    <div className="max-w-xl mx-auto">
-                        <Flashcard question={currentQuestion.question} answer={currentQuestion.answer} />
-                        <p className="text-center text-sm text-muted-foreground mt-4">Click card to flip</p>
+                    <div className="max-w-2xl mx-auto">
+                        <Flashcard question={generatedQuestion?.question} answer={generatedQuestion?.answer} isLoading={isLoading} />
+                         <p className="text-center text-sm text-muted-foreground mt-4">Click card to flip. Generated questions may not always be accurate.</p>
                     </div>
                 </CardContent>
             </Card>
