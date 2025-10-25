@@ -14,8 +14,9 @@ import { generateTestPrepQuestion, type TestPrepQuestionOutput } from '@/ai/flow
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { farAimData } from '@/lib/far-aim';
+import { InteractiveQuiz } from '@/components/training/interactive-quiz';
 
-type ExamType = 'Private Pilot' | 'Instrument Rating' | 'Commercial Pilot';
+export type ExamType = 'Private Pilot' | 'Instrument Rating' | 'Commercial Pilot';
 
 interface FlashcardProps {
     question?: string;
@@ -119,9 +120,10 @@ export default function TrainingPage() {
       </Card>
       
       <Tabs defaultValue="test-prep" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="far-aim">FAR/AIM Library</TabsTrigger>
-          <TabsTrigger value="test-prep">AI Test Prep</TabsTrigger>
+          <TabsTrigger value="test-prep">AI Flashcards</TabsTrigger>
+          <TabsTrigger value="quiz">Interactive Quiz</TabsTrigger>
         </TabsList>
         <TabsContent value="far-aim" className="mt-6">
             <Card>
@@ -153,12 +155,12 @@ export default function TrainingPage() {
         <TabsContent value="test-prep" className="mt-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>AI-Powered Test Prep</CardTitle>
+                    <CardTitle>AI-Powered Flashcards</CardTitle>
                     <CardDescription>Generate practice questions for various FAA written exams on specific topics.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-2 gap-4 flex-1">
                             <div className="space-y-2">
                                 <Label>Exam</Label>
                                 <Select onValueChange={(value) => setSelectedExam(value as ExamType)} defaultValue={selectedExam}>
@@ -189,6 +191,9 @@ export default function TrainingPage() {
                     </div>
                 </CardContent>
             </Card>
+        </TabsContent>
+        <TabsContent value="quiz" className="mt-6">
+          <InteractiveQuiz />
         </TabsContent>
       </Tabs>
     </div>

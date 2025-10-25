@@ -1,0 +1,61 @@
+'use server';
+/**
+ * @fileOverview A flow for generating aviation test prep quizzes.
+ *
+ * - generateQuiz - A function that returns a set of practice questions for a given exam and topic.
+ * - QuizInput - The input type for the generateQuiz function.
+ * - QuizOutput - The return type for the generateQuiz function.
+ */
+
+import { ai } from '@/ai/genkit';
+import { z } from 'zod';
+
+const QuizInputSchema = z.object({
+  examType: z.string().describe('The type of FAA written exam (e.g., "Private Pilot", "Instrument Rating").'),
+  topic: z.string().describe('The specific topic for the questions (e.g., "Airspace", "Weather", "Aerodynamics").'),
+});
+export type QuizInput = z.infer<typeof QuizInputSchema>;
+
+const QuizQuestionSchema = z.object({
+  question: z.string().describe('The generated multiple-choice practice question.'),
+  options: z.array(z.string()).length(4).describe('An array of four potential answers.'),
+  answer: z.string().describe('The correct answer to the question, with a brief explanation.'),
+});
+
+const QuizOutputSchema = z.object({
+    questions: z.array(QuizQuestionSchema).length(5).describe('An array of 5 quiz questions.'),
+});
+export type QuizOutput = z.infer<typeof QuizOutputSchema>;
+export type QuizQuestion = z.infer<typeof QuizQuestionSchema>;
+
+
+export async function generateQuiz(input: QuizInput): Promise<QuizOutput> {
+  return await quizFlow(input);
+}
+
+const quizPrompt = ai.definePrompt({
+  name: 'quizPrompt',
+  input: { schema: QuizInputSchema },
+  output: { schema: QuizOutputSchema },
+  prompt: `You are an expert FAA exam question writer.
+Generate a challenging and realistic 5-question multiple-choice quiz for the specified exam type and topic.
+Each question should be in a format commonly found on FAA written exams.
+For each question, provide 4 potential options.
+For each question, provide the correct answer and a concise, clear explanation for why it is correct.
+
+Exam Type: {{{examType}}}
+Topic: {{{topic}}}
+`,
+});
+
+const quizFlow = ai.defineFlow(
+  {
+    name: 'quizFlow',
+    inputSchema: QuizInputSchema,
+    outputSchema: QuizOutputSchema,
+  },
+  async (input) => {
+    const { output } = await quizPrompt(input);
+    return output!;
+  }
+);
