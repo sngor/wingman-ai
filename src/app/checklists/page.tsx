@@ -7,11 +7,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { Plane } from 'lucide-react';
 
 export default function ChecklistsPage() {
-  const preflightChecklist = aircraftChecklists.find(c => c.id === 'c172-preflight');
-  const takeoffChecklist = aircraftChecklists.find(c => c.id === 'c172-takeoff');
-
   return (
     <div className="space-y-6">
        <Card>
@@ -22,29 +20,40 @@ export default function ChecklistsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground">
-            This section provides interactive checklists for a Cessna 172. You can tap or click each item to mark it as complete. The state is saved locally in your browser.
-          </p>
+          <div className="flex items-start gap-4 rounded-lg border bg-muted/30 p-4">
+              <Plane className="h-8 w-8 text-accent flex-shrink-0 mt-1" />
+              <div className="space-y-1">
+                <h3 className="font-semibold">Cessna 172 Skyhawk</h3>
+                <p className="text-sm text-muted-foreground">
+                    This section provides interactive checklists for a Cessna 172. Tap each item to mark it as complete. Your progress is saved in your browser.
+                </p>
+              </div>
+          </div>
         </CardContent>
       </Card>
       
-      <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
-        {preflightChecklist && (
-          <AccordionItem value="item-1">
-            <AccordionTrigger className="text-lg font-medium">{preflightChecklist.title}</AccordionTrigger>
-            <AccordionContent>
-              <InteractiveChecklist checklist={preflightChecklist} />
+      <Accordion type="multiple" className="w-full space-y-4">
+        {aircraftChecklists.map((group, index) => (
+          <AccordionItem key={group.id} value={`group-${index}`} className="border-b-0 rounded-lg border overflow-hidden">
+            <AccordionTrigger className="bg-muted/50 px-6 py-4 text-lg font-medium hover:bg-muted/80">
+              {group.title}
+            </AccordionTrigger>
+            <AccordionContent className="p-4 md:p-6">
+              <Accordion type="single" collapsible className="w-full space-y-2">
+                {group.checklists.map((checklist, checklistIndex) => (
+                  <AccordionItem key={checklist.id} value={`checklist-${checklistIndex}`} className="border-b-0 rounded-lg border">
+                    <AccordionTrigger className="px-4 text-base">
+                      {checklist.title}
+                    </AccordionTrigger>
+                    <AccordionContent className="px-4">
+                      <InteractiveChecklist checklist={checklist} />
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
             </AccordionContent>
           </AccordionItem>
-        )}
-        {takeoffChecklist && (
-            <AccordionItem value="item-2">
-                <AccordionTrigger className="text-lg font-medium">{takeoffChecklist.title}</AccordionTrigger>
-                <AccordionContent>
-                    <InteractiveChecklist checklist={takeoffChecklist} />
-                </AccordionContent>
-            </AccordionItem>
-        )}
+        ))}
       </Accordion>
     </div>
   );
