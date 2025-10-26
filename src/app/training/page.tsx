@@ -204,9 +204,18 @@ export default function TrainingPage() {
                                 <Input id="topic-input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g., Weather" />
                             </div>
                         </div>
-                        <Button onClick={handleGenerateQuestion} disabled={isLoading} className="w-full sm:w-auto">
-                            {isLoading ? <Loader2 className="mr-2 animate-spin" /> : <BrainCircuit className="mr-2" />}
-                            Generate Question
+                        <Button onClick={handleGenerateQuestion} disabled={isLoading} className={cn('w-full sm:w-auto btn-ai', isLoading && 'loading')}>
+                            {isLoading ? (
+                                <>
+                                    <span className="shine-effect" />
+                                    Generating...
+                                </>
+                            ) : (
+                                <>
+                                    <BrainCircuit className="mr-2" />
+                                    Generate Question
+                                </>
+                            )}
                         </Button>
                     </div>
 

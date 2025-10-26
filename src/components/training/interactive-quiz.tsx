@@ -116,9 +116,18 @@ export function InteractiveQuiz() {
                   <Input id="topic-input-quiz" value={topic} onChange={e => setTopic(e.target.value)} placeholder="e.g., Aerodynamics" />
                 </div>
               </div>
-              <Button onClick={handleGenerateQuiz} disabled={isLoading} className="w-full sm:w-auto">
-                {isLoading ? <Loader2 className="mr-2 animate-spin" /> : <BrainCircuit className="mr-2" />}
-                Generate Quiz
+              <Button onClick={handleGenerateQuiz} disabled={isLoading} className={cn('w-full sm:w-auto btn-ai', isLoading && 'loading')}>
+                {isLoading ? (
+                    <>
+                        <span className="shine-effect" />
+                        Generating...
+                    </>
+                ) : (
+                    <>
+                        <BrainCircuit className="mr-2" />
+                        Generate Quiz
+                    </>
+                )}
               </Button>
             </div>
             <div className="flex h-64 w-full items-center justify-center rounded-lg border-2 border-dashed bg-muted/50">

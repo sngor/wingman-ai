@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { automatedMaintenanceReport, type AutomatedMaintenanceReportOutput } from '@/ai/flows/automated-maintenance-reporter';
-
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Mic, Loader2, FileText, HardHat } from 'lucide-react';
@@ -49,13 +49,18 @@ export function ReporterTool() {
         <p className="max-w-md mx-auto text-muted-foreground">
           Click the button to simulate recording a maintenance issue with your voice. The AI will generate a professional squawk report for the ground crew.
         </p>
-        <Button onClick={generateReport} disabled={loading} size="lg">
+        <Button onClick={generateReport} disabled={loading} size="lg" className={cn('btn-ai', loading && 'loading')}>
           {loading ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <>
+              <span className="shine-effect" />
+              Generating Report...
+            </>
           ) : (
-            <Mic className="mr-2 h-4 w-4" />
+            <>
+              <Mic className="mr-2 h-4 w-4" />
+              Simulate Voice Squawk
+            </>
           )}
-          {loading ? 'Generating Report...' : 'Simulate Voice Squawk'}
         </Button>
       </div>
 

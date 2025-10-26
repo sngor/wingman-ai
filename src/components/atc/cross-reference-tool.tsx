@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { liveATCSpeechToTextCrossReference, type LiveATCSpeechToTextCrossReferenceOutput } from '@/ai/flows/live-atc-speech-to-text-cross-reference';
-
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
@@ -66,13 +66,18 @@ export function CrossReferenceTool() {
               </FormItem>
             )}
           />
-          <Button type="submit" disabled={loading}>
+           <Button type="submit" disabled={loading} className={cn('w-full btn-ai', loading && 'loading')}>
             {loading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <>
+                <span className="shine-effect" />
+                Analyzing...
+              </>
             ) : (
-              <Mic className="mr-2 h-4 w-4" />
+              <>
+                <Mic className="mr-2 h-4 w-4" />
+                Simulate ATC Clearance Recording
+              </>
             )}
-            {loading ? 'Analyzing...' : 'Simulate ATC Clearance Recording'}
           </Button>
         </form>
       </Form>

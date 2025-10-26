@@ -4,34 +4,6 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 220 14.3% 95.9%;
-    --secondary-foreground: 220.9 39.3% 11%;
-    --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 46.1%;
-    --accent: 48 96.2% 50.4%;
-    --accent-foreground: 48 95.8% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 217.2 91.2% 59.8%;
-    --radius: 0.75rem;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-  }
-
-  .dark {
     --background: 222 47% 11%;
     --foreground: 210 40% 98%;
     --card: 216 34% 17%;
@@ -51,11 +23,20 @@
     --border: 216 34% 17%;
     --input: 216 34% 17%;
     --ring: 210 40% 98%;
+    --radius: 0.75rem;
+
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+
+    --ai-gradient-start: 190 80% 50%;
+    --ai-gradient-end: 280 90% 60%;
+  }
+
+  .dark {
+    /* Keeping the same variables for dark mode as the base is already dark */
   }
 }
 
@@ -68,4 +49,22 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+}
+
+@layer components {
+    .btn-ai {
+        @apply relative overflow-hidden bg-gradient-to-r from-[hsl(var(--ai-gradient-start))] to-[hsl(var(--ai-gradient-end))] text-primary-foreground shadow-lg transition-all duration-300;
+        background-size: 200% auto;
+    }
+    .btn-ai:hover {
+        background-position: right center;
+        transform: scale(1.02);
+    }
+    .btn-ai:disabled {
+        @apply bg-muted text-muted-foreground pointer-events-none opacity-50;
+        background-image: none;
+    }
+    .btn-ai.loading .shine-effect {
+        animation: shine 1.5s infinite;
+    }
 }

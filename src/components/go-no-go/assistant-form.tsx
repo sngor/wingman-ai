@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { adaptiveGoNoGoAssistant, type AdaptiveGoNoGoAssistantOutput } from '@/ai/flows/adaptive-go-no-go-assistant';
-
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
@@ -110,9 +110,15 @@ export function AssistantForm() {
               )}
             />
           </div>
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Analyze Risk
+           <Button type="submit" disabled={loading} className={cn('w-full btn-ai', loading && 'loading')}>
+            {loading ? (
+              <>
+                <span className="shine-effect" />
+                Analyzing Risk...
+              </>
+            ) : (
+              'Analyze Risk'
+            )}
           </Button>
         </form>
       </Form>
