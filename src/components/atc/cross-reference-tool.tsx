@@ -11,6 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, List, Mic, Loader2, FileCheck2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const formSchema = z.object({
   flightPlan: z.string().min(20, { message: 'Please enter a valid flight plan.' }),
@@ -67,27 +68,36 @@ export function CrossReferenceTool() {
             )}
           />
            <Button type="submit" disabled={loading} className={cn('w-full btn-ai', loading && 'loading')}>
-            {loading ? (
-              <>
                 <span className="shine-effect" />
-                Analyzing...
-              </>
-            ) : (
-              <>
-                <Mic className="mr-2 h-4 w-4" />
-                Simulate ATC Clearance Recording
-              </>
-            )}
+                {loading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Mic className="mr-2 h-4 w-4" />
+                )}
+                {loading ? 'Analyzing...' : 'Simulate ATC Clearance Recording'}
           </Button>
         </form>
       </Form>
 
       {loading && (
-        <div className="mt-8 flex h-64 items-center justify-center rounded-lg border border-dashed">
-          <div className="text-center text-muted-foreground">
-            <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin" />
-            <p>Transcribing and cross-referencing...</p>
-          </div>
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2 animate-pulse">
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-6 w-3/4" />
+                </CardHeader>
+                <CardContent>
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6 mt-2" />
+                </CardContent>
+            </Card>
+            <Card>
+                 <CardHeader>
+                    <Skeleton className="h-6 w-3/4" />
+                </CardHeader>
+                <CardContent>
+                    <Skeleton className="h-4 w-full" />
+                </CardContent>
+            </Card>
         </div>
       )}
 

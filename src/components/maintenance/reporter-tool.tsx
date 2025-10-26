@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Mic, Loader2, FileText, HardHat } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // A dummy base64 encoded silent audio WAV file to simulate voice input
 const DUMMY_AUDIO_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -50,27 +51,26 @@ export function ReporterTool() {
           Click the button to simulate recording a maintenance issue with your voice. The AI will generate a professional squawk report for the ground crew.
         </p>
         <Button onClick={generateReport} disabled={loading} size="lg" className={cn('btn-ai', loading && 'loading')}>
+          <span className="shine-effect" />
           {loading ? (
-            <>
-              <span className="shine-effect" />
-              Generating Report...
-            </>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
-            <>
-              <Mic className="mr-2 h-4 w-4" />
-              Simulate Voice Squawk
-            </>
+            <Mic className="mr-2 h-4 w-4" />
           )}
+          {loading ? 'Generating Report...' : 'Simulate Voice Squawk'}
         </Button>
       </div>
 
       {loading && (
-        <div className="mt-8 flex h-64 items-center justify-center rounded-lg border border-dashed">
-          <div className="text-center text-muted-foreground">
-            <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin" />
-            <p>Generating maintenance write-up...</p>
-          </div>
-        </div>
+        <Card className="mt-8 animate-pulse">
+            <CardHeader>
+                <Skeleton className="h-6 w-3/4" />
+                <Skeleton className="h-4 w-1/2 mt-2" />
+            </CardHeader>
+            <CardContent>
+                <Skeleton className="h-32 w-full" />
+            </CardContent>
+        </Card>
       )}
 
       {result && (

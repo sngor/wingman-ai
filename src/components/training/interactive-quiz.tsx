@@ -15,6 +15,7 @@ import type { ExamType } from '@/app/training/page';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function InteractiveQuiz() {
   const [selectedExam, setSelectedExam] = useState<ExamType>('Private Pilot');
@@ -94,7 +95,7 @@ export function InteractiveQuiz() {
         <CardDescription>Test your knowledge with a dynamically generated quiz on any topic.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {!quizData && (
+        {!quizData && !isLoading && (
           <>
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
               <div className="grid grid-cols-2 gap-4 flex-1">
@@ -117,17 +118,13 @@ export function InteractiveQuiz() {
                 </div>
               </div>
               <Button onClick={handleGenerateQuiz} disabled={isLoading} className={cn('w-full sm:w-auto btn-ai', isLoading && 'loading')}>
+                <span className="shine-effect" />
                 {isLoading ? (
-                    <>
-                        <span className="shine-effect" />
-                        Generating...
-                    </>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
-                    <>
-                        <BrainCircuit className="mr-2" />
-                        Generate Quiz
-                    </>
+                    <BrainCircuit className="mr-2" />
                 )}
+                {isLoading ? 'Generating...' : 'Generate Quiz'}
               </Button>
             </div>
             <div className="flex h-64 w-full items-center justify-center rounded-lg border-2 border-dashed bg-muted/50">
@@ -140,12 +137,19 @@ export function InteractiveQuiz() {
         )}
 
         {isLoading && (
-          <div className="flex h-64 w-full items-center justify-center rounded-lg border-2 border-dashed bg-muted/50">
-            <div className="flex flex-col items-center gap-2 text-muted-foreground">
-              <Loader2 className="h-8 w-8 animate-spin text-accent" />
-              <p>Building your quiz...</p>
+            <div className="space-y-6 animate-pulse">
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-1/4" />
+                    <Skeleton className="h-4 w-full" />
+                </div>
+                 <Skeleton className="h-6 w-3/4" />
+                <div className="space-y-4">
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                </div>
             </div>
-          </div>
         )}
 
         {quizData && !isQuizFinished && currentQuestion && (

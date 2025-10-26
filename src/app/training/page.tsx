@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { farAimData } from '@/lib/far-aim';
 import { InteractiveQuiz } from '@/components/training/interactive-quiz';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export type ExamType = 'Private Pilot' | 'Instrument Rating' | 'Commercial Pilot';
 
@@ -33,10 +34,13 @@ function Flashcard({ question, answer, isLoading }: FlashcardProps) {
   
     if (isLoading) {
         return (
-            <div className="flex h-56 w-full items-center justify-center rounded-lg border-2 border-dashed bg-muted/50">
-                <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                    <Loader2 className="h-8 w-8 animate-spin text-accent" />
-                    <p>Generating question...</p>
+            <div className="group h-56 w-full [perspective:1000px]">
+                <div className="relative h-full w-full rounded-xl border bg-card p-6 shadow-lg">
+                    <div className="flex flex-col items-center justify-center h-full animate-pulse">
+                        <Skeleton className="h-4 w-20 mb-4" />
+                        <Skeleton className="h-6 w-3/4 mb-2" />
+                        <Skeleton className="h-6 w-1/2" />
+                    </div>
                 </div>
             </div>
         )
@@ -205,17 +209,13 @@ export default function TrainingPage() {
                             </div>
                         </div>
                         <Button onClick={handleGenerateQuestion} disabled={isLoading} className={cn('w-full sm:w-auto btn-ai', isLoading && 'loading')}>
+                            <span className="shine-effect" />
                             {isLoading ? (
-                                <>
-                                    <span className="shine-effect" />
-                                    Generating...
-                                </>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             ) : (
-                                <>
-                                    <BrainCircuit className="mr-2" />
-                                    Generate Question
-                                </>
+                                <BrainCircuit className="mr-2" />
                             )}
+                            {isLoading ? 'Generating...' : 'Generate Question'}
                         </Button>
                     </div>
 

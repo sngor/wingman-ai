@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { AlertCircle, CheckCircle2, ShieldAlert, Loader2, BarChart } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const formSchema = z.object({
   pilotPerformanceData: z.string().min(10, { message: 'Please provide more detail about pilot performance.' }),
@@ -111,25 +112,44 @@ export function AssistantForm() {
             />
           </div>
            <Button type="submit" disabled={loading} className={cn('w-full btn-ai', loading && 'loading')}>
-            {loading ? (
-              <>
-                <span className="shine-effect" />
-                Analyzing Risk...
-              </>
-            ) : (
-              'Analyze Risk'
-            )}
+              <span className="shine-effect" />
+              {loading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : null}
+              {loading ? 'Analyzing Risk...' : 'Analyze Risk'}
           </Button>
         </form>
       </Form>
 
       <div className="space-y-6">
         {loading && (
-          <div className="flex h-64 items-center justify-center rounded-lg border border-dashed">
-            <div className="text-center text-muted-foreground">
-              <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin" />
-              <p>Analyzing risk profile...</p>
+          <div className="space-y-6 animate-pulse">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <Card>
+                    <CardHeader><Skeleton className="h-6 w-24" /></CardHeader>
+                    <CardContent className="flex items-center justify-center h-40">
+                        <Skeleton className="h-32 w-32 rounded-full" />
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader><Skeleton className="h-6 w-32" /></CardHeader>
+                    <CardContent className="flex flex-col items-center justify-center text-center h-40">
+                       <Skeleton className="h-12 w-12 rounded-full mb-4" />
+                       <Skeleton className="h-6 w-40" />
+                    </CardContent>
+                </Card>
             </div>
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-6 w-48" />
+                    <Skeleton className="h-4 w-full mt-2" />
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <Skeleton className="h-5 w-5/6" />
+                    <Skeleton className="h-5 w-4/6" />
+                    <Skeleton className="h-5 w-5/6" />
+                </CardContent>
+            </Card>
           </div>
         )}
         {result && (
