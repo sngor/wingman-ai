@@ -124,7 +124,7 @@ function MainHeader() {
   const activeLabel = navItems.find((item) => pathname.startsWith(item.href))?.label || 'C2P';
 
   return (
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/90 px-4 backdrop-blur-sm md:h-16 md:px-6">
+      <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-4 border-b bg-background/90 px-4 backdrop-blur-sm md:h-16 md:px-6">
         <SidebarTrigger />
         <h1 className="text-lg font-semibold md:text-xl">{activeLabel}</h1>
         <div className="ml-auto">
@@ -176,7 +176,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider navItems={navItems}>
-      <div className="flex min-h-screen w-full">
+      <div className="flex h-screen w-full bg-background">
         <Sidebar>
           <SidebarHeader>
             <SidebarTitle />
@@ -185,7 +185,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Sidebar>
         <div className="flex flex-1 flex-col">
           <MainHeader />
-          <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
+          <div className="flex-1 overflow-auto">
+            <main className="p-4 md:p-6 lg:p-8">{children}</main>
+          </div>
         </div>
       </div>
     </SidebarProvider>
