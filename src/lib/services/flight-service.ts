@@ -24,7 +24,6 @@ async function performApiRequest(params: URLSearchParams) {
     if (error.type === 'system' && error.code === 'ENOTFOUND') {
         throw new Error('Network error: Could not connect to AviationStack API.');
     }
-    // Also handle potential CORS issues or other network problems if running client-side
      if (error instanceof TypeError) {
       throw new Error('Network or CORS error. Check your internet connection and API plan capabilities (e.g. HTTPS).');
     }
@@ -45,11 +44,6 @@ export async function getFlightData(flightIata: string, apiKey: string) {
   });
 
   const data = await performApiRequest(params);
-
-  // The API returns a 200 OK with an empty data array if the flight is not found
-  if (!data.data || data.data.length === 0) {
-    return null;
-  }
     
   return data;
 }
