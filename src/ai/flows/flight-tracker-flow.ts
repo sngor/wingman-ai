@@ -149,7 +149,7 @@ const processFlightDataFlow = ai.defineFlow(
         name: flightData.airline.name,
       },
       aircraft: {
-        type: flightData.aircraft?.iata || 'N/A',
+        type: flightData.aircraft?.icao || 'N/A',
         registration: flightData.aircraft?.registration || 'N/A',
       },
       live: flightData.live,
