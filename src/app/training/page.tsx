@@ -1,14 +1,14 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, BrainCircuit, Loader2 } from 'lucide-react';
+import { Search, BrainCircuit, Loader2, BookOpen, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { generateTestPrepQuestion, type TestPrepQuestionOutput } from '@/ai/flows/test-prep-flow';
 import { useToast } from '@/hooks/use-toast';
@@ -55,9 +55,9 @@ function Flashcard({ question, answer, isLoading }: FlashcardProps) {
 
     return (
       <div className="group h-56 w-full [perspective:1000px]" onClick={() => setIsFlipped(!isFlipped)}>
-        <div className={cn("relative h-full w-full rounded-lg shadow-lg transition-transform duration-700 [transform-style:preserve-3d]", isFlipped && "[transform:rotateY(180deg)]")}>
+        <div className={cn("relative h-full w-full rounded-xl shadow-lg transition-transform duration-700 [transform-style:preserve-3d]", isFlipped && "[transform:rotateY(180deg)]")}>
           {/* Front */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center rounded-lg border bg-card p-6 text-center [backface-visibility:hidden]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl border bg-card p-6 text-center [backface-visibility:hidden]">
             <div>
               <p className="text-sm font-semibold text-accent">Question</p>
               <p className="mt-2 text-lg font-semibold">{question}</p>
@@ -65,7 +65,7 @@ function Flashcard({ question, answer, isLoading }: FlashcardProps) {
             <div className="absolute bottom-4 text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">Click to flip</div>
           </div>
           {/* Back */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center rounded-lg border bg-secondary p-6 text-center [transform:rotateY(180deg)] [backface-visibility:hidden]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl border bg-secondary p-6 text-center [transform:rotateY(180deg)] [backface-visibility:hidden]">
              <div>
               <p className="text-sm font-semibold text-accent">Answer</p>
               <p className="mt-2 text-sm md:text-base">{answer}</p>
@@ -83,6 +83,15 @@ export default function TrainingPage() {
     const [generatedQuestion, setGeneratedQuestion] = useState<TestPrepQuestionOutput | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
+    const [searchTerm, setSearchTerm] = useState('');
+
+    const filteredFarAimData = useMemo(() => {
+        if (!searchTerm) return farAimData;
+        return farAimData.filter(item => 
+            item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            item.content.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [searchTerm]);
 
     const handleGenerateQuestion = async () => {
         if (!topic) {
@@ -123,7 +132,7 @@ export default function TrainingPage() {
         </CardHeader>
       </Card>
       
-      <Tabs defaultValue="test-prep" className="w-full">
+      <Tabs defaultValue="far-aim" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="far-aim">FAR/AIM Library</TabsTrigger>
           <TabsTrigger value="test-prep">AI Flashcards</TabsTrigger>
@@ -139,20 +148,32 @@ export default function TrainingPage() {
                     <div className="mb-6">
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                            <Input placeholder="Search regulations & manuals..." className="pl-10" />
+                            <Input 
+                                placeholder="Search regulations & manuals..." 
+                                className="pl-10"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                             />
                         </div>
-                         <p className="text-xs text-muted-foreground mt-2">Feature in development. Search is currently disabled.</p>
                     </div>
-                    <Accordion type="single" collapsible className="w-full">
-                        {farAimData.map((item) => (
-                             <AccordionItem value={item.id} key={item.id}>
-                                <AccordionTrigger>{item.title}</AccordionTrigger>
-                                <AccordionContent>
-                                    <pre className="whitespace-pre-line font-body text-sm">{item.content}</pre>
-                                </AccordionContent>
-                            </AccordionItem>
-                        ))}
-                    </Accordion>
+                    {filteredFarAimData.length > 0 ? (
+                        <Accordion type="single" collapsible className="w-full">
+                            {filteredFarAimData.map((item) => (
+                                <AccordionItem value={item.id} key={item.id}>
+                                    <AccordionTrigger>{item.title}</AccordionTrigger>
+                                    <AccordionContent>
+                                        <pre className="whitespace-pre-line font-body text-sm">{item.content}</pre>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            ))}
+                        </Accordion>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-40 rounded-lg border-2 border-dashed bg-muted/50">
+                            <FileText className="h-8 w-8 mb-2" />
+                            <p className="font-semibold">No Results Found</p>
+                            <p className="text-sm">Try adjusting your search term.</p>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </TabsContent>
