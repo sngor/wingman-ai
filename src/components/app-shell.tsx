@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   Plane,
   AlertTriangle,
-  Map,
   ListChecks,
   LogOut,
   Settings,
@@ -40,7 +39,6 @@ import { useEffect } from 'react';
 
 const navItems: NavItem[] = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/flight-tracker', icon: Map, label: 'Flight Tracker' },
   { href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { href: '/what-if', icon: AlertTriangle, label: 'Scenario Planner' },
   { href: '/fatigue', icon: Eye, label: 'Fatigue Tracker' },
