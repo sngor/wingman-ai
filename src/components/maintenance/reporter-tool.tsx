@@ -68,7 +68,9 @@ export function ReporterTool() {
                 <Skeleton className="h-4 w-1/2 mt-2" />
             </CardHeader>
             <CardContent>
-                <Skeleton className="h-32 w-full" />
+                <div className="flex flex-col items-center justify-center h-32">
+                    <p className="text-muted-foreground">Generating Report...</p>
+                </div>
             </CardContent>
         </Card>
       )}

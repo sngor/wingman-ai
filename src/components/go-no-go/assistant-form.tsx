@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -134,8 +135,7 @@ export function AssistantForm() {
                  <Card>
                     <CardHeader><Skeleton className="h-6 w-32" /></CardHeader>
                     <CardContent className="flex flex-col items-center justify-center text-center h-40">
-                       <Skeleton className="h-12 w-12 rounded-full mb-4" />
-                       <Skeleton className="h-6 w-40" />
+                       <p className="text-muted-foreground">Analyzing...</p>
                     </CardContent>
                 </Card>
             </div>
