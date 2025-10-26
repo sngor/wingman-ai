@@ -15,7 +15,7 @@ import { FlightInfoCard } from '@/components/flight-tracker/flight-info-card';
 
 export default function FlightTrackerPage() {
     const { apiKey, isApiKeySet } = useAviationStackApiKey();
-    const [flightIata, setFlightIata] = useState('DL328'); // Default for demo
+    const [flightIata, setFlightIata] = useState('UA123'); // Default for demo
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [flightData, setFlightData] = useState<ProcessedFlightData | null>(null);
@@ -30,7 +30,7 @@ export default function FlightTrackerPage() {
 
         try {
             const rawData = await getFlightData(flightIata, apiKey!);
-            if (rawData) {
+            if (rawData && rawData.data && rawData.data.length > 0) {
                 const processed = await processFlightData(rawData);
                 setFlightData(processed);
             } else {
