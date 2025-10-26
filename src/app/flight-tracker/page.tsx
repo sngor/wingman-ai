@@ -120,9 +120,9 @@ export default function FlightTrackerPage() {
     if (error) {
         return (
             <div className="flex h-full w-full items-center justify-center col-span-full">
-                <Card className="border-destructive bg-destructive/10 max-w-md">
+                <Card className="border-destructive bg-destructive/10 text-center max-w-md">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><AlertTriangle className="text-destructive"/> Flight Not Found</CardTitle>
+                        <CardTitle className="flex items-center gap-2 justify-center"><AlertTriangle className="text-destructive"/> An Error Occurred</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <p>{error}</p>
