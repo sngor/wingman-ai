@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
 import { cva, type VariantProps } from "class-variance-authority"
 import { PanelLeft, X } from "lucide-react"
 
@@ -19,6 +18,13 @@ import {
 interface SidebarContextProps {
   isOpen: boolean
   setIsOpen: (isOpen: boolean) => void
+  navItems: NavItem[]
+}
+
+export type NavItem = {
+  href: string;
+  icon: React.ElementType;
+  label: string;
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | undefined>(
@@ -36,13 +42,15 @@ export function useSidebar() {
 export function SidebarProvider({
   children,
   initialOpen = false,
+  navItems,
 }: {
   children: React.ReactNode
   initialOpen?: boolean
+  navItems: NavItem[],
 }) {
   const [isOpen, setIsOpen] = React.useState(initialOpen)
   return (
-    <SidebarContext.Provider value={{ isOpen, setIsOpen }}>
+    <SidebarContext.Provider value={{ isOpen, setIsOpen, navItems }}>
       <TooltipProvider delayDuration={0}>{children}</TooltipProvider>
     </SidebarContext.Provider>
   )
@@ -210,10 +218,10 @@ export const SidebarTrigger = React.forwardRef<
           </Button>
         </SheetTrigger>
         <SheetContent side="left" className="flex flex-col p-0">
-          <SidebarHeader>
+          <SidebarHeader className="px-4">
             <Link href="/" className="flex items-center gap-2 font-semibold">
               <PanelLeft className="h-6 w-6 text-primary" />
-              <span>C2P</span>
+              <span className="text-xl font-bold tracking-tight">C2P</span>
             </Link>
           </SidebarHeader>
           <div className="flex-1 p-2">
@@ -244,14 +252,8 @@ SidebarTrigger.displayName = "SidebarTrigger"
 export const SidebarInset = () => null
 
 function MobileNav({ close }: { close: () => void }) {
-  const pathname = usePathname()
-  const navItems = [
-    { href: "/dashboard", icon: "LayoutDashboard", label: "Dashboard" },
-    { href: "/flight-tracker", icon: "Map", label: "Flight Tracker" },
-    { href: "/checklists", icon: "ListChecks", label: "Checklists" },
-    { href: "/what-if", icon: "AlertTriangle", label: "Scenario Planner" },
-    { href: "/fatigue", icon: "Eye", label: "Fatigue Tracker" },
-  ]
+  const { navItems } = useSidebar();
+  
   return (
     <nav className="grid gap-2 text-lg font-medium">
       {navItems.map((item) => (
@@ -261,11 +263,12 @@ function MobileNav({ close }: { close: () => void }) {
           onClick={close}
           className={cn(
             "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
-            pathname.startsWith(item.href)
+            location.pathname.startsWith(item.href)
               ? "bg-primary/10 text-primary"
               : "text-muted-foreground hover:bg-primary/10 hover:text-primary"
           )}
         >
+          <item.icon className="h-5 w-5" />
           {item.label}
         </Link>
       ))}

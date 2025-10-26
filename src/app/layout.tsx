@@ -9,6 +9,7 @@ import { GeistMono } from 'geist/font/mono';
 export const metadata: Metadata = {
   title: 'Cognitive Co-Pilot (C2P)',
   description: 'An intelligent co-pilot to reduce cognitive load and enhance flight safety.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({

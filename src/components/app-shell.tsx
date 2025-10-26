@@ -21,6 +21,7 @@ import {
   SidebarHeader,
   SidebarTrigger,
   useSidebar,
+  type NavItem,
 } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { useAuth, useUser } from '@/firebase';
@@ -37,7 +38,7 @@ import {
 import { Skeleton } from './ui/skeleton';
 import { useEffect } from 'react';
 
-const navItems = [
+const navItems: NavItem[] = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/flight-tracker', icon: Map, label: 'Flight Tracker' },
   { href: '/checklists', icon: ListChecks, label: 'Checklists' },
@@ -49,7 +50,7 @@ const navItems = [
 
 function MainNav() {
   const pathname = usePathname();
-  const { isOpen } = useSidebar();
+  const { isOpen, navItems } = useSidebar();
 
   return (
     <SidebarMenu>
@@ -176,7 +177,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 
   return (
-    <SidebarProvider>
+    <SidebarProvider navItems={navItems}>
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader>
