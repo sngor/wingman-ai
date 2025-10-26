@@ -116,7 +116,7 @@ export function InteractiveQuiz() {
                 </div>
               </div>
               <Button onClick={handleGenerateQuiz} disabled={isLoading} className="w-full sm:w-auto">
-                {isLoading ? <Loader2 className="mr-2" /> : <BrainCircuit className="mr-2" />}
+                {isLoading ? <Loader2 className="mr-2 animate-spin" /> : <BrainCircuit className="mr-2" />}
                 Generate Quiz
               </Button>
             </div>
@@ -156,12 +156,12 @@ export function InteractiveQuiz() {
                 const isSelected = option === selectedAnswer;
                 let itemClass = '';
                 if (isAnswered) {
-                  if (isCorrect) itemClass = 'border-green-500 text-green-500';
-                  else if (isSelected && !isCorrect) itemClass = 'border-destructive text-destructive';
+                  if (isCorrect) itemClass = 'border-green-500 bg-green-500/10 text-green-500';
+                  else if (isSelected && !isCorrect) itemClass = 'border-destructive bg-destructive/10 text-destructive';
                 }
 
                 return (
-                  <Label key={index} className={cn('flex items-center gap-3 rounded-lg border p-4 cursor-pointer hover:bg-muted/50', itemClass)}>
+                  <Label key={index} className={cn('flex items-center gap-3 rounded-lg border p-4 cursor-pointer transition-colors hover:bg-muted/50', itemClass)}>
                     <RadioGroupItem value={option} id={`q${currentQuestionIndex}-opt${index}`} />
                     <span>{option}</span>
                   </Label>
@@ -170,10 +170,10 @@ export function InteractiveQuiz() {
             </RadioGroup>
 
             {isAnswered && (
-              <Alert className={selectedAnswer === currentQuestion.answer ? "border-green-500/50" : "border-destructive/50"}>
+              <Alert className={cn(selectedAnswer === currentQuestion.answer ? "border-green-500/50 text-green-700 dark:text-green-400" : "border-destructive/50 text-destructive dark:text-destructive")}>
                  {selectedAnswer === currentQuestion.answer ? 
-                  <Check className="h-4 w-4 text-green-500" /> : 
-                  <X className="h-4 w-4 text-destructive" />
+                  <Check className="h-4 w-4" /> : 
+                  <X className="h-4 w-4" />
                 }
                 <AlertTitle>{selectedAnswer === currentQuestion.answer ? "Correct!" : "Incorrect"}</AlertTitle>
                 <AlertDescription>
@@ -221,7 +221,7 @@ export function InteractiveQuiz() {
                         <span className="text-3xl font-bold">{finalPercentage.toFixed(0)}%</span>
                     </div>
                 </div>
-                 <Alert className={finalPercentage >= 70 ? "border-green-500/50 bg-green-500/10 text-green-600" : "border-destructive/50 bg-destructive/10 text-destructive"}>
+                 <Alert className={cn(finalPercentage >= 70 ? "border-green-500/50 bg-green-500/10 text-green-700 dark:text-green-400" : "border-destructive/50 bg-destructive/10 text-destructive")}>
                    <AlertDescription>{finalPercentage >= 70 ? "Great job! You passed." : "Good try. Keep studying and try again!"}</AlertDescription>
                 </Alert>
                 <Button onClick={handleRestartQuiz}>

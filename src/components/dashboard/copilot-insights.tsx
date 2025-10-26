@@ -32,7 +32,7 @@ export function CopilotInsights() {
             <TabsTrigger value="atc">ATC</TabsTrigger>
             <TabsTrigger value="maint">Maintenance</TabsTrigger>
           </TabsList>
-          <div className="flex-1 overflow-y-auto mt-4 pr-2">
+          <div className="flex-1 overflow-y-auto mt-4 pr-2 -mr-2">
             <TabsContent value="go-no-go">
               <AssistantForm />
             </TabsContent>

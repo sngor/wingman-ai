@@ -54,19 +54,23 @@ function Flashcard({ question, answer, isLoading }: FlashcardProps) {
     }
 
     return (
-      <div className="[perspective:1000px] h-56 w-full" onClick={() => setIsFlipped(!isFlipped)}>
-        <div className={cn("relative h-full w-full rounded-lg shadow-md transition-transform duration-500 [transform-style:preserve-3d]", isFlipped && "[transform:rotateY(180deg)]")}>
-          <div className="absolute inset-0 flex items-center justify-center rounded-lg border bg-card p-6 text-center [backface-visibility:hidden]">
+      <div className="group h-56 w-full [perspective:1000px]" onClick={() => setIsFlipped(!isFlipped)}>
+        <div className={cn("relative h-full w-full rounded-lg shadow-lg transition-transform duration-700 [transform-style:preserve-3d]", isFlipped && "[transform:rotateY(180deg)]")}>
+          {/* Front */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center rounded-lg border bg-card p-6 text-center [backface-visibility:hidden]">
             <div>
-              <p className="text-sm font-semibold text-muted-foreground">Question</p>
-              <p className="mt-2 text-lg">{question}</p>
+              <p className="text-sm font-semibold text-accent">Question</p>
+              <p className="mt-2 text-lg font-semibold">{question}</p>
             </div>
+            <div className="absolute bottom-4 text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">Click to flip</div>
           </div>
+          {/* Back */}
           <div className="absolute inset-0 flex flex-col items-center justify-center rounded-lg border bg-secondary p-6 text-center [transform:rotateY(180deg)] [backface-visibility:hidden]">
              <div>
               <p className="text-sm font-semibold text-accent">Answer</p>
               <p className="mt-2 text-sm md:text-base">{answer}</p>
             </div>
+            <div className="absolute bottom-4 text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">Click to flip</div>
           </div>
         </div>
       </div>
@@ -180,14 +184,14 @@ export default function TrainingPage() {
                             </div>
                         </div>
                         <Button onClick={handleGenerateQuestion} disabled={isLoading} className="w-full sm:w-auto">
-                            {isLoading ? <Loader2 className="mr-2" /> : <BrainCircuit className="mr-2" />}
+                            {isLoading ? <Loader2 className="mr-2 animate-spin" /> : <BrainCircuit className="mr-2" />}
                             Generate Question
                         </Button>
                     </div>
 
                     <div className="max-w-2xl mx-auto">
                         <Flashcard question={generatedQuestion?.question} answer={generatedQuestion?.answer} isLoading={isLoading} />
-                         <p className="text-center text-sm text-muted-foreground mt-4">Click card to flip. Generated questions may not always be accurate.</p>
+                         <p className="text-center text-sm text-muted-foreground mt-4">Generated questions may not always be accurate.</p>
                     </div>
                 </CardContent>
             </Card>

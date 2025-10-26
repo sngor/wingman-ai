@@ -9,8 +9,8 @@ import { adaptiveGoNoGoAssistant, type AdaptiveGoNoGoAssistantOutput } from '@/a
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertCircle, CheckCircle2, ShieldAlert, Loader2 } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { AlertCircle, CheckCircle2, ShieldAlert, Loader2, BarChart } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 const formSchema = z.object({
@@ -131,7 +131,7 @@ export function AssistantForm() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle>Risk Score</CardTitle>
+                  <CardTitle className="flex items-center gap-2"><BarChart className="text-accent" />Risk Score</CardTitle>
                 </CardHeader>
                 <CardContent className="pb-4">
                     <div className="h-40 w-full">
@@ -153,8 +153,9 @@ export function AssistantForm() {
                 </CardContent>
               </Card>
               <Card style={{borderColor: riskColor}} className="bg-secondary/30">
-                <CardHeader className="pb-2">
+                <CardHeader>
                   <CardTitle>Recommendation</CardTitle>
+                   <CardDescription>AI-generated go/no-go advice.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center justify-center text-center">
                   {riskScore > 75 ? (
@@ -172,6 +173,7 @@ export function AssistantForm() {
             <Card>
               <CardHeader>
                 <CardTitle>Top 3 Critical Hazards</CardTitle>
+                <CardDescription>Key risk factors identified for this flight.</CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-3">
