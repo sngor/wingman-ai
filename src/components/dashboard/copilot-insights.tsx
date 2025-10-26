@@ -19,7 +19,7 @@ export function CopilotInsights() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
             <BrainCircuit className="text-accent" />
-            C2P Co-Pilot
+            Wingman Co-Pilot
         </CardTitle>
         <CardDescription>
           Your suite of AI-powered analysis and reporting tools.

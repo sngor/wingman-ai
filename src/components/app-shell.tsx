@@ -123,7 +123,7 @@ function UserMenu() {
 
 function MainHeader() {
   const pathname = usePathname();
-  const activeLabel = navItems.find((item) => pathname.startsWith(item.href))?.label || 'C2P';
+  const activeLabel = navItems.find((item) => pathname.startsWith(item.href))?.label || 'Wingman AI';
 
   return (
       <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-4 border-b bg-background/90 px-4 backdrop-blur-sm md:h-16 md:px-6">
@@ -141,7 +141,7 @@ function SidebarTitle() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5">
       <Plane className="size-7 text-accent" />
-      <span className={cn("text-xl font-bold tracking-tight", !isOpen && "hidden")}>C2P</span>
+      <span className={cn("text-xl font-bold tracking-tight", !isOpen && "hidden")}>Wingman AI</span>
     </Link>
   )
 }

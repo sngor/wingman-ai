@@ -7,9 +7,12 @@ import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 
 export const metadata: Metadata = {
-  title: 'Cognitive Co-Pilot (C2P)',
+  title: 'Wingman AI',
   description: 'An intelligent co-pilot to reduce cognitive load and enhance flight safety.',
   manifest: '/manifest.json',
+  icons: {
+    icon: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({

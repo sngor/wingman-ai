@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2, List, History, ClipboardCheck } from 'lucide-react';
+import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2, List, ClipboardCheck } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, ChartTooltip } from '@/components/ui/chart';
 import { useToast } from '@/hooks/use-toast';
@@ -11,7 +11,6 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { analyzeFatigue, type FatigueAnalysisOutput } from '@/ai/flows/fatigue-analyzer-flow';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 import { format } from 'date-fns';
 
 const chartConfig = {
@@ -199,7 +198,7 @@ export default function FatiguePage() {
         </CardHeader>
         <CardContent>
           <p className="max-w-3xl text-muted-foreground">
-            Using your device's camera, C2P analyzes subtle changes in eye movement and facial cues. Your camera feed is processed to generate a focus score, and the image data is not stored.
+            Using your device's camera, Wingman AI analyzes subtle changes in eye movement and facial cues. Your camera feed is processed to generate a focus score, and the image data is not stored.
           </p>
         </CardContent>
       </Card>

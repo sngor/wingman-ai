@@ -46,7 +46,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <Plane className="mx-auto h-10 w-10 text-accent" />
-          <CardTitle className="mt-4 text-2xl">Cognitive Co-Pilot</CardTitle>
+          <CardTitle className="mt-4 text-2xl">Wingman AI</CardTitle>
           <CardDescription>Sign in to access your dashboard</CardDescription>
         </CardHeader>
         <CardContent>
