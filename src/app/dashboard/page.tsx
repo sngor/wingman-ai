@@ -1,3 +1,4 @@
+
 'use client';
 
 import { FlightDataDisplay } from '@/components/dashboard/flight-data-display';

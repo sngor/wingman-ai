@@ -5,28 +5,23 @@ import type { ProcessedFlightData } from '@/ai/flows/flight-tracker-flow';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { InfoBlock } from '@/components/ui/info-block';
 import { FlightProgress } from './flight-progress';
 import {
   Plane,
   PlaneTakeoff,
   PlaneLanding,
-  Clock,
   GaugeCircle,
   TrendingUp,
   MapPin,
   Compass,
 } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
 
 interface FlightInfoCardProps {
   flightData: ProcessedFlightData;
 }
 
 export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
-  const mapImage = PlaceHolderImages.find((img) => img.id === 'flight-tracker-map');
 
   const getStatusVariant = (status: string) => {
     switch (status) {
