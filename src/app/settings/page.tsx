@@ -9,8 +9,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription, FormMessage } from '@/components/ui/form';
-import { KeyRound, Save } from 'lucide-react';
+import { KeyRound, Save, Loader2, Plug } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { testApiConnection } from '@/lib/services/flight-service';
+import { useState } from 'react';
 
 const formSchema = z.object({
   apiKey: z.string().min(1, { message: 'API key cannot be empty.' }),
@@ -20,6 +22,7 @@ const formSchema = z.object({
 export default function SettingsPage() {
   const { apiKey, setApiKey } = useAviationStackApiKey();
   const { toast } = useToast();
+  const [isTesting, setIsTesting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -36,6 +39,35 @@ export default function SettingsPage() {
     });
   };
 
+  const handleTestConnection = async () => {
+    const currentApiKey = form.getValues('apiKey');
+    if (!currentApiKey) {
+        toast({
+            variant: 'destructive',
+            title: 'API Key Missing',
+            description: 'Please enter an API key to test.',
+        });
+        return;
+    }
+
+    setIsTesting(true);
+    try {
+        await testApiConnection(currentApiKey);
+        toast({
+            title: 'Connection Successful',
+            description: 'Your AviationStack API key is valid.',
+        });
+    } catch (error: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Connection Failed',
+            description: error.message || 'An unknown error occurred.',
+        });
+    } finally {
+        setIsTesting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -45,7 +77,7 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-w-lg">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-lg">
                 <FormField
                   control={form.control}
                   name="apiKey"
@@ -62,10 +94,16 @@ export default function SettingsPage() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit">
-                  <Save />
-                  Save API Key
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button type="submit">
+                      <Save />
+                      Save API Key
+                    </Button>
+                    <Button type="button" variant="outline" onClick={handleTestConnection} disabled={isTesting}>
+                        {isTesting ? <Loader2 className="animate-spin" /> : <Plug />}
+                        Test Connection
+                    </Button>
+                </div>
               </form>
             </Form>
         </CardContent>
