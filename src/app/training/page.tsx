@@ -35,11 +35,11 @@ function Flashcard({ question, answer, isLoading }: FlashcardProps) {
     if (isLoading) {
         return (
             <div className="group h-56 w-full [perspective:1000px]">
-                <div className="relative h-full w-full rounded-xl border bg-card p-6 shadow-lg">
-                    <div className="flex flex-col items-center justify-center h-full animate-pulse">
-                        <Skeleton className="h-4 w-20 mb-4" />
-                        <Skeleton className="h-6 w-3/4 mb-2" />
-                        <Skeleton className="h-6 w-1/2" />
+                <div className="relative h-full w-full rounded-xl border bg-card p-6 shadow-lg skeleton-ai-gradient">
+                    <div className="flex flex-col items-center justify-center h-full">
+                        <Skeleton className="h-4 w-20 mb-4 bg-background/30" />
+                        <Skeleton className="h-6 w-3/4 mb-2 bg-background/30" />
+                        <Skeleton className="h-6 w-1/2 bg-background/30" />
                     </div>
                 </div>
             </div>

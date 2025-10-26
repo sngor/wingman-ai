@@ -80,22 +80,22 @@ export function CrossReferenceTool() {
       </Form>
 
       {loading && (
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2 animate-pulse">
-            <Card>
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card className="skeleton-ai-gradient">
                 <CardHeader>
-                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-6 w-3/4 bg-background/30" />
                 </CardHeader>
                 <CardContent>
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6 mt-2" />
+                    <Skeleton className="h-4 w-full bg-background/30" />
+                    <Skeleton className="h-4 w-5/6 mt-2 bg-background/30" />
                 </CardContent>
             </Card>
-            <Card>
+            <Card className="skeleton-ai-gradient">
                  <CardHeader>
-                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-6 w-3/4 bg-background/30" />
                 </CardHeader>
                 <CardContent>
-                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-full bg-background/30" />
                 </CardContent>
             </Card>
         </div>

@@ -77,4 +77,19 @@
         transform: skewX(-25deg);
         animation: shine 1.5s infinite;
     }
+
+    .skeleton-ai-gradient {
+      @apply relative overflow-hidden;
+      background: linear-gradient(110deg, hsl(var(--card)) 30%, hsl(var(--muted)) 50%, hsl(var(--card)) 70%);
+      background-size: 200% 100%;
+      animation: shine 2.5s linear infinite;
+    }
+}
+
+@layer utilities {
+  @keyframes shine {
+    to {
+      background-position-x: -200%;
+    }
+  }
 }

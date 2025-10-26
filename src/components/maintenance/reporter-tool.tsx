@@ -62,10 +62,10 @@ export function ReporterTool() {
       </div>
 
       {loading && (
-        <Card className="mt-8 animate-pulse">
+        <Card className="mt-8 skeleton-ai-gradient">
             <CardHeader>
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-4 w-1/2 mt-2" />
+                <Skeleton className="h-6 w-3/4 bg-background/30" />
+                <Skeleton className="h-4 w-1/2 mt-2 bg-background/30" />
             </CardHeader>
             <CardContent>
                 <div className="flex flex-col items-center justify-center h-32">

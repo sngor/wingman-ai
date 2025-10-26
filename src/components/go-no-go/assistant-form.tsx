@@ -124,30 +124,30 @@ export function AssistantForm() {
 
       <div className="space-y-6">
         {loading && (
-          <div className="space-y-6 animate-pulse">
+          <div className="space-y-6">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <Card>
-                    <CardHeader><Skeleton className="h-6 w-24" /></CardHeader>
+                <Card className="skeleton-ai-gradient">
+                    <CardHeader><Skeleton className="h-6 w-24 bg-background/30" /></CardHeader>
                     <CardContent className="flex items-center justify-center h-40">
-                        <Skeleton className="h-32 w-32 rounded-full" />
+                        <Skeleton className="h-32 w-32 rounded-full bg-background/30" />
                     </CardContent>
                 </Card>
-                 <Card>
-                    <CardHeader><Skeleton className="h-6 w-32" /></CardHeader>
+                 <Card className="skeleton-ai-gradient">
+                    <CardHeader><Skeleton className="h-6 w-32 bg-background/30" /></CardHeader>
                     <CardContent className="flex flex-col items-center justify-center text-center h-40">
                        <p className="text-muted-foreground">Analyzing...</p>
                     </CardContent>
                 </Card>
             </div>
-            <Card>
+            <Card className="skeleton-ai-gradient">
                 <CardHeader>
-                    <Skeleton className="h-6 w-48" />
-                    <Skeleton className="h-4 w-full mt-2" />
+                    <Skeleton className="h-6 w-48 bg-background/30" />
+                    <Skeleton className="h-4 w-full mt-2 bg-background/30" />
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <Skeleton className="h-5 w-5/6" />
-                    <Skeleton className="h-5 w-4/6" />
-                    <Skeleton className="h-5 w-5/6" />
+                    <Skeleton className="h-5 w-5/6 bg-background/30" />
+                    <Skeleton className="h-5 w-4/6 bg-background/30" />
+                    <Skeleton className="h-5 w-5/6 bg-background/30" />
                 </CardContent>
             </Card>
           </div>

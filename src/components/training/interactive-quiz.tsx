@@ -137,17 +137,17 @@ export function InteractiveQuiz() {
         )}
 
         {isLoading && (
-            <div className="space-y-6 animate-pulse">
+            <div className="space-y-6 skeleton-ai-gradient p-6 rounded-lg">
                 <div className="space-y-2">
-                    <Skeleton className="h-4 w-1/4" />
-                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-1/4 bg-background/30" />
+                    <Skeleton className="h-4 w-full bg-background/30" />
                 </div>
-                 <Skeleton className="h-6 w-3/4" />
+                 <Skeleton className="h-6 w-3/4 bg-background/30" />
                 <div className="space-y-4">
-                    <Skeleton className="h-12 w-full" />
-                    <Skeleton className="h-12 w-full" />
-                    <Skeleton className="h-12 w-full" />
-                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full bg-background/30" />
+                    <Skeleton className="h-12 w-full bg-background/30" />
+                    <Skeleton className="h-12 w-full bg-background/30" />
+                    <Skeleton className="h-12 w-full bg-background/30" />
                 </div>
             </div>
         )}
