@@ -4,7 +4,7 @@
 /**
  * @fileOverview A flow for providing a personalized risk assessment for pilots.
  *
- * - adaptiveGoNoGoAssistant - A function that returns a personalized risk score and highlights the top three critical hazards.
+ * - adaptiveGoNoGoAssistant - A function that returns a personalized risk score, the top three critical hazards, and a recommendation.
  * - AdaptiveGoNoGoAssistantInput - The input type for the adaptiveGoNoGoAssistant function.
  * - AdaptiveGoNoGoAssistantOutput - The return type for the adaptiveGoNoGoAssistant function.
  */

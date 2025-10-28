@@ -4,8 +4,7 @@
 /**
  * @fileOverview This flow allows pilots to log discrepancies or squawks via voice command.
  *
- * - automatedMaintenanceReport - A function that handles the process of transcribing voice input,
- *   categorizing the severity of the issue, and formatting a professional maintenance report.
+ * - automatedMaintenanceReport - A function that transcribes a voice recording and generates a professional maintenance report.
  * - AutomatedMaintenanceReportInput - The input type for the automatedMaintenanceReport function,
  *   which includes the voice recording data URI.
  * - AutomatedMaintenanceReportOutput - The return type for the automatedMaintenanceReport function,

@@ -1,8 +1,9 @@
+
 'use server';
 /**
  * @fileOverview A flow for generating aviation test prep quizzes.
  *
- * - generateQuiz - A function that returns a set of practice questions for a given exam and topic.
+ * - generateQuiz - A function that returns a multi-question quiz for a given exam and topic.
  * - QuizInput - The input type for the generateQuiz function.
  * - QuizOutput - The return type for the generateQuiz function.
  */

@@ -1,8 +1,9 @@
+
 'use server';
 /**
  * @fileOverview A flow for analyzing pilot fatigue from a video frame.
  *
- * - analyzeFatigue - A function that returns a focus score and analysis based on an image.
+ * - analyzeFatigue - A function that analyzes an image and returns a focus score and a brief analysis.
  * - FatigueAnalysisInput - The input type for the analyzeFatigue function.
  * - FatigueAnalysisOutput - The return type for the analyzeFatigue function.
  */
