@@ -156,11 +156,16 @@ export const useFirebaseApp = (): FirebaseApp => {
 
 type MemoFirebase <T> = T & {__memo?: boolean};
 
-export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T | (MemoFirebase<T>) {
+export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const memoized = useMemo(factory, deps);
   
-  if(typeof memoized !== 'object' || memoized === null) return memoized;
-  (memoized as MemoFirebase<T>).__memo = true;
+  // Only attach the __memo property if the memoized value is an object,
+  // as attempting to set a property on a primitive (null, undefined, etc.) will fail.
+  if(typeof memoized === 'object' && memoized !== null) {
+    // We cast here to attach our internal property.
+    (memoized as MemoFirebase<T>).__memo = true;
+  }
   
   return memoized;
 }
