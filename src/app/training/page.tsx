@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, BrainCircuit, Loader2, BookOpen, FileText } from 'lucide-react';
+import { Search, BrainCircuit, Loader2, BookOpen, FileText, Bot, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { generateTestPrepQuestion, type TestPrepQuestionOutput } from '@/ai/flows/test-prep-flow';
 import { useToast } from '@/hooks/use-toast';
@@ -16,6 +16,8 @@ import { Label } from '@/components/ui/label';
 import { farAimData } from '@/lib/far-aim';
 import { InteractiveQuiz } from '@/components/training/interactive-quiz';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useSummarizer } from '@/hooks/use-summarizer';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export type ExamType = 'Private Pilot' | 'Instrument Rating' | 'Commercial Pilot';
 
@@ -81,6 +83,43 @@ function Flashcard({ question, answer, isLoading }: FlashcardProps) {
     );
 }
 
+function FarAimAccordionItem({ item }: { item: typeof farAimData[0] }) {
+  const { summarize, summary, isSummarizing, isApiAvailable } = useSummarizer();
+  const [isSummarized, setIsSummarized] = useState(false);
+
+  const handleSummarize = () => {
+    summarize(item.content);
+    setIsSummarized(true);
+  };
+
+  return (
+    <AccordionItem value={item.id} key={item.id}>
+      <AccordionTrigger>{item.title}</AccordionTrigger>
+      <AccordionContent className="space-y-4">
+        <pre className="whitespace-pre-line font-body text-sm">{item.content}</pre>
+        {isApiAvailable && (
+          <div className="space-y-2 rounded-lg border bg-muted/30 p-4">
+            {!isSummarized && (
+              <Button onClick={handleSummarize} disabled={isSummarizing} size="sm" variant="secondary">
+                {isSummarizing ? <Loader2 className="mr-2 animate-spin" /> : <Sparkles className="mr-2" />}
+                {isSummarizing ? "Summarizing..." : "Summarize with On-Device AI"}
+              </Button>
+            )}
+            {isSummarizing && <Skeleton className="h-16 w-full" />}
+            {summary && (
+              <div>
+                <h4 className="font-semibold flex items-center gap-2"><Bot className="text-accent" /> AI Summary</h4>
+                <p className="text-sm text-muted-foreground mt-2 italic">"{summary}"</p>
+              </div>
+            )}
+          </div>
+        )}
+      </AccordionContent>
+    </AccordionItem>
+  );
+}
+
+
 export default function TrainingPage() {
     const [selectedExam, setSelectedExam] = useState<ExamType>('Private Pilot');
     const [topic, setTopic] = useState('Airspace');
@@ -88,6 +127,7 @@ export default function TrainingPage() {
     const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
     const [searchTerm, setSearchTerm] = useState('');
+    const { isApiAvailable: isSummarizerApiAvailable } = useSummarizer();
 
     const filteredFarAimData = useMemo(() => {
         if (!searchTerm) return farAimData;
@@ -149,7 +189,7 @@ export default function TrainingPage() {
                     <CardDescription>A searchable, digital version of the Federal Aviation Regulations and Aeronautical Information Manual.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="mb-6">
+                    <div className="mb-6 space-y-4">
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                             <Input 
@@ -159,16 +199,20 @@ export default function TrainingPage() {
                                 onChange={(e) => setSearchTerm(e.target.value)}
                              />
                         </div>
+                        {!isSummarizerApiAvailable && (
+                            <Alert variant="default" className="bg-blue-950/50 border-blue-400/30 text-blue-300">
+                                <Sparkles className="h-4 w-4 !text-blue-400" />
+                                <AlertTitle>On-Device AI Not Available</AlertTitle>
+                                <AlertDescription>
+                                    Your browser does not support the built-in AI Summarizer API. Update to the latest Chrome to use this feature.
+                                </AlertDescription>
+                            </Alert>
+                        )}
                     </div>
                     {filteredFarAimData.length > 0 ? (
                         <Accordion type="single" collapsible className="w-full">
                             {filteredFarAimData.map((item) => (
-                                <AccordionItem value={item.id} key={item.id}>
-                                    <AccordionTrigger>{item.title}</AccordionTrigger>
-                                    <AccordionContent>
-                                        <pre className="whitespace-pre-line font-body text-sm">{item.content}</pre>
-                                    </AccordionContent>
-                                </AccordionItem>
+                                <FarAimAccordionItem item={item} key={item.id} />
                             ))}
                         </Accordion>
                     ) : (
@@ -233,3 +277,5 @@ export default function TrainingPage() {
     </div>
   );
 }
+
+    
