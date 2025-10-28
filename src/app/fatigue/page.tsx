@@ -2,14 +2,18 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  createPrompt,
+  isPromptAPIAvailable,
+  PromptSession,
+} from '@google-ai/prompt-api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2, List, ClipboardCheck } from 'lucide-react';
+import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2, List, ClipboardCheck, Info } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, ChartTooltip } from '@/components/ui/chart';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { analyzeFatigue, type FatigueAnalysisOutput } from '@/ai/flows/fatigue-analyzer-flow';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { format } from 'date-fns';
 
@@ -28,7 +32,11 @@ type ChartDataPoint = {
   focus: number;
 };
 
-type AnalysisLogEntry = FatigueAnalysisOutput & { timestamp: Date };
+type AnalysisLogEntry = { 
+    focusScore: number;
+    analysis: string;
+    timestamp: Date 
+};
 
 export default function FatiguePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -36,13 +44,21 @@ export default function FatiguePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const sessionRef = useRef<PromptSession | null>(null);
   const { toast } = useToast();
   
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const [showAlert, setShowAlert] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [lastAnalysis, setLastAnalysis] = useState<FatigueAnalysisOutput | null>(null);
+  const [lastAnalysis, setLastAnalysis] = useState<Omit<AnalysisLogEntry, 'timestamp'> | null>(null);
   const [analysisLog, setAnalysisLog] = useState<AnalysisLogEntry[]>([]);
+  const [isApiAvailable, setIsApiAvailable] = useState(true);
+
+  useEffect(() => {
+    if (!isPromptAPIAvailable()) {
+      setIsApiAvailable(false);
+    }
+  }, []);
 
   const stopAnalysis = useCallback(() => {
     if (analysisIntervalRef.current) {
@@ -62,7 +78,7 @@ export default function FatiguePage() {
   }, [stopAnalysis]);
   
   const performAnalysis = useCallback(async () => {
-    if (!videoRef.current || !canvasRef.current || videoRef.current.paused || videoRef.current.ended || videoRef.current.videoWidth === 0) {
+    if (!videoRef.current || !canvasRef.current || videoRef.current.paused || videoRef.current.ended || videoRef.current.videoWidth === 0 || !sessionRef.current) {
       return;
     }
     setIsAnalyzing(true);
@@ -82,10 +98,20 @@ export default function FatiguePage() {
     const imageDataUri = canvas.toDataURL('image/jpeg', 0.8);
 
     try {
-      const result = await analyzeFatigue({ imageDataUri });
+       const prompt =
+        'Analyze the provided image of a pilot. Look for indicators like eye closure (PERCLOS), blink rate, head position, and yawning. Based on your analysis, provide a "focusScore" from 0 (very fatigued) to 100 (fully alert), and a brief, one-sentence "analysis" summarizing your key observation. Return only a JSON object with `focusScore` and `analysis` keys.';
+
+      const result = await sessionRef.current.prompt(prompt, { image: imageDataUri });
+      const jsonResult = JSON.parse(result.replace(/```json\n?/, '').replace(/```$/, ''));
+      
+      const analysisResult = {
+          focusScore: Number(jsonResult.focusScore),
+          analysis: String(jsonResult.analysis),
+      };
+
       const timestamp = new Date();
-      setLastAnalysis(result);
-      setAnalysisLog(prev => [...prev, { ...result, timestamp }]);
+      setLastAnalysis(analysisResult);
+      setAnalysisLog(prev => [...prev, { ...analysisResult, timestamp }]);
       
       setChartData(prevData => {
         const newTime = 'Now';
@@ -98,13 +124,13 @@ export default function FatiguePage() {
           ...updatedData,
           {
             time: newTime,
-            focus: result.focusScore,
+            focus: analysisResult.focusScore,
           },
         ].slice(-MAX_DATA_COUNT);
 
-        if (result.focusScore < 65 && !showAlert) {
+        if (analysisResult.focusScore < 65 && !showAlert) {
           setShowAlert(true);
-        } else if (result.focusScore >= 70 && showAlert) {
+        } else if (analysisResult.focusScore >= 70 && showAlert) {
           setShowAlert(false);
         }
 
@@ -116,7 +142,7 @@ export default function FatiguePage() {
       toast({
         variant: 'destructive',
         title: 'Analysis Failed',
-        description: 'Could not analyze video frame.',
+        description: 'Could not analyze video frame. The on-device model may have been unloaded.',
       });
     } finally {
       setIsAnalyzing(false);
@@ -125,11 +151,24 @@ export default function FatiguePage() {
 
   const startAnalysis = useCallback(() => {
     stopAnalysis();
-    performAnalysis(); // Perform initial analysis immediately
+    performAnalysis(); 
     analysisIntervalRef.current = setInterval(performAnalysis, ANALYSIS_INTERVAL);
   }, [stopAnalysis, performAnalysis]);
 
   useEffect(() => {
+    const initSession = async () => {
+        try {
+            sessionRef.current = await createPrompt();
+        } catch(e) {
+            setIsApiAvailable(false);
+            console.error(e);
+        }
+    }
+    
+    if (isApiAvailable && !sessionRef.current) {
+        initSession();
+    }
+    
     const getCameraPermission = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setHasCameraPermission(false);
@@ -145,7 +184,9 @@ export default function FatiguePage() {
         setAnalysisLog([]); // Reset logs
         setChartData([]);
         setLastAnalysis(null);
-        startAnalysis();
+        if (sessionRef.current) {
+            startAnalysis();
+        }
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
@@ -163,7 +204,7 @@ export default function FatiguePage() {
     return () => {
       stopCamera();
     }
-  }, [isCameraEnabled, toast, stopCamera, startAnalysis]);
+  }, [isCameraEnabled, toast, stopCamera, startAnalysis, isApiAvailable]);
 
   const sessionSummary = (() => {
       if (analysisLog.length === 0) {
@@ -172,7 +213,7 @@ export default function FatiguePage() {
       const totalScore = analysisLog.reduce((sum, log) => sum + log.focusScore, 0);
       const averageScore = totalScore / analysisLog.length;
       const alerts = analysisLog.filter(log => log.focusScore < 65).length;
-      const duration = (analysisLog.length * ANALYSIS_INTERVAL) / 1000; // in seconds
+      const duration = (analysisLog.length * ANALYSIS_INTERVAL) / 1000;
 
       return {
           averageScore: Math.round(averageScore),
@@ -188,13 +229,23 @@ export default function FatiguePage() {
         <CardHeader>
           <CardTitle>Fatigue &amp; Focus Tracker</CardTitle>
           <CardDescription>
-            Using non-intrusive AI analysis to predict fatigue spikes and help maintain peak cognitive performance.
+            Using non-intrusive on-device AI to predict fatigue spikes and help maintain peak cognitive performance.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="max-w-3xl text-muted-foreground">
-            Using your device's camera, Wingman AI analyzes subtle changes in eye movement and facial cues. Your camera feed is processed to generate a focus score, and the image data is not stored.
-          </p>
+          {!isApiAvailable ? (
+             <Alert variant="destructive">
+                <Info className="h-4 w-4" />
+                <AlertTitle>On-Device AI Not Available</AlertTitle>
+                <AlertDescription>
+                    This feature requires a browser with built-in AI capabilities, like the latest version of Chrome. Please update your browser or check your settings.
+                </AlertDescription>
+            </Alert>
+          ): (
+            <p className="max-w-3xl text-muted-foreground">
+                This feature uses Chrome's built-in AI. Your camera feed is processed locally on your device to generate a focus score. The image data never leaves your computer, ensuring complete privacy.
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -210,11 +261,12 @@ export default function FatiguePage() {
                         id="camera-toggle"
                         checked={isCameraEnabled}
                         onCheckedChange={setIsCameraEnabled}
+                        disabled={!isApiAvailable}
                     />
                     <Label htmlFor="camera-toggle">{isCameraEnabled ? 'On' : 'Off'}</Label>
                 </div>
             </div>
-            <CardDescription>Your camera is used for local, real-time AI analysis.</CardDescription>
+            <CardDescription>Your camera is used for local, on-device AI analysis.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
@@ -379,3 +431,5 @@ export default function FatiguePage() {
     </div>
   );
 }
+
+    
