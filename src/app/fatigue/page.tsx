@@ -60,50 +60,9 @@ export default function FatiguePage() {
     }
     stopAnalysis();
   }, [stopAnalysis]);
-
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setHasCameraPermission(false);
-        toast({ variant: 'destructive', title: 'Camera Not Supported' });
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-        setHasCameraPermission(true);
-        return stream;
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        setIsCameraEnabled(false);
-        toast({ variant: 'destructive', title: 'Camera Access Denied' });
-        return null;
-      }
-    };
-
-    if (isCameraEnabled) {
-      setAnalysisLog([]); // Reset logs when camera is toggled
-      setChartData([]);
-      setLastAnalysis(null);
-      getCameraPermission().then((stream) => {
-        if (stream) {
-          startAnalysis();
-        }
-      });
-    } else {
-      stopCamera();
-    }
-
-    return () => {
-      stopCamera();
-    }
-  }, [isCameraEnabled, toast, stopCamera]);
   
   const performAnalysis = useCallback(async () => {
-    if (!videoRef.current || !canvasRef.current || videoRef.current.paused || videoRef.current.ended) {
+    if (!videoRef.current || !canvasRef.current || videoRef.current.paused || videoRef.current.ended || videoRef.current.videoWidth === 0) {
       return;
     }
     setIsAnalyzing(true);
@@ -169,6 +128,42 @@ export default function FatiguePage() {
     performAnalysis(); // Perform initial analysis immediately
     analysisIntervalRef.current = setInterval(performAnalysis, ANALYSIS_INTERVAL);
   }, [stopAnalysis, performAnalysis]);
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setHasCameraPermission(false);
+        toast({ variant: 'destructive', title: 'Camera Not Supported' });
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+        setHasCameraPermission(true);
+        setAnalysisLog([]); // Reset logs
+        setChartData([]);
+        setLastAnalysis(null);
+        startAnalysis();
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        setIsCameraEnabled(false);
+        toast({ variant: 'destructive', title: 'Camera Access Denied' });
+      }
+    };
+
+    if (isCameraEnabled) {
+      getCameraPermission();
+    } else {
+      stopCamera();
+    }
+
+    return () => {
+      stopCamera();
+    }
+  }, [isCameraEnabled, toast, stopCamera, startAnalysis]);
 
   const sessionSummary = (() => {
       if (analysisLog.length === 0) {
