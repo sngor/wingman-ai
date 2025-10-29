@@ -1,23 +1,19 @@
 
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, BrainCircuit, Loader2, BookOpen, FileText, Bot, Sparkles, Library } from 'lucide-react';
+import { BrainCircuit, Loader2, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { generateTestPrepQuestion, type TestPrepQuestionOutput } from '@/ai/flows/test-prep-flow';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
-import { farAimData } from '@/lib/far-aim';
 import { InteractiveQuiz } from '@/components/training/interactive-quiz';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useSummarizer } from '@/hooks/use-summarizer';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { pilotLessons } from '@/lib/lessons';
 import { LessonCard } from '@/components/training/lesson-card';
 
@@ -85,59 +81,12 @@ function Flashcard({ question, answer, isLoading }: FlashcardProps) {
     );
 }
 
-function FarAimAccordionItem({ item }: { item: typeof farAimData[0] }) {
-  const { summarize, summary, isSummarizing, isApiAvailable } = useSummarizer();
-  const [isSummarized, setIsSummarized] = useState(false);
-
-  const handleSummarize = () => {
-    summarize(item.content);
-    setIsSummarized(true);
-  };
-
-  return (
-    <AccordionItem value={item.id} key={item.id}>
-      <AccordionTrigger>{item.title}</AccordionTrigger>
-      <AccordionContent className="space-y-4">
-        <pre className="whitespace-pre-line font-body text-sm">{item.content}</pre>
-        {isApiAvailable && (
-          <div className="space-y-2 rounded-lg border bg-muted/30 p-4">
-            {!isSummarized && (
-              <Button onClick={handleSummarize} disabled={isSummarizing} size="sm" variant="secondary">
-                {isSummarizing ? <Loader2 className="mr-2 animate-spin" /> : <Sparkles className="mr-2" />}
-                {isSummarizing ? "Summarizing..." : "Summarize with On-Device AI"}
-              </Button>
-            )}
-            {isSummarizing && <Skeleton className="h-16 w-full" />}
-            {summary && (
-              <div>
-                <h4 className="font-semibold flex items-center gap-2"><Bot className="text-accent" /> AI Summary</h4>
-                <p className="text-sm text-muted-foreground mt-2 italic">"{summary}"</p>
-              </div>
-            )}
-          </div>
-        )}
-      </AccordionContent>
-    </AccordionItem>
-  );
-}
-
-
 export default function TrainingPage() {
     const [selectedExam, setSelectedExam] = useState<ExamType>('Private Pilot');
     const [topic, setTopic] = useState('Airspace');
     const [generatedQuestion, setGeneratedQuestion] = useState<TestPrepQuestionOutput | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
-    const [searchTerm, setSearchTerm] = useState('');
-    const { isApiAvailable: isSummarizerApiAvailable } = useSummarizer();
-
-    const filteredFarAimData = useMemo(() => {
-        if (!searchTerm) return farAimData;
-        return farAimData.filter(item => 
-            item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            item.content.toLowerCase().includes(searchTerm.toLowerCase())
-        );
-    }, [searchTerm]);
 
     const handleGenerateQuestion = async () => {
         if (!topic) {
@@ -179,11 +128,19 @@ export default function TrainingPage() {
       </Card>
       
       <Tabs defaultValue="lessons" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="lessons">Lessons</TabsTrigger>
-          <TabsTrigger value="far-aim">FAR/AIM Library</TabsTrigger>
-          <TabsTrigger value="test-prep">AI Flashcards</TabsTrigger>
-          <TabsTrigger value="quiz">Interactive Quiz</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="lessons">
+            <BookOpen className="mr-2" />
+            Lessons
+          </TabsTrigger>
+          <TabsTrigger value="flashcards">
+            <BrainCircuit className="mr-2" />
+            AI Flashcards
+          </TabsTrigger>
+          <TabsTrigger value="quiz">
+            <BrainCircuit className="mr-2" />
+            Interactive Quiz
+          </TabsTrigger>
         </TabsList>
         
         <TabsContent value="lessons" className="mt-6">
@@ -201,51 +158,8 @@ export default function TrainingPage() {
                 </CardContent>
             </Card>
         </TabsContent>
-        
-        <TabsContent value="far-aim" className="mt-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Library className="text-accent"/> FAR/AIM &amp; Document Library</CardTitle>
-                    <CardDescription>A searchable, digital version of the Federal Aviation Regulations and Aeronautical Information Manual.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="mb-6 space-y-4">
-                        <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                            <Input 
-                                placeholder="Search regulations & manuals..." 
-                                className="pl-10"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                             />
-                        </div>
-                        {!isSummarizerApiAvailable && (
-                            <Alert variant="default" className="bg-blue-950/50 border-blue-400/30 text-blue-300">
-                                <Sparkles className="h-4 w-4 !text-blue-400" />
-                                <AlertTitle>On-Device AI Not Available</AlertTitle>
-                                <AlertDescription>
-                                    Your browser does not support the built-in AI Summarizer API. Update to the latest Chrome to use this feature.
-                                </AlertDescription>
-                            </Alert>
-                        )}
-                    </div>
-                    {filteredFarAimData.length > 0 ? (
-                        <Accordion type="single" collapsible className="w-full">
-                            {filteredFarAimData.map((item) => (
-                                <FarAimAccordionItem item={item} key={item.id} />
-                            ))}
-                        </Accordion>
-                    ) : (
-                        <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-40 rounded-lg border-2 border-dashed bg-muted/50">
-                            <FileText className="h-8 w-8 mb-2" />
-                            <p className="font-semibold">No Results Found</p>
-                            <p className="text-sm">Try adjusting your search term.</p>
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
-        </TabsContent>
-        <TabsContent value="test-prep" className="mt-6">
+
+        <TabsContent value="flashcards" className="mt-6">
             <Card>
                 <CardHeader>
                     <CardTitle>AI-Powered Flashcards</CardTitle>
