@@ -38,6 +38,7 @@ const newsAnalyzerPrompt = ai.definePrompt({
     name: 'newsAnalyzerPrompt',
     input: { schema: NewsAnalyzerInputSchema },
     output: { schema: NewsAnalyzerOutputSchema },
+    model: 'googleai/gemini-2.5-pro',
     prompt: `You are an expert aviation safety analyst. Your task is to scan a list of news article headlines and descriptions to identify any CRITICAL and URGENT safety-of-flight issues that would require a pilot's immediate attention.
 
 Focus ONLY on topics like:

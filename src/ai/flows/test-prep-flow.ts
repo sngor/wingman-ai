@@ -31,6 +31,7 @@ const testPrepQuestionPrompt = ai.definePrompt({
   name: 'testPrepQuestionPrompt',
   input: { schema: TestPrepQuestionInputSchema },
   output: { schema: TestPrepQuestionOutputSchema },
+  model: 'googleai/gemini-2.5-flash',
   prompt: `You are an expert FAA exam question writer.
 Generate a challenging and realistic practice question for the specified exam type and topic.
 The question should be in a format commonly found on FAA written exams.

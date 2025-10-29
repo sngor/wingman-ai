@@ -36,7 +36,7 @@ const prompt = ai.definePrompt({
   name: 'automatedMaintenanceReportPrompt',
   input: {schema: AutomatedMaintenanceReportInputSchema},
   output: {schema: AutomatedMaintenanceReportOutputSchema},
-  model: 'googleai/gemini-1.5-pro-latest',
+  model: 'googleai/gemini-2.5-flash',
   prompt: `You are an expert aviation maintenance technician.
 
 You will receive a voice recording of a pilot describing a discrepancy or squawk with their aircraft.

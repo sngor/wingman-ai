@@ -42,7 +42,7 @@ const diversionPlannerPrompt = ai.definePrompt({
   name: 'diversionPlannerPrompt',
   input: { schema: DiversionPlannerInputSchema },
   output: { schema: DiversionPlannerOutputSchema },
-  model: 'googleai/gemini-1.5-pro-latest',
+  model: 'googleai/gemini-2.5-flash',
   prompt: `You are an expert flight dispatcher. Given the aircraft's current location and an emergency scenario, you must recommend the top 3 most suitable diversion airports.
 
 Consider factors relevant to the scenario. For example:

@@ -45,7 +45,7 @@ const liveATCSpeechToTextPrompt = ai.definePrompt({
   name: 'liveATCSpeechToTextPrompt',
   input: {schema: LiveATCSpeechToTextInputSchema},
   output: {schema: LiveATCSpeechToTextCrossReferenceOutputSchema},
-  model: 'googleai/gemini-1.5-pro-latest',
+  model: 'googleai/gemini-2.5-flash',
   prompt: `You are an AI assistant for pilots, designed to improve flight safety.
 
 You will receive an audio transcription of an ATC clearance, and the current flight plan. You will compare the ATC clearance to the flight plan to identify any discrepancies.
