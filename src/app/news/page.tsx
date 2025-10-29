@@ -1,10 +1,10 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Newspaper, Loader2, AlertTriangle } from 'lucide-react';
+import { Newspaper, Loader2, AlertTriangle, Search } from 'lucide-react';
 import { useNewsApiKey } from '@/hooks/use-news-api-key';
 import Link from 'next/link';
 import { getAviationNews, type NewsArticle } from '@/lib/services/news-service';
@@ -12,6 +12,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { newsAnalyzer, type NewsAnalyzerOutput } from '@/ai/flows/news-analyzer-flow';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Input } from '@/components/ui/input';
 
 
 function ArticleCard({ article }: { article: NewsArticle }) {
@@ -39,6 +40,7 @@ export default function NewsPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [alert, setAlert] = useState<NewsAnalyzerOutput | null>(null);
+    const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
         if (!isApiKeySet) {
@@ -71,6 +73,19 @@ export default function NewsPage() {
 
         fetchNews();
     }, [isApiKeySet, apiKey]);
+    
+    const filteredArticles = useMemo(() => {
+        if (!searchTerm) {
+            return articles;
+        }
+        const lowercasedTerm = searchTerm.toLowerCase();
+        return articles.filter(
+            (article) =>
+                article.title.toLowerCase().includes(lowercasedTerm) ||
+                (article.description && article.description.toLowerCase().includes(lowercasedTerm))
+        );
+    }, [searchTerm, articles]);
+
 
     return (
         <div className="space-y-6">
@@ -90,10 +105,10 @@ export default function NewsPage() {
                         <Newspaper className="text-accent" />
                         Aviation News
                     </CardTitle>
-                    <CardDescription>Latest headlines from around the industry.</CardDescription>
+                    <CardDescription>Latest headlines from around the industry. Search by keyword to filter results.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    {!isApiKeySet && (
+                    {!isApiKeySet ? (
                         <div className="flex flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-destructive/50 bg-destructive/10 p-8 text-center">
                             <AlertTriangle className="h-10 w-10 text-destructive" />
                             <p className="font-semibold text-destructive">News API Key Required</p>
@@ -103,6 +118,16 @@ export default function NewsPage() {
                             <Button asChild>
                                 <Link href="/settings">Go to Settings</Link>
                             </Button>
+                        </div>
+                    ) : (
+                        <div className="relative">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input
+                                placeholder="Search news articles..."
+                                className="pl-10 mb-6"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
                         </div>
                     )}
                 </CardContent>
@@ -126,7 +151,7 @@ export default function NewsPage() {
                         </Card>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                            {articles.map((article, index) => (
+                            {filteredArticles.map((article, index) => (
                                 <ArticleCard key={article.url || index} article={article} />
                             ))}
                         </div>
