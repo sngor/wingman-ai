@@ -15,6 +15,7 @@ import {
   Library,
   AlertTriangle,
   Newspaper,
+  Cloud,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -44,6 +45,7 @@ import { useEffect } from 'react';
 const navItems: NavItem[] = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/flight-tracker', icon: Globe, label: 'Flight Tracker' },
+  { href: '/weather', icon: Cloud, label: 'Weather' },
   { href: '/news', icon: Newspaper, label: 'News' },
   { href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { href: '/what-if', icon: AlertTriangle, label: 'What If' },

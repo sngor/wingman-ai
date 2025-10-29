@@ -1,48 +1,57 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAviationStackApiKey } from '@/hooks/use-aviationstack-api-key';
 import { useNewsApiKey } from '@/hooks/use-news-api-key';
+import { useWeatherApiKey } from '@/hooks/use-weather-api-key';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription, FormMessage } from '@/components/ui/form';
-import { KeyRound, Save, Loader2, Plug, Newspaper } from 'lucide-react';
+import { KeyRound, Save, Loader2, Plug, Newspaper, Cloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { testApiConnection as testAviationStackConnection } from '@/lib/services/flight-service';
 import { testApiConnection as testNewsApiConnection } from '@/lib/services/news-service';
+import { testApiConnection as testWeatherConnection } from '@/lib/services/weather-service';
 import { useState } from 'react';
 import { Separator } from '@/components/ui/separator';
 
 const formSchema = z.object({
   aviationStackApiKey: z.string().min(1, { message: 'API key cannot be empty.' }),
   newsApiKey: z.string().min(1, { message: 'API key cannot be empty.' }),
+  weatherApiKey: z.string().min(1, { message: 'API key cannot be empty.' }),
 });
 
 export default function SettingsPage() {
   const { apiKey: aviationStackApiKey, setApiKey: setAviationStackApiKey } = useAviationStackApiKey();
   const { apiKey: newsApiKey, setApiKey: setNewsApiKey } = useNewsApiKey();
+  const { apiKey: weatherApiKey, setApiKey: setWeatherApiKey } = useWeatherApiKey();
   const { toast } = useToast();
   const [isTestingAviation, setIsTestingAviation] = useState(false);
   const [isTestingNews, setIsTestingNews] = useState(false);
+  const [isTestingWeather, setIsTestingWeather] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     values: {
       aviationStackApiKey: aviationStackApiKey || '',
       newsApiKey: newsApiKey || '',
+      weatherApiKey: weatherApiKey || '',
     },
     defaultValues: {
       aviationStackApiKey: '',
       newsApiKey: '',
+      weatherApiKey: '',
     }
   });
 
    const onSubmit = (values: z.infer<typeof formSchema>) => {
     setAviationStackApiKey(values.aviationStackApiKey);
     setNewsApiKey(values.newsApiKey);
+    setWeatherApiKey(values.weatherApiKey);
     toast({
       title: 'Settings Saved',
       description: 'Your API keys have been updated.',
@@ -107,6 +116,34 @@ export default function SettingsPage() {
     }
   };
 
+  const handleTestWeatherConnection = async () => {
+    const currentApiKey = form.getValues('weatherApiKey');
+    if (!currentApiKey) {
+      toast({
+        variant: 'destructive',
+        title: 'CheckWX API Key Missing',
+        description: 'Please enter an API key to test.',
+      });
+      return;
+    }
+
+    setIsTestingWeather(true);
+    try {
+      await testWeatherConnection(currentApiKey);
+      toast({
+        title: 'Connection Successful',
+        description: 'Your CheckWX API key is valid.',
+      });
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Connection Failed',
+        description: error.message || 'An unknown error occurred.',
+      });
+    } finally {
+      setIsTestingWeather(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -154,6 +191,27 @@ export default function SettingsPage() {
                       <FormMessage />
                       <Button type="button" variant="outline" size="sm" onClick={handleTestNewsConnection} disabled={isTestingNews}>
                         {isTestingNews ? <Loader2 className="animate-spin" /> : <Plug />}
+                        Test Connection
+                      </Button>
+                    </FormItem>
+                  )}
+                />
+                <Separator />
+                 <FormField
+                  control={form.control}
+                  name="weatherApiKey"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>CheckWX API Key</FormLabel>
+                      <FormControl>
+                        <Input icon={Cloud} type="password" placeholder="Enter your CheckWX API key" {...field} />
+                      </FormControl>
+                      <FormDescription>
+                        Required for the Weather feature. Get a free key from CheckWX.
+                      </FormDescription>
+                      <FormMessage />
+                      <Button type="button" variant="outline" size="sm" onClick={handleTestWeatherConnection} disabled={isTestingWeather}>
+                        {isTestingWeather ? <Loader2 className="animate-spin" /> : <Plug />}
                         Test Connection
                       </Button>
                     </FormItem>
