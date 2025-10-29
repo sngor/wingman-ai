@@ -54,7 +54,7 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
             </Badge>
         </div>
         <CardDescription>
-          {flightData.departure.airport} ({flightData.departure.iata}) to {flightData.arrival.airport} ({flightData.arrival.iata})
+          {flightData.departure.airport} ({flightData.departure.icao}) to {flightData.arrival.airport} ({flightData.arrival.icao})
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -74,7 +74,7 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
               <PlaneTakeoff className="h-6 w-6 text-accent mt-1" />
               <div>
                 <h4 className="font-semibold">Departure</h4>
-                <p className="text-sm text-muted-foreground">{flightData.departure.airport} ({flightData.departure.iata})</p>
+                <p className="text-sm text-muted-foreground">{flightData.departure.airport} ({flightData.departure.icao})</p>
               </div>
             </div>
              <div className="grid grid-cols-1 gap-2 text-sm">
@@ -92,7 +92,7 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
               <PlaneLanding className="h-6 w-6 text-accent mt-1" />
               <div>
                 <h4 className="font-semibold">Arrival</h4>
-                <p className="text-sm text-muted-foreground">{flightData.arrival.airport} ({flightData.arrival.iata})</p>
+                <p className="text-sm text-muted-foreground">{flightData.arrival.airport} ({flightData.arrival.icao})</p>
               </div>
             </div>
              <div className="grid grid-cols-1 gap-2 text-sm">
