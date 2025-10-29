@@ -1,3 +1,4 @@
+
 import { InteractiveChecklist } from '@/components/checklists/interactive-checklist';
 import { aircraftChecklists } from '@/lib/checklists';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,7 +33,7 @@ export default function ChecklistsPage() {
         </CardContent>
       </Card>
       
-      <Accordion type="multiple" className="w-full space-y-4">
+      <Accordion type="multiple" defaultValue={['group-0']} className="w-full space-y-4">
         {aircraftChecklists.map((group, index) => (
           <AccordionItem key={group.id} value={`group-${index}`} className="border-b-0 rounded-lg border overflow-hidden">
             <AccordionTrigger className="bg-muted/50 px-6 py-4 text-lg font-medium hover:bg-muted/80">

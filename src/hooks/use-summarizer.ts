@@ -4,12 +4,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useToast } from './use-toast';
 
-// Define a mock interface since the original import will be removed.
+// Define the expected interfaces based on the on-device AI package.
 interface Summarizer {
   summarize(text: string): Promise<string>;
 }
-declare function createSummarizer(): Promise<Summarizer>;
-declare function isSummarizerAvailable(): Promise<boolean>;
+declare global {
+    interface Window {
+        ai: {
+            canCreateTextSummarizer: () => Promise<'readily' | 'after-download' | 'no'>;
+            createTextSummarizer: () => Promise<Summarizer>;
+        }
+    }
+}
 
 
 export function useSummarizer() {
@@ -20,23 +26,44 @@ export function useSummarizer() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // This function now just checks for availability and sets the state.
-    // It won't try to import or create a summarizer instance if the package isn't there.
-    const checkApi = async () => {
-      // In a real scenario with the package, we'd call `isSummarizerAvailable()`.
-      // For this fix, we'll assume it's not available to prevent errors.
-      setIsApiAvailable(false);
+    // This function checks for API availability and creates the summarizer instance.
+    const initializeSummarizer = async () => {
+      // Check if the `window.ai` object and necessary methods are available.
+      if (typeof window.ai?.canCreateTextSummarizer === 'function') {
+        const availability = await window.ai.canCreateTextSummarizer();
+        if (availability === 'no') {
+          setIsApiAvailable(false);
+          return;
+        }
+
+        setIsApiAvailable(true);
+        // Only create the summarizer instance if it's readily available or after download.
+        if (availability === 'readily' || availability === 'after-download') {
+            const instance = await window.ai.createTextSummarizer();
+            setSummarizer(instance);
+        }
+      } else {
+        setIsApiAvailable(false);
+      }
     };
-    checkApi();
+    initializeSummarizer();
   }, []);
 
   const summarize = useCallback(
     async (textToSummarize: string) => {
-      if (!isApiAvailable || !summarizer) {
+      if (!isApiAvailable) {
         toast({
           variant: 'destructive',
           title: 'Summarizer Not Available',
-          description: 'The on-device AI features are currently disabled.',
+          description: 'The on-device AI features are not supported by your browser.',
+        });
+        return;
+      }
+       if (!summarizer) {
+        toast({
+          variant: 'destructive',
+          title: 'Summarizer Not Ready',
+          description: 'The AI model is still being prepared. Please try again shortly.',
         });
         return;
       }

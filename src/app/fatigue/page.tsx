@@ -115,40 +115,45 @@ export default function FatiguePage() {
   };
   
   useEffect(() => {
-    const getCameraPermission = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-        startAnalysis();
-      } catch (err) {
-        console.error('Camera error:', err);
-        setHasCameraPermission(false);
-         toast({
-            variant: 'destructive',
-            title: 'Camera Access Denied',
-            description: 'Please enable camera access in your browser settings to use this feature.',
-          });
-      }
-    };
-
-    if (isCameraEnabled) {
-      getCameraPermission();
-    } else {
+    const stopVideoStream = () => {
       if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
         stream.getTracks().forEach(track => track.stop());
         videoRef.current.srcObject = null;
       }
+    };
+
+    if (isCameraEnabled) {
+      const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          setHasCameraPermission(true);
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+          startAnalysis();
+        } catch (err) {
+          console.error('Camera error:', err);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera access in your browser settings to use this feature.',
+          });
+        }
+      };
+      getCameraPermission();
+    } else {
+      stopVideoStream();
       stopAnalysis();
     }
 
-    // Cleanup on component unmount
-    return () => stopAnalysis();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCameraEnabled]);
+    // Cleanup on component unmount or when `isCameraEnabled` changes.
+    return () => {
+      stopAnalysis();
+      stopVideoStream();
+    };
+  }, [isCameraEnabled, toast]);
   
   const sessionSummary = (() => {
       if (analysisLog.length === 0) {
@@ -357,5 +362,3 @@ export default function FatiguePage() {
     </div>
   );
 }
-
-    
