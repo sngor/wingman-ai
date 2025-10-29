@@ -12,7 +12,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-export const AnalyzeFocusInputSchema = z.object({
+const AnalyzeFocusInputSchema = z.object({
   imageDataUri: z
     .string()
     .describe(
@@ -21,7 +21,7 @@ export const AnalyzeFocusInputSchema = z.object({
 });
 export type AnalyzeFocusInput = z.infer<typeof AnalyzeFocusInputSchema>;
 
-export const AnalyzeFocusOutputSchema = z.object({
+const AnalyzeFocusOutputSchema = z.object({
   focusScore: z
     .number()
     .min(0)
@@ -47,7 +47,7 @@ const prompt = ai.definePrompt({
   name: 'focusAnalyzerPrompt',
   input: { schema: AnalyzeFocusInputSchema },
   output: { schema: AnalyzeFocusOutputSchema },
-  model: 'googleai/gemini-pro-vision',
+  model: 'googleai/gemini-1.5-flash-latest',
   prompt: `Analyze the provided webcam image of a person. Based on visual cues like eye gaze, facial expression, and posture, estimate their cognitive focus level.
 
 Return a score from 0 (very low focus/fatigued) to 100 (very high focus).
