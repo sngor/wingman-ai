@@ -46,6 +46,38 @@ export const farAimData: FarAimItem[] = [
 (e) Overtaking. Each aircraft that is being overtaken has the right-of-way and each pilot of an overtaking aircraft shall alter course to the right to pass well clear.`
   },
   {
+    id: 'far-91-119',
+    title: '§ 91.119 Minimum safe altitudes: General.',
+    content: `Except when necessary for takeoff or landing, no person may operate an aircraft below the following altitudes:
+(a) Anywhere. An altitude allowing, if a power unit fails, an emergency landing without undue hazard to persons or property on the surface.
+(b) Over congested areas. Over any congested area of a city, town, or settlement, or over any open air assembly of persons, an altitude of 1,000 feet above the highest obstacle within a horizontal radius of 2,000 feet of the aircraft.
+(c) Over other than congested areas. An altitude of 500 feet above the surface, except over open water or sparsely populated areas. In those cases, the aircraft may not be operated closer than 500 feet to any person, vessel, vehicle, or structure.`
+  },
+  {
+    id: 'far-91-121',
+    title: '§ 91.121 Altimeter settings.',
+    content: `(a) Each person operating an aircraft shall maintain the cruising altitude or flight level of that aircraft, as the case may be, by reference to an altimeter that is set, when operating—
+(1) Below 18,000 feet MSL, to—
+(i) The current reported altimeter setting of a station along the route and within 100 nautical miles of the aircraft;
+(ii) If there is no station within the area prescribed in paragraph (a)(1)(i) of this section, the current reported altimeter setting of an appropriate available station; or
+(iii) In the case of an aircraft not equipped with a radio, the elevation of the departure airport or an appropriate altimeter setting available before departure.
+(2) At or above 18,000 feet MSL, to 29.92" Hg.`
+  },
+  {
+    id: 'far-91-123',
+    title: '§ 91.123 Compliance with ATC clearances and instructions.',
+    content: `(a) When an ATC clearance has been obtained, no pilot in command may deviate from that clearance unless an amended clearance is obtained, an emergency exists, or the deviation is in response to a traffic alert and collision avoidance system resolution advisory.
+(b) Except in an emergency, no person may operate an aircraft contrary to an ATC instruction in an area in which air traffic control is exercised.`
+  },
+  {
+    id: 'far-91-137',
+    title: '§ 91.137 Temporary flight restrictions in the vicinity of disaster/hazard areas.',
+    content: `(a) The Administrator will issue a Notice to Airmen (NOTAM) designating an area within which temporary flight restrictions apply and specifying the hazard or condition requiring their imposition, whenever he determines it is necessary in order to—
+(1) Protect persons and property on the surface or in the air from a hazard associated with an incident on the surface;
+(2) Provide a safe environment for the operation of disaster relief aircraft; or
+(3) Prevent an unsafe congestion of sightseeing and other aircraft above an incident or event which may generate a high degree of public interest.`
+  },
+  {
     id: 'far-91-155',
     title: '§ 91.155 Basic VFR weather minimums.',
     content: `(a) Except as provided in paragraph (b) of this section and § 91.157, no person may operate an aircraft under VFR when the flight visibility is less, or at a distance from clouds that is less, than that prescribed for the corresponding altitude and class of airspace in the following table:
@@ -66,6 +98,14 @@ export const farAimData: FarAimItem[] = [
 | Day | 1 statute mile | 500 feet below. 1,000 feet above. 2,000 feet horizontal. |
 | Night | 3 statute miles | 500 feet below. 1,000 feet above. 2,000 feet horizontal. |
 | More than 1,200 feet above the surface and at or above 10,000 feet MSL | 5 statute miles | 1,000 feet below. 1,000 feet above. 1 statute mile horizontal. |`
+  },
+  {
+    id: 'far-91-159',
+    title: '§ 91.159 VFR cruising altitude or flight level.',
+    content: `Except while holding in a holding pattern of 2 minutes or less, or while turning, each person operating an aircraft under VFR in level cruising flight more than 3,000 feet above the surface shall maintain the appropriate altitude or flight level prescribed below, unless otherwise authorized by ATC:
+(a) When operating below 18,000 feet MSL and—
+(1) On a magnetic course of zero degrees through 179 degrees, any odd thousand foot MSL altitude + 500 feet (such as 3,500, 5,500, or 7,500); or
+(2) On a magnetic course of 180 degrees through 359 degrees, any even thousand foot MSL altitude + 500 feet (such as 4,500, 6,500, or 8,500).`
   },
   {
     id: 'far-91-205',
@@ -103,6 +143,3 @@ export const farAimData: FarAimItem[] = [
 (3) At cabin pressure altitudes above 15,000 feet (MSL) unless each occupant of the aircraft is provided with supplemental oxygen.`
   }
 ];
-
-
-    
