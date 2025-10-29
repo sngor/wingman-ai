@@ -1,14 +1,14 @@
 
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, BrainCircuit, Loader2, BookOpen, FileText, Bot, Sparkles } from 'lucide-react';
+import { Search, BrainCircuit, Loader2, BookOpen, FileText, Bot, Sparkles, Library } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { generateTestPrepQuestion, type TestPrepQuestionOutput } from '@/ai/flows/test-prep-flow';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +18,8 @@ import { InteractiveQuiz } from '@/components/training/interactive-quiz';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSummarizer } from '@/hooks/use-summarizer';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { pilotLessons } from '@/lib/lessons';
+import { LessonCard } from '@/components/training/lesson-card';
 
 export type ExamType = 'Private Pilot' | 'Instrument Rating' | 'Commercial Pilot';
 
@@ -30,7 +32,7 @@ interface FlashcardProps {
 function Flashcard({ question, answer, isLoading }: FlashcardProps) {
     const [isFlipped, setIsFlipped] = useState(false);
 
-    useEffect(() => {
+    React.useEffect(() => {
         setIsFlipped(false);
     }, [question]);
   
@@ -169,23 +171,41 @@ export default function TrainingPage() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Training &amp; Knowledge</CardTitle>
+          <CardTitle>Training &amp; Knowledge Hub</CardTitle>
           <CardDescription>
             A comprehensive resource hub for student pilots and for continued professional development.
           </CardDescription>
         </CardHeader>
       </Card>
       
-      <Tabs defaultValue="far-aim" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+      <Tabs defaultValue="lessons" className="w-full">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="lessons">Lessons</TabsTrigger>
           <TabsTrigger value="far-aim">FAR/AIM Library</TabsTrigger>
           <TabsTrigger value="test-prep">AI Flashcards</TabsTrigger>
           <TabsTrigger value="quiz">Interactive Quiz</TabsTrigger>
         </TabsList>
+        
+        <TabsContent value="lessons" className="mt-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Ground School Lessons</CardTitle>
+                    <CardDescription>Structured lessons covering key topics for your pilot training.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {pilotLessons.map((lesson) => (
+                            <LessonCard key={lesson.id} lesson={lesson} />
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
+        </TabsContent>
+        
         <TabsContent value="far-aim" className="mt-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>FAR/AIM &amp; Document Library</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><Library className="text-accent"/> FAR/AIM &amp; Document Library</CardTitle>
                     <CardDescription>A searchable, digital version of the Federal Aviation Regulations and Aeronautical Information Manual.</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -277,7 +297,3 @@ export default function TrainingPage() {
     </div>
   );
 }
-
-    
-
-    
