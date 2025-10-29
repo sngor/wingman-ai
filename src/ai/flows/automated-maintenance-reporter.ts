@@ -24,7 +24,7 @@ const AutomatedMaintenanceReportInputSchema = z.object({
 export type AutomatedMaintenanceReportInput = z.infer<typeof AutomatedMaintenanceReportInputSchema>;
 
 const AutomatedMaintenanceReportOutputSchema = z.object({
-  maintenanceReport: z.string().describe('A professional, electronic maintenance write-up.'),
+  maintenanceReport: z.string().describe('A professional, electronic maintenance write-up with distinct sections for Aircraft, Discrepancy, Severity, and Action Required.'),
 });
 export type AutomatedMaintenanceReportOutput = z.infer<typeof AutomatedMaintenanceReportOutputSchema>;
 
@@ -42,7 +42,13 @@ const prompt = ai.definePrompt({
 
 You will receive a voice recording of a pilot describing a discrepancy or squawk with their aircraft.
 
-Your task is to transcribe the recording, categorize the severity of the issue based on aviation regulations (MEL/CDL), and automatically format a professional, electronic maintenance write-up that is immediately available to ground maintenance crew upon landing. The maintenance report should be detailed and easy to understand for the maintenance crew.
+Your task is to transcribe the recording, categorize the severity of the issue based on aviation regulations (MEL/CDL), and automatically format a professional, electronic maintenance write-up.
+
+The report MUST be structured with the following distinct sections:
+- Aircraft: (e.g., N12345, C172)
+- Discrepancy: (Detailed description of the issue)
+- Severity: (e.g., Routine, Urgent, AOG - Aircraft on Ground)
+- Action Required: (e.g., "Investigate and repair before next flight.")
 
 Here is the voice recording: {{media url=voiceRecordingDataUri}}
 `,
@@ -59,3 +65,4 @@ const automatedMaintenanceReportFlow = ai.defineFlow(
     return output!;
   }
 );
+

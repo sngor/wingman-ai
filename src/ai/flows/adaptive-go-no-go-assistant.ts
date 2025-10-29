@@ -23,8 +23,8 @@ export type AdaptiveGoNoGoAssistantInput = z.infer<typeof AdaptiveGoNoGoAssistan
 const AdaptiveGoNoGoAssistantOutputSchema = z.object({
   riskScore: z.number().describe('A personalized risk score for the planned flight (0-100).'),
   topHazards: z.array(
-    z.string().describe('The top three critical hazards for the planned flight.')
-  ).length(3).describe('An array containing exactly three critical hazards.'),
+    z.string().describe('A single critical hazard for the planned flight.')
+  ).length(3).describe('An array containing exactly three, clearly-stated critical hazards.'),
   recommendation: z.string().describe('A recommendation on whether to proceed with the flight or not.'),
 });
 export type AdaptiveGoNoGoAssistantOutput = z.infer<typeof AdaptiveGoNoGoAssistantOutputSchema>;
@@ -44,12 +44,7 @@ Weather Conditions: {{{weatherConditions}}}
 NOTAMs: {{{notams}}}
 Destination Complexity: {{{destinationComplexity}}}
 
-Provide the risk score, top three hazards, and a recommendation in the following JSON format:
-{
-  "riskScore": number,
-  "topHazards": [string, string, string],
-  "recommendation": string
-}
+Provide the risk score, top three hazards, and a recommendation in the specified JSON format.
 `,
 });
 

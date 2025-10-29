@@ -19,7 +19,7 @@ export type TestPrepQuestionInput = z.infer<typeof TestPrepQuestionInputSchema>;
 
 const TestPrepQuestionOutputSchema = z.object({
   question: z.string().describe('The generated multiple-choice or open-ended practice question.'),
-  answer: z.string().describe('The correct answer to the question, with a brief explanation.'),
+  answer: z.string().describe('The correct answer to the question, with a brief, clear explanation.'),
 });
 export type TestPrepQuestionOutput = z.infer<typeof TestPrepQuestionOutputSchema>;
 
@@ -34,7 +34,7 @@ const testPrepQuestionPrompt = ai.definePrompt({
   prompt: `You are an expert FAA exam question writer.
 Generate a challenging and realistic practice question for the specified exam type and topic.
 The question should be in a format commonly found on FAA written exams.
-Provide a correct answer and a concise, clear explanation for why it is correct.
+Provide the correct answer followed by a concise, clear explanation for why it is correct. Keep the entire answer brief and easy to digest.
 
 Exam Type: {{{examType}}}
 Topic: {{{topic}}}
@@ -52,3 +52,4 @@ const testPrepQuestionFlow = ai.defineFlow(
     return output!;
   }
 );
+
