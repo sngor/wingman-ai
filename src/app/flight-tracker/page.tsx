@@ -51,7 +51,7 @@ export default function FlightTrackerPage() {
           <CardTitle>Real-Time Flight Tracker</CardTitle>
           <CardDescription>
             Enter a flight IATA number to track its live status, position, and details.
-          </CardDescription>
+          </Description>
         </CardHeader>
         <CardContent>
           {!isApiKeySet ? (

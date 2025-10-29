@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Select,
   SelectContent,
@@ -13,31 +13,30 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { MapPin, ListChecks, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { scenarios, type ScenarioKey } from '@/lib/scenarios';
-import { FlightDataContext, FlightDataProvider } from '@/lib/flight-data-provider';
 import { diversionPlanner, DiversionPlannerOutput } from '@/ai/flows/diversion-planner-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 
-function WhatIfContent() {
+// Representative starting location (near Seattle) since we removed the live simulation
+const STARTING_LOCATION = {
+    latitude: 47.6062,
+    longitude: -122.3321
+};
+
+export default function WhatIfPage() {
   const [selectedScenario, setSelectedScenario] = useState<ScenarioKey>('engineFailure');
   const scenarioData = scenarios[selectedScenario];
   const ScenarioIcon = scenarioData.icon;
-  const flightData = useContext(FlightDataContext);
 
   const [diversions, setDiversions] = useState<DiversionPlannerOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Start loading initially
 
   useEffect(() => {
     async function getDiversions() {
-      if (!flightData) return;
-
       setIsLoading(true);
       setDiversions(null);
       try {
         const result = await diversionPlanner({
-          currentLocation: {
-            latitude: flightData.latitude,
-            longitude: flightData.longitude,
-          },
+          currentLocation: STARTING_LOCATION,
           scenario: selectedScenario,
         });
         setDiversions(result);
@@ -48,7 +47,7 @@ function WhatIfContent() {
       }
     }
     getDiversions();
-  }, [flightData, selectedScenario]);
+  }, [selectedScenario]);
 
 
   return (
@@ -57,7 +56,7 @@ function WhatIfContent() {
         <CardHeader>
           <CardTitle>"What If" Scenario Planner</CardTitle>
           <CardDescription>
-            Select a potential failure scenario to instantly see relevant diversion options and emergency checklists based on simulated current conditions.
+            Select a potential failure scenario to instantly see relevant diversion options and emergency checklists based on a representative flight location.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -78,9 +77,9 @@ function WhatIfContent() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MapPin className="text-accent" /> Nearest Diversion Airports
+              <MapPin className="text-accent" /> AI-Suggested Diversion Airports
             </CardTitle>
-            <CardDescription>Dynamically calculated based on current position and scenario.</CardDescription>
+            <CardDescription>Dynamically calculated based on position and scenario.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {isLoading && (
@@ -109,7 +108,7 @@ function WhatIfContent() {
                 <div className="flex h-40 w-full items-center justify-center rounded-lg border-2 border-dashed bg-muted/50">
                     <div className="flex flex-col items-center gap-2 text-muted-foreground text-center">
                         <Loader2 className="h-8 w-8 animate-spin" />
-                        <p>Waiting for flight data...</p>
+                        <p>Could not retrieve diversion airports.</p>
                     </div>
                 </div>
              }
@@ -138,12 +137,4 @@ function WhatIfContent() {
       </div>
     </div>
   );
-}
-
-export default function WhatIfPage() {
-  return (
-    <FlightDataProvider>
-      <WhatIfContent />
-    </FlightDataProvider>
-  )
 }

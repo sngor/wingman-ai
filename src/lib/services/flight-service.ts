@@ -41,6 +41,7 @@ export async function getFlightData(flightIata: string, apiKey: string) {
   const params = new URLSearchParams({
     access_key: apiKey,
     flight_iata: flightIata,
+    limit: '1', // Ensure we only get one result
   });
 
   const data = await performApiRequest(params);

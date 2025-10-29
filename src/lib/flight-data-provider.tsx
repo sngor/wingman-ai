@@ -19,18 +19,24 @@ const START_LON = -122.3321;
 const DEGREES_PER_SECOND = 0.0001; 
 
 export function FlightDataProvider({ children }: { children: ReactNode }) {
-  const [flightData, setFlightData] = useState<FlightData>({
-    altitude: 10000,
-    speed: 250,
-    heading: 360,
-    vSpeed: 0,
-    latitude: START_LAT,
-    longitude: START_LON,
-  });
+  const [flightData, setFlightData] = useState<FlightData | null>(null);
 
   useEffect(() => {
+    // Start with initial data
+    const initialData = {
+        altitude: 10000,
+        speed: 250,
+        heading: 360,
+        vSpeed: 0,
+        latitude: START_LAT,
+        longitude: START_LON,
+    };
+    setFlightData(initialData);
+
     const simulationInterval = setInterval(() => {
       setFlightData(prevData => {
+        if (!prevData) return null;
+
         // Simulate a gentle turn
         const newHeading = (prevData.heading + 0.5) % 360;
         
