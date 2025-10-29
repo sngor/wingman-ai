@@ -177,3 +177,5 @@ export const farAimData: FarAimItem[] = [
 (4) A determination is made by a pilot, who is certificated and appropriately rated under part 61 of this chapter, or by a person, who is certificated and appropriately rated to perform maintenance on the aircraft, that the inoperative instrument or equipment does not constitute a hazard to the aircraft.`
   }
 ];
+
+    
