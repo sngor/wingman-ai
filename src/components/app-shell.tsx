@@ -16,6 +16,7 @@ import {
   AlertTriangle,
   Newspaper,
   Cloud,
+  Scale,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -49,6 +50,7 @@ const navItems: NavItem[] = [
   { href: '/news', icon: Newspaper, label: 'News' },
   { href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { href: '/what-if', icon: AlertTriangle, label: 'What If' },
+  { href: '/weight-balance', icon: Scale, label: 'Weight & Balance' },
   { href: '/fatigue', icon: Eye, label: 'Fatigue Tracker' },
   { href: '/training', icon: BookOpen, label: 'Training' },
   { href: '/kb', icon: Library, label: 'Knowledge Base' },
