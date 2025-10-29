@@ -68,7 +68,7 @@ export default function FatiguePage() {
 
         setChartData(prev => {
             const now = new Date();
-            const newData = [...prev, { time: 'Now', focus: focusScore }];
+            const newData = [...prev, { time: format(now, 'HH:mm:ss'), focus: focusScore }];
             // Keep the chart data from getting too long
             if (newData.length > MAX_DATA_COUNT) {
                 return newData.slice(newData.length - MAX_DATA_COUNT);
