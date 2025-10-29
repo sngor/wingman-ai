@@ -10,3 +10,4 @@ import '@/ai/flows/quiz-flow.ts';
 import '@/ai/flows/flight-tracker-flow.ts';
 import '@/ai/flows/diversion-planner-flow.ts';
 import '@/ai/flows/fatigue-analyzer-flow.ts';
+import '@/ai/flows/news-analyzer-flow.ts';

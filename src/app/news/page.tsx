@@ -10,6 +10,8 @@ import Link from 'next/link';
 import { getAviationNews, type NewsArticle } from '@/lib/services/news-service';
 import { formatDistanceToNow } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
+import { newsAnalyzer, type NewsAnalyzerOutput } from '@/ai/flows/news-analyzer-flow';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 
 function ArticleCard({ article }: { article: NewsArticle }) {
@@ -36,6 +38,7 @@ export default function NewsPage() {
     const [articles, setArticles] = useState<NewsArticle[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [alert, setAlert] = useState<NewsAnalyzerOutput | null>(null);
 
     useEffect(() => {
         if (!isApiKeySet) {
@@ -46,9 +49,19 @@ export default function NewsPage() {
         async function fetchNews() {
             setIsLoading(true);
             setError(null);
+            setAlert(null);
             try {
                 const news = await getAviationNews(apiKey!, 20); // Fetch more articles for the dedicated page
                 setArticles(news.articles);
+
+                if (news.articles.length > 0) {
+                    const analysis = await newsAnalyzer({
+                        articles: news.articles.map(a => ({ title: a.title, description: a.description || '' }))
+                    });
+                    if (analysis.isAlert) {
+                        setAlert(analysis);
+                    }
+                }
             } catch (err: any) {
                 setError(err.message || 'Failed to load news.');
             } finally {
@@ -61,6 +74,16 @@ export default function NewsPage() {
 
     return (
         <div className="space-y-6">
+            {alert?.isAlert && (
+                 <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>{alert.alertTitle}</AlertTitle>
+                    <AlertDescription>
+                        {alert.alertMessage}
+                    </AlertDescription>
+                </Alert>
+            )}
+
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
