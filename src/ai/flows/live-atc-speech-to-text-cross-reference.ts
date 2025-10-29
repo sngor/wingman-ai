@@ -2,7 +2,7 @@
 'use server';
 
 /**
- * @fileOverview A flow for transcribing ATC clearances and cross-referencing them with the flight plan.
+ * @fileOverview This flow transcribes ATC clearances and cross-references them with the flight plan.
  *
  * - liveATCSpeechToTextCrossReference - A function that transcribes ATC audio, compares it to a flight plan, and returns discrepancies and a confirmation check.
  * - LiveATCSpeechToTextInput - The input type for the liveATCSpeechToTextCrossReference function.

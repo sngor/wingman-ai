@@ -2,10 +2,10 @@
 'use server';
 
 /**
- * @fileOverview A flow for processing flight data from the AviationStack API.
+ * @fileOverview This flow processes raw flight data from the AviationStack API into a structured format.
  * 
- * - processFlightData - A function that processes raw flight data from the AviationStack API into a clean, structured format.
- * - ProcessedFlightData - The output type for the processFlightData function.
+ * - processFlightData - A function that transforms raw AviationStack API data into a clean, structured format for the UI.
+ * - ProcessedFlightData - The output type for the processFlightData function, representing the cleaned flight data.
  */
 
 import { ai } from '@/ai/genkit';

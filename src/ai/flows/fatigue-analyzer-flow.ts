@@ -2,7 +2,7 @@
 'use server';
 
 /**
- * @fileOverview A flow for analyzing a pilot's focus from a webcam image.
+ * @fileOverview This flow analyzes a pilot's focus from a webcam image.
  *
  * - analyzeFocus - A function that returns a focus score based on an image.
  * - AnalyzeFocusInput - The input type for the analyzeFocus function.
@@ -12,7 +12,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-const AnalyzeFocusInputSchema = z.object({
+export const AnalyzeFocusInputSchema = z.object({
   imageDataUri: z
     .string()
     .describe(
@@ -21,7 +21,7 @@ const AnalyzeFocusInputSchema = z.object({
 });
 export type AnalyzeFocusInput = z.infer<typeof AnalyzeFocusInputSchema>;
 
-const AnalyzeFocusOutputSchema = z.object({
+export const AnalyzeFocusOutputSchema = z.object({
   focusScore: z
     .number()
     .min(0)

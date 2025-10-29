@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview A flow for generating aviation test prep questions.
+ * @fileOverview This flow generates a single practice question for aviation test preparation (flashcards).
  *
  * - generateTestPrepQuestion - A function that returns a single practice question and answer for a given exam and topic.
  * - TestPrepQuestionInput - The input type for the generateTestPrepQuestion function.
@@ -52,4 +52,3 @@ const testPrepQuestionFlow = ai.defineFlow(
     return output!;
   }
 );
-

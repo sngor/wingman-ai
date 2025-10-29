@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview A flow for planning diversions based on current flight state and an emergency scenario.
+ * @fileOverview This flow plans diversions based on the aircraft's current location and an emergency scenario.
  * 
  * - diversionPlanner - A function that returns a list of suitable diversion airports.
  * - DiversionPlannerInput - The input type for the diversionPlanner function.

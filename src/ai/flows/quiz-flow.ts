@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview A flow for generating aviation test prep quizzes.
+ * @fileOverview This flow generates a multi-question quiz for aviation test preparation.
  *
  * - generateQuiz - A function that returns a multi-question quiz for a given exam and topic.
  * - QuizInput - The input type for the generateQuiz function.

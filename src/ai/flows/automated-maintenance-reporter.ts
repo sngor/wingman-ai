@@ -5,10 +5,8 @@
  * @fileOverview This flow allows pilots to log discrepancies or squawks via voice command.
  *
  * - automatedMaintenanceReport - A function that transcribes a voice recording and generates a professional maintenance report.
- * - AutomatedMaintenanceReportInput - The input type for the automatedMaintenanceReport function,
- *   which includes the voice recording data URI.
- * - AutomatedMaintenanceReportOutput - The return type for the automatedMaintenanceReport function,
- *   which includes the formatted maintenance report.
+ * - AutomatedMaintenanceReportInput - The input type for the automatedMaintenanceReport function.
+ * - AutomatedMaintenanceReportOutput - The return type for the automatedMaintenanceReport function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -18,7 +16,7 @@ const AutomatedMaintenanceReportInputSchema = z.object({
   voiceRecordingDataUri: z
     .string()
     .describe(
-      'A voice recording of the discrepancy or squawk, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
+      "A voice recording of the discrepancy or squawk, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
 });
 export type AutomatedMaintenanceReportInput = z.infer<typeof AutomatedMaintenanceReportInputSchema>;
@@ -65,4 +63,3 @@ const automatedMaintenanceReportFlow = ai.defineFlow(
     return output!;
   }
 );
-
