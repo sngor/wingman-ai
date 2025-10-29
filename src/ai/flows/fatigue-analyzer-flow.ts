@@ -12,7 +12,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-export const AnalyzeFocusInputSchema = z.object({
+const AnalyzeFocusInputSchema = z.object({
   imageDataUri: z
     .string()
     .describe(
@@ -21,7 +21,7 @@ export const AnalyzeFocusInputSchema = z.object({
 });
 export type AnalyzeFocusInput = z.infer<typeof AnalyzeFocusInputSchema>;
 
-export const AnalyzeFocusOutputSchema = z.object({
+const AnalyzeFocusOutputSchema = z.object({
   focusScore: z
     .number()
     .min(0)
