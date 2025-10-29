@@ -38,6 +38,7 @@ export default function FatiguePage() {
   const [isCameraEnabled, setIsCameraEnabled] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const baseFocusRef = useRef(98); // Start with a high base focus
   const { toast } = useToast();
   
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
@@ -48,10 +49,17 @@ export default function FatiguePage() {
 
   const startAnalysis = () => {
     setIsAnalyzing(true);
+    baseFocusRef.current = 98; // Reset base focus on start
     analysisIntervalRef.current = setInterval(() => {
-        // Simulate a focus score from the on-device AI
-        const focusScore = Math.floor(Math.random() * 40) + 60; // Random score between 60 and 100
-        const analysis = `Simulated analysis: Focus score is ${focusScore}. All clear.`;
+        // Simulate a more realistic focus score that trends downwards over time with some noise
+        baseFocusRef.current = Math.max(50, baseFocusRef.current - (Math.random() * 1.5)); // Gently decrease base focus
+        const noise = (Math.random() - 0.5) * 8; // Add some random fluctuation
+        const focusScore = Math.max(40, Math.min(100, Math.round(baseFocusRef.current + noise)));
+        
+        const analysis = focusScore < 70 
+          ? `Simulated analysis: Decreased focus detected. Score: ${focusScore}.`
+          : `Simulated analysis: Focus score is ${focusScore}. All clear.`;
+          
         const timestamp = new Date();
         const newLogEntry: AnalysisLogEntry = { focusScore, analysis, timestamp };
 
@@ -68,14 +76,14 @@ export default function FatiguePage() {
             return newData;
         });
 
-        if (focusScore < 65) {
+        if (focusScore < 65 && !showAlert) {
             setShowAlert(true);
             toast({
                 variant: 'destructive',
                 title: 'Cognitive Fatigue Alert',
                 description: 'A significant decrease in focus has been detected.',
             });
-        } else {
+        } else if (focusScore >= 70) {
             setShowAlert(false);
         }
     }, ANALYSIS_INTERVAL);
@@ -92,34 +100,20 @@ export default function FatiguePage() {
   useEffect(() => {
     const getCameraPermission = async () => {
       try {
-        // Check for permission without prompting initially
-        const permissionStatus = await navigator.permissions.query({ name: 'camera' as PermissionName });
-        if (permissionStatus.state === 'granted') {
-          setHasCameraPermission(true);
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-          }
-          startAnalysis();
-        } else if (permissionStatus.state === 'prompt') {
-           // Prompt the user for permission
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-          setHasCameraPermission(true);
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-          }
-           startAnalysis();
-        } else {
-          setHasCameraPermission(false);
-          toast({
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+        startAnalysis();
+      } catch (err) {
+        console.error('Camera error:', err);
+        setHasCameraPermission(false);
+         toast({
             variant: 'destructive',
             title: 'Camera Access Denied',
             description: 'Please enable camera access in your browser settings to use this feature.',
           });
-        }
-      } catch (err) {
-        console.error('Camera error:', err);
-        setHasCameraPermission(false);
       }
     };
 
@@ -168,7 +162,7 @@ export default function FatiguePage() {
         </CardHeader>
         <CardContent>
             <p className="max-w-3xl text-muted-foreground">
-                This feature uses your camera to simulate AI-powered fatigue analysis. Your camera feed is displayed below but is not processed or stored. The focus data is randomly generated for demonstration purposes, showing how on-device AI can provide privacy-preserving insights.
+                This feature uses your camera to simulate AI-powered fatigue analysis. Your camera feed is displayed below but is not processed or stored. The focus data is algorithmically generated to demonstrate how on-device AI can provide privacy-preserving insights.
             </p>
         </CardContent>
       </Card>
@@ -346,5 +340,3 @@ export default function FatiguePage() {
     </div>
   );
 }
-
-    
