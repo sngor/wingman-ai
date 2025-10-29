@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Newspaper, Loader2, AlertTriangle, Search } from 'lucide-react';
@@ -42,49 +42,45 @@ export default function NewsPage() {
     const [alert, setAlert] = useState<NewsAnalyzerOutput | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
 
-    useEffect(() => {
+    const fetchNews = async (query?: string) => {
         if (!isApiKeySet) {
             setIsLoading(false);
             return;
         }
-
-        async function fetchNews() {
-            setIsLoading(true);
-            setError(null);
-            setAlert(null);
-            try {
-                const news = await getAviationNews(apiKey!, 20); // Fetch more articles for the dedicated page
-                setArticles(news.articles);
-
-                if (news.articles.length > 0) {
-                    const analysis = await newsAnalyzer({
-                        articles: news.articles.map(a => ({ title: a.title, description: a.description || '' }))
-                    });
-                    if (analysis.isAlert) {
-                        setAlert(analysis);
-                    }
-                }
-            } catch (err: any) {
-                setError(err.message || 'Failed to load news.');
-            } finally {
-                setIsLoading(false);
-            }
+        setIsLoading(true);
+        setError(null);
+        if(!query) { // Only clear alert on a new general fetch, not a specific search
+             setAlert(null);
         }
 
+        try {
+            const news = await getAviationNews(apiKey!, 20, query);
+            setArticles(news.articles);
+
+            // Only run the critical alert analysis on the default news feed
+            if (!query && news.articles.length > 0) {
+                const analysis = await newsAnalyzer({
+                    articles: news.articles.map(a => ({ title: a.title, description: a.description || '' }))
+                });
+                if (analysis.isAlert) {
+                    setAlert(analysis);
+                }
+            }
+        } catch (err: any) {
+            setError(err.message || 'Failed to load news.');
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    useEffect(() => {
         fetchNews();
     }, [isApiKeySet, apiKey]);
-    
-    const filteredArticles = useMemo(() => {
-        if (!searchTerm) {
-            return articles;
-        }
-        const lowercasedTerm = searchTerm.toLowerCase();
-        return articles.filter(
-            (article) =>
-                article.title.toLowerCase().includes(lowercasedTerm) ||
-                (article.description && article.description.toLowerCase().includes(lowercasedTerm))
-        );
-    }, [searchTerm, articles]);
+
+    const handleSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        fetchNews(searchTerm);
+    }
 
 
     return (
@@ -120,15 +116,18 @@ export default function NewsPage() {
                             </Button>
                         </div>
                     ) : (
-                        <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <form onSubmit={handleSearch} className="flex items-center gap-2">
                             <Input
-                                placeholder="Search news articles..."
-                                className="pl-10 mb-6"
+                                icon={Search}
+                                placeholder="Search for a topic..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
-                        </div>
+                            <Button type="submit" disabled={isLoading}>
+                                {isLoading && searchTerm ? <Loader2 className="animate-spin" /> : <Search />}
+                                Search
+                            </Button>
+                        </form>
                     )}
                 </CardContent>
             </Card>
@@ -149,11 +148,17 @@ export default function NewsPage() {
                                 </div>
                             </CardHeader>
                         </Card>
-                    ) : (
+                    ) : articles.length > 0 ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                            {filteredArticles.map((article, index) => (
+                            {articles.map((article, index) => (
                                 <ArticleCard key={article.url || index} article={article} />
                             ))}
+                        </div>
+                    ) : (
+                        <div className="flex h-40 flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted/50 text-center text-muted-foreground">
+                            <Newspaper className="h-8 w-8" />
+                            <p className="mt-2 font-semibold">No Articles Found</p>
+                            <p className="mt-1 text-sm">Your search returned no results. Try another keyword.</p>
                         </div>
                     )}
                 </>
