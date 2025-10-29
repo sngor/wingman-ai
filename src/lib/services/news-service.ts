@@ -55,7 +55,7 @@ async function performApiRequest(params: URLSearchParams, apiKey: string) {
   }
 }
 
-export async function getAviationNews(apiKey: string): Promise<NewsApiResponse> {
+export async function getAviationNews(apiKey: string, pageSize: number = 6): Promise<NewsApiResponse> {
   if (!apiKey) {
     throw new Error('NewsAPI.org API key is missing.');
   }
@@ -64,7 +64,7 @@ export async function getAviationNews(apiKey: string): Promise<NewsApiResponse> 
     q: '("general aviation" OR "flight training" OR pilot OR aircraft OR FAA OR NTSB) NOT (military OR drone OR stock OR earnings OR crypto OR politics)',
     language: 'en',
     sortBy: 'publishedAt',
-    pageSize: '6',
+    pageSize: pageSize.toString(),
   });
 
   return await performApiRequest(params, apiKey);
