@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2, List, ClipboardCheck, Info } from 'lucide-react';
+import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2, List, ClipboardCheck } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, ChartTooltip } from '@/components/ui/chart';
 import { useToast } from '@/hooks/use-toast';
@@ -37,6 +37,7 @@ export default function FatiguePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isCameraEnabled, setIsCameraEnabled] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
   
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
@@ -44,27 +45,99 @@ export default function FatiguePage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [lastAnalysis, setLastAnalysis] = useState<Omit<AnalysisLogEntry, 'timestamp'> | null>(null);
   const [analysisLog, setAnalysisLog] = useState<AnalysisLogEntry[]>([]);
-  const [isApiAvailable, setIsApiAvailable] = useState(false); // Default to false
 
-  useEffect(() => {
-    // Since the package is removed, the API is never available.
-    setIsApiAvailable(false);
-  }, []);
+  const startAnalysis = () => {
+    setIsAnalyzing(true);
+    analysisIntervalRef.current = setInterval(() => {
+        // Simulate a focus score from the on-device AI
+        const focusScore = Math.floor(Math.random() * 40) + 60; // Random score between 60 and 100
+        const analysis = `Simulated analysis: Focus score is ${focusScore}. All clear.`;
+        const timestamp = new Date();
+        const newLogEntry: AnalysisLogEntry = { focusScore, analysis, timestamp };
+
+        setLastAnalysis({ focusScore, analysis });
+        setAnalysisLog(prev => [newLogEntry, ...prev]);
+
+        setChartData(prev => {
+            const now = new Date();
+            const newData = [...prev, { time: 'Now', focus: focusScore }];
+            // Keep the chart data from getting too long
+            if (newData.length > MAX_DATA_COUNT) {
+                return newData.slice(newData.length - MAX_DATA_COUNT);
+            }
+            return newData;
+        });
+
+        if (focusScore < 65) {
+            setShowAlert(true);
+            toast({
+                variant: 'destructive',
+                title: 'Cognitive Fatigue Alert',
+                description: 'A significant decrease in focus has been detected.',
+            });
+        } else {
+            setShowAlert(false);
+        }
+    }, ANALYSIS_INTERVAL);
+  };
+
+  const stopAnalysis = () => {
+    setIsAnalyzing(false);
+    if (analysisIntervalRef.current) {
+      clearInterval(analysisIntervalRef.current);
+      analysisIntervalRef.current = null;
+    }
+  };
   
   useEffect(() => {
     const getCameraPermission = async () => {
-      if (!isApiAvailable) return;
-      // ... camera permission logic would go here
+      try {
+        // Check for permission without prompting initially
+        const permissionStatus = await navigator.permissions.query({ name: 'camera' as PermissionName });
+        if (permissionStatus.state === 'granted') {
+          setHasCameraPermission(true);
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+          startAnalysis();
+        } else if (permissionStatus.state === 'prompt') {
+           // Prompt the user for permission
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          setHasCameraPermission(true);
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+           startAnalysis();
+        } else {
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera access in your browser settings to use this feature.',
+          });
+        }
+      } catch (err) {
+        console.error('Camera error:', err);
+        setHasCameraPermission(false);
+      }
     };
 
     if (isCameraEnabled) {
       getCameraPermission();
-    } else if (videoRef.current && videoRef.current.srcObject) {
+    } else {
+      if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
         stream.getTracks().forEach(track => track.stop());
         videoRef.current.srcObject = null;
+      }
+      stopAnalysis();
     }
-  }, [isCameraEnabled, isApiAvailable]);
+
+    // Cleanup on component unmount
+    return () => stopAnalysis();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isCameraEnabled]);
   
   const sessionSummary = (() => {
       if (analysisLog.length === 0) {
@@ -73,7 +146,8 @@ export default function FatiguePage() {
       const totalScore = analysisLog.reduce((sum, log) => sum + log.focusScore, 0);
       const averageScore = totalScore / analysisLog.length;
       const alerts = analysisLog.filter(log => log.focusScore < 65).length;
-      const duration = (analysisLog.length * ANALYSIS_INTERVAL) / 1000;
+      const durationInSeconds = (analysisLog.length * ANALYSIS_INTERVAL) / 1000;
+      const duration = durationInSeconds > 60 ? `${(durationInSeconds / 60).toFixed(1)} min` : `${durationInSeconds} sec`;
 
       return {
           averageScore: Math.round(averageScore),
@@ -89,23 +163,13 @@ export default function FatiguePage() {
         <CardHeader>
           <CardTitle>Fatigue &amp; Focus Tracker</CardTitle>
           <CardDescription>
-            Using non-intrusive on-device AI to predict fatigue spikes and help maintain peak cognitive performance.
+            Using your device's camera, this feature simulates on-device AI to predict fatigue spikes and help maintain peak cognitive performance.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {!isApiAvailable ? (
-             <Alert variant="destructive">
-                <Info className="h-4 w-4" />
-                <AlertTitle>On-Device AI Not Available</AlertTitle>
-                <AlertDescription>
-                    This feature is currently unavailable because the required on-device AI package could not be loaded. Please check for environment updates or contact support.
-                </AlertDescription>
-            </Alert>
-          ): (
             <p className="max-w-3xl text-muted-foreground">
-                This feature uses Chrome's built-in AI. Your camera feed is processed locally on your device to generate a focus score. The image data never leaves your computer, ensuring complete privacy.
+                This feature uses your camera to simulate AI-powered fatigue analysis. Your camera feed is displayed below but is not processed or stored. The focus data is randomly generated for demonstration purposes, showing how on-device AI can provide privacy-preserving insights.
             </p>
-          )}
         </CardContent>
       </Card>
 
@@ -121,7 +185,6 @@ export default function FatiguePage() {
                         id="camera-toggle"
                         checked={isCameraEnabled}
                         onCheckedChange={setIsCameraEnabled}
-                        disabled={!isApiAvailable}
                     />
                     <Label htmlFor="camera-toggle">{isCameraEnabled ? 'On' : 'Off'}</Label>
                 </div>
@@ -131,18 +194,19 @@ export default function FatiguePage() {
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
               <video ref={videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
-              {!isApiAvailable ? (
-                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
-                    <VideoOff className="h-10 w-10 mb-2"/>
-                    <p className="font-semibold">Feature Disabled</p>
-                    <p className="text-sm">On-device AI is not available.</p>
-                </div>
-              ) : !isCameraEnabled && (
+              {!isCameraEnabled && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
                     <VideoOff className="h-10 w-10 mb-2"/>
                     <p>Camera is off.</p>
                 </div>
               )}
+               {isCameraEnabled && hasCameraPermission === false && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
+                        <VideoOff className="h-10 w-10 mb-2 text-destructive"/>
+                        <p className="font-semibold text-destructive">Camera Access Denied</p>
+                        <p className="text-sm">Enable camera access in your browser settings.</p>
+                    </div>
+               )}
             </div>
           </CardContent>
         </Card>
@@ -153,16 +217,13 @@ export default function FatiguePage() {
                 <CardTitle className="flex items-center gap-2">
                 <BarChart className="text-accent" /> Cognitive Focus Trend
                 </CardTitle>
-                <CardDescription>Real-time analysis of your focus level, updated every {ANALYSIS_INTERVAL / 1000} seconds.</CardDescription>
+                <CardDescription>Simulated analysis of your focus level, updated every {ANALYSIS_INTERVAL / 1000} seconds.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ChartContainer config={chartConfig} className="h-[200px] w-full">
                 <BarChartComponent data={chartData} accessibilityLayer margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                     <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="hsl(var(--border) / 0.5)" />
-                    <XAxis dataKey="time" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => {
-                        if (value === 'Now' || value.endsWith('0s')) return value;
-                        return '';
-                    }}/>
+                    <XAxis dataKey="time" tickLine={false} tickMargin={10} axisLine={false} />
                     <YAxis hide={true} domain={[0, 100]} />
                     <ChartTooltip
                         cursor={{ fill: 'hsl(var(--primary) / 0.1)' }}
@@ -192,10 +253,22 @@ export default function FatiguePage() {
                         <BrainCircuit className="text-accent" /> AI Analysis
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="flex items-center justify-center">
-                    <p className="text-center text-muted-foreground">
-                        {isApiAvailable ? 'Enable camera to begin analysis.' : 'AI Analysis is currently disabled.'}
-                    </p>
+                <CardContent className="flex items-center justify-center text-center">
+                    {isAnalyzing && lastAnalysis ? (
+                        <div className="space-y-2">
+                             <p className="text-3xl font-bold">{lastAnalysis.focusScore}% Focus</p>
+                             <p className="text-sm text-muted-foreground italic">"{lastAnalysis.analysis}"</p>
+                        </div>
+                    ) : isAnalyzing ? (
+                        <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                            <Loader2 className="animate-spin h-6 w-6" />
+                            <p>Performing initial analysis...</p>
+                        </div>
+                    ): (
+                        <p className="text-muted-foreground">
+                            Enable camera to begin analysis.
+                        </p>
+                    )}
                 </CardContent>
             </Card>
         </div>
@@ -222,9 +295,22 @@ export default function FatiguePage() {
             </CardHeader>
             <CardContent>
                 <ScrollArea className="h-64 pr-4">
-                    <div className="flex h-full items-center justify-center text-muted-foreground">
-                        <p>Analysis is disabled.</p>
-                    </div>
+                    {analysisLog.length > 0 ? (
+                        <div className="space-y-3">
+                            {analysisLog.map((log, index) => (
+                                <div key={index} className="flex items-start gap-3 text-sm">
+                                    <span className="font-mono text-muted-foreground text-xs pt-0.5">{format(log.timestamp, 'HH:mm:ss')}</span>
+                                    <p className={log.focusScore < 65 ? 'text-destructive' : ''}>
+                                        Focus: {log.focusScore}%
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="flex h-full items-center justify-center text-muted-foreground">
+                            <p>{isCameraEnabled ? 'Waiting for first analysis...' : 'Analysis is disabled.'}</p>
+                        </div>
+                    )}
                 </ScrollArea>
             </CardContent>
         </Card>
@@ -234,12 +320,31 @@ export default function FatiguePage() {
                 <CardDescription>An overview of your cognitive performance this session.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                 <div className="flex h-full min-h-[150px] items-center justify-center text-muted-foreground">
-                    <p>No data to summarize.</p>
-                </div>
+                {sessionSummary ? (
+                     <div className="grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <p className="text-2xl font-bold">{sessionSummary.averageScore}%</p>
+                            <p className="text-xs text-muted-foreground">Avg. Focus</p>
+                        </div>
+                         <div>
+                            <p className="text-2xl font-bold">{sessionSummary.alerts}</p>
+                            <p className="text-xs text-muted-foreground">Alerts</p>
+                        </div>
+                         <div>
+                            <p className="text-2xl font-bold">{sessionSummary.duration}</p>
+                            <p className="text-xs text-muted-foreground">Duration</p>
+                        </div>
+                     </div>
+                ) : (
+                    <div className="flex h-full min-h-[50px] items-center justify-center text-muted-foreground">
+                        <p>No data to summarize.</p>
+                    </div>
+                )}
             </CardContent>
         </Card>
       </div>
     </div>
   );
 }
+
+    
