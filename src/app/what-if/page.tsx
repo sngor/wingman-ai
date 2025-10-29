@@ -40,7 +40,6 @@ export default function WhatIfPage() {
           setLocationError(null);
         },
         (error) => {
-          console.error("Geolocation error:", error);
           setLocationError(`Geolocation failed: ${error.message}. Using a default location.`);
           // Fallback to a default location if user denies permission or it fails
           setLocation({ latitude: 47.6062, longitude: -122.3321 });
