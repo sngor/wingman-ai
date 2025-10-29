@@ -127,6 +127,14 @@ const processFlightDataFlow = ai.defineFlow(
     };
 
     const progress = calculateProgress(flightData);
+    
+    const convertedLive = flightData.live ? {
+        ...flightData.live,
+        // Convert meters to feet for altitude
+        altitude: flightData.live.altitude * 3.28084,
+        // Convert km/h to knots for speed
+        speed_horizontal: flightData.live.speed_horizontal * 0.539957,
+    } : null;
 
     // Transform the raw data into our desired clean format
     const processedData: ProcessedFlightData = {
@@ -159,7 +167,7 @@ const processFlightDataFlow = ai.defineFlow(
         type: flightData.aircraft?.icao || 'N/A',
         registration: flightData.aircraft?.registration || 'N/A',
       },
-      live: flightData.live,
+      live: convertedLive,
       progress: progress,
     };
 

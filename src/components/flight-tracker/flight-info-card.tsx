@@ -16,6 +16,8 @@ import {
   MapPin,
   Compass,
   Cloud,
+  Tag,
+  Hash,
 } from 'lucide-react';
 
 interface FlightDataWithWeather extends ProcessedFlightData {
@@ -47,6 +49,7 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
+                <Plane className="text-accent" />
                 {flightData.airline.name} ({flightData.flight.iata})
             </CardTitle>
             <Badge className={getStatusVariant(flightData.flight.status)}>
@@ -67,66 +70,60 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
             />
         )}
         
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
           {/* Departure & Arrival */}
-          <div className="space-y-4 rounded-lg border p-4">
-            <div className="flex items-start gap-4">
-              <PlaneTakeoff className="h-6 w-6 text-accent mt-1" />
+          <div className="space-y-4 rounded-lg border p-4 lg:col-span-3">
+             <div className="flex items-start gap-4">
+              <PlaneTakeoff className="h-6 w-6 text-accent mt-1 flex-shrink-0" />
               <div>
                 <h4 className="font-semibold">Departure</h4>
-                <p className="text-sm text-muted-foreground">{flightData.departure.airport} ({flightData.departure.icao})</p>
+                <p className="text-sm text-muted-foreground">{flightData.departure.airport} ({flightData.departure.iata})</p>
               </div>
             </div>
-             <div className="grid grid-cols-1 gap-2 text-sm">
-                <div className="grid grid-cols-2 gap-2">
-                  <InfoBlock label="Scheduled" value={flightData.departure.scheduled} />
-                  <InfoBlock label="Actual" value={flightData.departure.actual || 'N/A'} />
-                  <InfoBlock label="Gate" value={flightData.departure.gate || 'N/A'} />
-                </div>
-                {flightData.departureWeather && (
-                    <InfoBlock icon={Cloud} label="METAR" value={<span className="font-mono">{flightData.departureWeather}</span>} />
-                )}
+             <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
+                <InfoBlock label="Scheduled" value={flightData.departure.scheduled} />
+                <InfoBlock label="Actual" value={flightData.departure.actual || 'N/A'} />
+                <InfoBlock label="Gate" value={flightData.departure.gate || 'N/A'} />
              </div>
+             {flightData.departureWeather && (
+                <InfoBlock icon={Cloud} label="METAR" value={<span className="font-mono">{flightData.departureWeather}</span>} />
+             )}
              <Separator />
              <div className="flex items-start gap-4">
-              <PlaneLanding className="h-6 w-6 text-accent mt-1" />
+              <PlaneLanding className="h-6 w-6 text-accent mt-1 flex-shrink-0" />
               <div>
                 <h4 className="font-semibold">Arrival</h4>
-                <p className="text-sm text-muted-foreground">{flightData.arrival.airport} ({flightData.arrival.icao})</p>
+                <p className="text-sm text-muted-foreground">{flightData.arrival.airport} ({flightData.arrival.iata})</p>
               </div>
             </div>
-             <div className="grid grid-cols-1 gap-2 text-sm">
-                <div className="grid grid-cols-2 gap-2">
-                    <InfoBlock label="Scheduled" value={flightData.arrival.scheduled} />
-                    <InfoBlock label="Estimated" value={flightData.arrival.estimated || 'N/A'} />
-                    <InfoBlock label="Gate" value={flightData.arrival.gate || 'N/A'} />
-                </div>
-                {flightData.arrivalWeather && (
-                    <InfoBlock icon={Cloud} label="METAR" value={<span className="font-mono">{flightData.arrivalWeather}</span>} />
-                )}
+             <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
+                <InfoBlock label="Scheduled" value={flightData.arrival.scheduled} />
+                <InfoBlock label="Estimated" value={flightData.arrival.estimated || 'N/A'} />
+                <InfoBlock label="Gate" value={flightData.arrival.gate || 'N/A'} />
              </div>
+              {flightData.arrivalWeather && (
+                <InfoBlock icon={Cloud} label="METAR" value={<span className="font-mono">{flightData.arrivalWeather}</span>} />
+              )}
           </div>
           
           {/* Live Data & Aircraft */}
-          <div className="space-y-4 rounded-lg border p-4">
-            <div className="flex items-center gap-4">
-              <Plane className="h-6 w-6 text-accent" />
-              <h4 className="font-semibold">Aircraft & Live Data</h4>
+          <div className="space-y-4 rounded-lg border p-4 lg:col-span-2">
+            <h4 className="font-semibold">Aircraft & Live Data</h4>
+            <div className="grid grid-cols-1 gap-2">
+                <InfoBlock icon={Tag} label="Type" value={flightData.aircraft.type} />
+                <InfoBlock icon={Hash} label="Registration" value={flightData.aircraft.registration} />
             </div>
-            <div className="grid grid-cols-2 gap-2">
-                <InfoBlock icon={Plane} label="Type" value={flightData.aircraft.type} />
-                <InfoBlock icon={Plane} label="Registration" value={flightData.aircraft.registration} />
-            </div>
+            <Separator />
             {flightData.live ? (
-                 <div className="grid grid-cols-2 gap-2">
-                    <InfoBlock icon={GaugeCircle} label="Ground Speed" value={`${flightData.live.speed_horizontal.toFixed(0)} km/h`} />
-                    <InfoBlock icon={TrendingUp} label="Altitude" value={`${flightData.live.altitude.toFixed(0)} m`} />
-                    <InfoBlock icon={MapPin} label="Position" value={`${flightData.live.latitude.toFixed(4)}, ${flightData.live.longitude.toFixed(4)}`} />
+                 <div className="grid grid-cols-1 gap-2">
+                    <InfoBlock icon={TrendingUp} label="Altitude" value={`${flightData.live.altitude.toFixed(0)} ft`} />
+                    <InfoBlock icon={GaugeCircle} label="Ground Speed" value={`${flightData.live.speed_horizontal.toFixed(0)} kts`} />
                     <InfoBlock icon={Compass} label="Heading" value={`${flightData.live.direction.toFixed(0)}°`} />
+                    <InfoBlock icon={MapPin} label="Position" value={`${flightData.live.latitude.toFixed(4)}, ${flightData.live.longitude.toFixed(4)}`} />
                 </div>
             ) : (
-                <div className="flex items-center justify-center rounded-md bg-muted/50 p-4 text-sm text-muted-foreground">
-                    <p>No live data available.</p>
+                <div className="flex h-full items-center justify-center rounded-md bg-muted/50 p-4 text-sm text-muted-foreground">
+                    <p>No live data available for this flight.</p>
                 </div>
             )}
           </div>
