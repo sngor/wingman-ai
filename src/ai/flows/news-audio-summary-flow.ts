@@ -68,7 +68,7 @@ const newsAudioSummaryFlow = ai.defineFlow(
     },
     async (input) => {
         // Step 1: Generate a text summary of the articles
-        const { output: summaryOutput } = await ai.generate({
+        const response = await ai.generate({
             model: 'googleai/gemini-2.5-pro',
             prompt: `You are an aviation news anchor. Create a single, concise summary paragraph from the following article headlines and descriptions. The summary should be fluid and natural-sounding, suitable for a spoken-word briefing.
 
@@ -78,7 +78,7 @@ ${JSON.stringify(input.articles, null, 2)}
 Provide only the summary text.`,
         });
 
-        const summaryText = summaryOutput!.text;
+        const summaryText = response.text;
         if (!summaryText) {
             throw new Error('Failed to generate text summary.');
         }
