@@ -10,6 +10,7 @@ import { useWeatherApiKey } from '@/hooks/use-weather-api-key';
 import Link from 'next/link';
 import { getWeather } from '@/lib/services/weather-service';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TafDisplay } from '@/components/weather/taf-display';
 
 interface WeatherResult {
     icao: string;
@@ -19,14 +20,6 @@ interface WeatherResult {
 
 function WeatherCard({ result }: { result: WeatherResult }) {
     const { metar, taf } = result;
-
-    const formatTime = (dateString: string) => {
-        try {
-            return new Date(dateString).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' });
-        } catch {
-            return 'Invalid time';
-        }
-    }
 
     return (
         <Card>
@@ -54,12 +47,7 @@ function WeatherCard({ result }: { result: WeatherResult }) {
                  {taf && (
                     <div className="space-y-3">
                          <h3 className="font-semibold text-lg flex items-center gap-2"><Cloud className="text-accent"/>TAF</h3>
-                         <div className="p-4 rounded-md bg-muted/50 border font-mono text-sm">
-                            {taf.raw_text}
-                         </div>
-                         <div className="text-sm text-muted-foreground">
-                            Valid from {formatTime(taf.timestamp?.from)} to {formatTime(taf.timestamp?.to)}
-                         </div>
+                         <TafDisplay taf={taf} />
                     </div>
                 )}
             </CardContent>
