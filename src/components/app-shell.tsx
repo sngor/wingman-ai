@@ -13,6 +13,7 @@ import {
   BookOpen,
   Globe,
   Library,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -43,6 +44,7 @@ const navItems: NavItem[] = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/flight-tracker', icon: Globe, label: 'Flight Tracker' },
   { href: '/checklists', icon: ListChecks, label: 'Checklists' },
+  { href: '/what-if', icon: AlertTriangle, label: 'What If' },
   { href: '/fatigue', icon: Eye, label: 'Fatigue Tracker' },
   { href: '/training', icon: BookOpen, label: 'Training' },
   { href: '/kb', icon: Library, label: 'Knowledge Base' },

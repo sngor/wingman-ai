@@ -16,13 +16,13 @@ import { scenarios, type ScenarioKey } from '@/lib/scenarios';
 import { diversionPlanner, DiversionPlannerOutput } from '@/ai/flows/diversion-planner-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Representative starting location (near Seattle) since we removed the live simulation
+// Representative starting location (near Seattle)
 const STARTING_LOCATION = {
     latitude: 47.6062,
     longitude: -122.3321
 };
 
-export function ScenarioPlanner() {
+export default function WhatIfPage() {
   const [selectedScenario, setSelectedScenario] = useState<ScenarioKey>('engineFailure');
   const scenarioData = scenarios[selectedScenario];
   const ScenarioIcon = scenarioData.icon;
@@ -52,21 +52,26 @@ export function ScenarioPlanner() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">
-            Select a potential failure scenario to instantly see relevant diversion options and emergency checklists based on a representative flight location.
-          </p>
-          <Select onValueChange={(value) => setSelectedScenario(value as ScenarioKey)} defaultValue={selectedScenario}>
-            <SelectTrigger className="w-full md:w-[300px]">
-              <SelectValue placeholder="Select a scenario" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.keys(scenarios).map((key) => (
-                <SelectItem key={key} value={key}>{scenarios[key as ScenarioKey].title}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-      </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>“What If” Scenario Planner</CardTitle>
+                <CardDescription>
+                    Select a potential failure scenario to instantly see relevant diversion options and emergency checklists based on a representative flight location.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Select onValueChange={(value) => setSelectedScenario(value as ScenarioKey)} defaultValue={selectedScenario}>
+                    <SelectTrigger className="w-full md:w-[300px]">
+                    <SelectValue placeholder="Select a scenario" />
+                    </SelectTrigger>
+                    <SelectContent>
+                    {Object.keys(scenarios).map((key) => (
+                        <SelectItem key={key} value={key}>{scenarios[key as ScenarioKey].title}</SelectItem>
+                    ))}
+                    </SelectContent>
+                </Select>
+            </CardContent>
+        </Card>
       
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
@@ -133,5 +138,3 @@ export function ScenarioPlanner() {
     </div>
   );
 }
-
-export default ScenarioPlanner;
