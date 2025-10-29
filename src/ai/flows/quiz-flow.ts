@@ -20,7 +20,9 @@ export type QuizInput = z.infer<typeof QuizInputSchema>;
 const QuizQuestionSchema = z.object({
   question: z.string().describe('The generated multiple-choice practice question.'),
   options: z.array(z.string()).length(4).describe('An array of four potential answers.'),
-  answer: z.string().describe('The correct answer to the question, with a brief explanation.'),
+  answer: z.string().describe('The correct answer to the question.'),
+  explanation: z.string().describe('A brief explanation for why the answer is correct.'),
+  topic: z.string().describe('The specific sub-topic of this question (e.g., "Class B Airspace", "Thunderstorms").'),
 });
 
 const QuizOutputSchema = z.object({
@@ -42,7 +44,7 @@ const quizPrompt = ai.definePrompt({
 Generate a challenging and realistic 5-question multiple-choice quiz for the specified exam type and topic.
 Each question should be in a format commonly found on FAA written exams.
 For each question, provide 4 potential options.
-For each question, provide the correct answer and a concise, clear explanation for why it is correct.
+For each question, provide the correct answer, a concise explanation for why it is correct, and a specific sub-topic for the question.
 
 Exam Type: {{{examType}}}
 Topic: {{{topic}}}

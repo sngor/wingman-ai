@@ -11,6 +11,7 @@ export interface Lesson {
   description: string;
   coverImageId: string;
   sections: LessonSection[];
+  topics: string[];
 }
 
 export const pilotLessons: Lesson[] = [
@@ -34,6 +35,7 @@ export const pilotLessons: Lesson[] = [
         content: 'An aircraft rotates around three axes that all intersect at the center of gravity. The longitudinal axis (roll) runs from nose to tail. The lateral axis (pitch) runs from wingtip to wingtip. The vertical axis (yaw) runs top to bottom. The ailerons control roll, the elevator controls pitch, and the rudder controls yaw.'
       }
     ],
+    topics: ['aerodynamics', 'principles of flight', 'lift', 'drag', 'thrust', 'weight']
   },
   {
     id: 'understanding-airspace',
@@ -54,6 +56,7 @@ export const pilotLessons: Lesson[] = [
         title: 'Class D (Delta) Airspace',
         content: 'Class D airspace is generally established around airports with an operating control tower but are less busy than Class B or C airports. It is depicted by a dashed blue line. To operate in Class D, you must establish two-way radio communication with the control tower before entering. The ceiling is typically 2,500 feet above the airport.',
       },
-    ]
+    ],
+    topics: ['airspace', 'class b', 'class c', 'class d', 'controlled airspace', 'vfr']
   }
 ]

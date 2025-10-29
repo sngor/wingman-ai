@@ -1,12 +1,12 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Loader2, BrainCircuit, Check, X, ArrowRight, BookOpen } from 'lucide-react';
+import { Loader2, BrainCircuit, Check, X, ArrowRight, BookOpen, GraduationCap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -16,6 +16,8 @@ import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
+import { pilotLessons, type Lesson } from '@/lib/lessons';
+import { LessonCard } from './lesson-card';
 
 export function InteractiveQuiz() {
   const [selectedExam, setSelectedExam] = useState<ExamType>('Private Pilot');
@@ -26,7 +28,25 @@ export function InteractiveQuiz() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [score, setScore] = useState(0);
+  const [incorrectQuestions, setIncorrectQuestions] = useState<QuizQuestion[]>([]);
   const { toast } = useToast();
+
+  const recommendedLessons = useMemo(() => {
+    if (incorrectQuestions.length === 0) return [];
+    
+    const weakTopics = new Set(incorrectQuestions.map(q => q.topic.toLowerCase()));
+    const recommended = new Set<Lesson>();
+
+    weakTopics.forEach(weakTopic => {
+        pilotLessons.forEach(lesson => {
+            if (lesson.topics.some(lessonTopic => weakTopic.includes(lessonTopic) || lessonTopic.includes(weakTopic))) {
+                recommended.add(lesson);
+            }
+        });
+    });
+    
+    return Array.from(recommended);
+  }, [incorrectQuestions]);
 
   const handleGenerateQuiz = async () => {
     if (!topic) {
@@ -44,6 +64,7 @@ export function InteractiveQuiz() {
     setScore(0);
     setIsAnswered(false);
     setSelectedAnswer(null);
+    setIncorrectQuestions([]);
 
     try {
       const result = await generateQuiz({ examType: selectedExam, topic });
@@ -63,9 +84,11 @@ export function InteractiveQuiz() {
   const handleAnswerSubmit = () => {
     if (!selectedAnswer || !quizData) return;
 
-    const correctAnswer = quizData.questions[currentQuestionIndex].answer;
-    if (selectedAnswer === correctAnswer) {
+    const currentQuestion = quizData.questions[currentQuestionIndex];
+    if (selectedAnswer === currentQuestion.answer) {
       setScore(s => s + 1);
+    } else {
+        setIncorrectQuestions(prev => [...prev, currentQuestion]);
     }
     setIsAnswered(true);
   };
@@ -82,6 +105,7 @@ export function InteractiveQuiz() {
     setScore(0);
     setIsAnswered(false);
     setSelectedAnswer(null);
+    setIncorrectQuestions([]);
   };
 
   const currentQuestion = quizData?.questions[currentQuestionIndex];
@@ -191,7 +215,7 @@ export function InteractiveQuiz() {
                 }
                 <AlertTitle>{selectedAnswer === currentQuestion.answer ? "Correct!" : "Incorrect"}</AlertTitle>
                 <AlertDescription>
-                  {currentQuestion.answer}
+                  {currentQuestion.explanation}
                 </AlertDescription>
               </Alert>
             )}
@@ -211,36 +235,52 @@ export function InteractiveQuiz() {
         )}
         
         {isQuizFinished && (
-            <div className="text-center space-y-4 flex flex-col items-center">
-                <CardTitle>Quiz Complete!</CardTitle>
-                <p className="text-muted-foreground">You scored {score} out of {quizData.questions.length}.</p>
-                <div className="relative h-32 w-32">
-                    <svg className="h-full w-full" viewBox="0 0 36 36">
-                        <path
-                            className="stroke-current text-muted/50"
-                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                            fill="none"
-                            strokeWidth="3"
-                        />
-                        <path
-                            className={cn("stroke-current", finalPercentage >= 70 ? "text-green-500" : "text-destructive")}
-                            strokeDasharray={`${finalPercentage}, 100`}
-                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                            fill="none"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                        />
-                    </svg>
-                     <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-3xl font-bold">{finalPercentage.toFixed(0)}%</span>
+            <div className="space-y-8">
+                <div className="text-center space-y-4 flex flex-col items-center">
+                    <CardTitle>Quiz Complete!</CardTitle>
+                    <p className="text-muted-foreground">You scored {score} out of {quizData.questions.length}.</p>
+                    <div className="relative h-32 w-32">
+                        <svg className="h-full w-full" viewBox="0 0 36 36">
+                            <path
+                                className="stroke-current text-muted/50"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                fill="none"
+                                strokeWidth="3"
+                            />
+                            <path
+                                className={cn("stroke-current", finalPercentage >= 70 ? "text-green-500" : "text-destructive")}
+                                strokeDasharray={`${finalPercentage}, 100`}
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                fill="none"
+                                strokeWidth="3"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+                         <div className="absolute inset-0 flex items-center justify-center">
+                            <span className="text-3xl font-bold">{finalPercentage.toFixed(0)}%</span>
+                        </div>
                     </div>
+                     <Alert className={cn("max-w-md", finalPercentage >= 70 ? "border-green-500/50 bg-green-500/10 text-green-700 dark:text-green-400" : "border-destructive/50 bg-destructive/10 text-destructive")}>
+                       <AlertDescription>{finalPercentage >= 70 ? "Great job! You passed." : "Good try. Review the recommended lessons below and try again!"}</AlertDescription>
+                    </Alert>
                 </div>
-                 <Alert className={cn(finalPercentage >= 70 ? "border-green-500/50 bg-green-500/10 text-green-700 dark:text-green-400" : "border-destructive/50 bg-destructive/10 text-destructive")}>
-                   <AlertDescription>{finalPercentage >= 70 ? "Great job! You passed." : "Good try. Keep studying and try again!"}</AlertDescription>
-                </Alert>
-                <Button onClick={handleRestartQuiz}>
-                    Take a New Quiz
-                </Button>
+
+                {recommendedLessons.length > 0 && (
+                    <div className="space-y-4">
+                        <h3 className="text-lg font-semibold flex items-center gap-2"><GraduationCap className="text-accent" /> Recommended Lessons</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {recommendedLessons.map(lesson => (
+                                <LessonCard key={lesson.id} lesson={lesson} className="shadow-none" />
+                            ))}
+                        </div>
+                    </div>
+                )}
+                
+                <div className="text-center pt-4">
+                    <Button onClick={handleRestartQuiz} variant="outline">
+                        Take a New Quiz
+                    </Button>
+                </div>
             </div>
         )}
 
