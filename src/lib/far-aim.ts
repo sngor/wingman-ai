@@ -30,6 +30,12 @@ export const farAimData: FarAimItem[] = [
 (c) Each pilot in command who deviates from a rule under paragraph (b) of this section shall, upon the request of the Administrator, send a written report of that deviation to the Administrator.`
   },
   {
+    id: 'far-91-7',
+    title: '§ 91.7 Civil aircraft airworthiness.',
+    content: `(a) No person may operate a civil aircraft unless it is in an airworthy condition.
+(b) The pilot in command of a civil aircraft is responsible for determining whether that aircraft is in condition for safe flight. The pilot in command shall discontinue the flight when unairworthy mechanical, electrical, or structural conditions occur.`
+  },
+  {
     id: 'far-91-103',
     title: '§ 91.103 Preflight action.',
     content: `Each pilot in command shall, before beginning a flight, become familiar with all available information concerning that flight. This information must include—
@@ -135,11 +141,39 @@ export const farAimData: FarAimItem[] = [
 (6) One spare set of fuses, or three spare fuses of each kind required, that are accessible to the pilot in flight.`
   },
   {
+    id: 'far-91-207',
+    title: '§ 91.207 Emergency locator transmitters.',
+    content: `(a) Except as provided in paragraphs (e) and (f) of this section, no person may operate a U.S. registered civil airplane unless—
+(1) There is attached to the airplane an approved automatic type emergency locator transmitter that is in operable condition...
+(c) Batteries used in the emergency locator transmitters required by paragraphs (a) and (b) of this section must be replaced (or recharged, if the batteries are rechargeable)—
+(1) When the transmitter has been in use for more than 1 cumulative hour; or
+(2) When 50 percent of their useful life (or, for rechargeable batteries, 50 percent of their useful life of charge) has expired, as established by the transmitter manufacturer under its approval.`
+  },
+  {
     id: 'far-91-211',
     title: '§ 91.211 Supplemental oxygen.',
     content: `(a) General. No person may operate a civil aircraft of U.S. registry—
 (1) At cabin pressure altitudes above 12,500 feet (MSL) up to and including 14,000 feet (MSL) unless the required minimum flight crew is provided with and uses supplemental oxygen for that part of the flight at those altitudes that is of more than 30 minutes duration;
 (2) At cabin pressure altitudes above 14,000 feet (MSL) unless the required minimum flight crew is provided with and uses supplemental oxygen during the entire flight time at those altitudes; and
 (3) At cabin pressure altitudes above 15,000 feet (MSL) unless each occupant of the aircraft is provided with supplemental oxygen.`
+  },
+  {
+    id: 'far-91-213',
+    title: '§ 91.213 Inoperative instruments and equipment.',
+    content: `(a) Except as provided in paragraph (d) of this section, no person may take off an aircraft with inoperative instruments or equipment installed unless the following conditions are met:
+(1) An approved Minimum Equipment List exists for that aircraft.
+(2) The aircraft has within it a letter of authorization, issued by the responsible Flight Standards office, authorizing operation of the aircraft under the Minimum Equipment List.
+...
+(d) Except for operations conducted under paragraph (a) or (c) of this section, a person may takeoff an aircraft in operations conducted under this part with inoperative instruments and equipment without an approved Minimum Equipment List provided—
+(1) The flight operation is conducted in a— (i) Rotorcraft, non-turbine-powered airplane, glider, or lighter-than-air aircraft for which a master minimum equipment list has not been developed; or (ii) Small rotorcraft, nonturbine-powered small airplane, glider, or lighter-than-air aircraft for which a Master Minimum Equipment List has been developed; and
+(2) The inoperative instruments and equipment are not—
+(i) Part of the VFR-day type certification instruments and equipment prescribed in the applicable airworthiness regulations under which the aircraft was type certificated;
+(ii) Indicated as required on the aircraft\'s equipment list, or on the Kinds of Operations Equipment List for the kind of flight operation being conducted;
+(iii) Required by § 91.205 or any other rule of this part for the specific kind of flight operation being conducted; or
+(iv) Required to be operational by an airworthiness directive.
+(3) The inoperative instruments and equipment are—
+(i) Removed from the aircraft, the cockpit control placarded, and the maintenance recorded in accordance with § 43.9 of this chapter; or
+(ii) Deactivated and placarded "Inoperative." If deactivation of the inoperative instrument or equipment involves maintenance, it must be accomplished and recorded in accordance with part 43 of this chapter.
+(4) A determination is made by a pilot, who is certificated and appropriately rated under part 61 of this chapter, or by a person, who is certificated and appropriately rated to perform maintenance on the aircraft, that the inoperative instrument or equipment does not constitute a hazard to the aircraft.`
   }
 ];
