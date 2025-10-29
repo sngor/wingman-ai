@@ -50,20 +50,21 @@ export default function FatiguePage() {
 
   const startAnalysis = () => {
     setIsAnalyzing(true);
+    if (analysisIntervalRef.current) clearInterval(analysisIntervalRef.current);
     analysisIntervalRef.current = setInterval(() => {
       // Simulate cognitive fatigue and focus level
       let focusScore = baseFocusRef.current;
 
       // Introduce a gradual decline over time
-      baseFocusRef.current = Math.max(70, baseFocusRef.current - 0.1);
+      baseFocusRef.current = Math.max(70, baseFocusRef.current - 0.2);
 
       // Simulate random distraction events
-      if (!distractionEventRef.current.active && Math.random() < 0.15) {
-        distractionEventRef.current = { active: true, duration: Math.floor(Math.random() * 4) + 1 }; // 1-4 iterations of distraction
+      if (!distractionEventRef.current.active && Math.random() < 0.2) {
+        distractionEventRef.current = { active: true, duration: Math.floor(Math.random() * 3) + 1 }; // 1-3 iterations of distraction
       }
 
       if (distractionEventRef.current.active) {
-        focusScore -= 25; //Big drop
+        focusScore -= 30; // Big drop for distraction
         distractionEventRef.current.duration--;
         if (distractionEventRef.current.duration <= 0) {
           distractionEventRef.current.active = false;
@@ -72,20 +73,22 @@ export default function FatiguePage() {
 
 
       // Add some noise
-      focusScore += Math.random() * 4 - 2;
+      focusScore += Math.random() * 6 - 3;
 
-      // Cap between 50-100 to simulate a reasonable range
-      focusScore = Math.max(50, Math.min(100, focusScore));
+      // Cap between 40-100 to simulate a reasonable range
+      focusScore = Math.max(40, Math.min(100, focusScore));
 
       let analysis = "Maintaining good focus."
       if (focusScore < 65) {
-          analysis = "Experiencing a lapse in focus. Consider a short break.";
-          setShowAlert(true);
-           toast({
+          analysis = "Significant lapse in focus detected. Consider a short break.";
+          if (!showAlert) { // Only show alert and toast once per event
+            setShowAlert(true);
+            toast({
                 variant: 'destructive',
                 title: 'Cognitive Fatigue Alert',
                 description: 'A significant decrease in focus has been detected.',
             });
+          }
       } else {
           setShowAlert(false);
       }
@@ -93,7 +96,7 @@ export default function FatiguePage() {
       const newAnalysis = { focusScore: Math.round(focusScore), analysis, timestamp: new Date() };
       setLastAnalysis(newAnalysis);
 
-      setAnalysisLog(prevLog => [...prevLog, newAnalysis]);
+      setAnalysisLog(prevLog => [newAnalysis, ...prevLog].slice(0, 100)); // Keep log to a reasonable size
 
       // Update chart data
       setChartData((prevData) => {
@@ -135,6 +138,7 @@ export default function FatiguePage() {
         } catch (err) {
           console.error('Camera error:', err);
           setHasCameraPermission(false);
+          setIsCameraEnabled(false);
           toast({
             variant: 'destructive',
             title: 'Camera Access Denied',
@@ -148,11 +152,12 @@ export default function FatiguePage() {
       stopAnalysis();
     }
 
-    // Cleanup on component unmount or when `isCameraEnabled` changes.
+    // Cleanup on component unmount
     return () => {
       stopAnalysis();
       stopVideoStream();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCameraEnabled, toast]);
   
   const sessionSummary = (() => {
@@ -163,7 +168,7 @@ export default function FatiguePage() {
       const averageScore = totalScore / analysisLog.length;
       const alerts = analysisLog.filter(log => log.focusScore < 65).length;
       const durationInSeconds = (analysisLog.length * ANALYSIS_INTERVAL) / 1000;
-      const duration = durationInSeconds > 60 ? `${(durationInSeconds / 60).toFixed(1)} min` : `${durationInSeconds} sec`;
+      const duration = durationInSeconds > 60 ? `${(durationInSeconds / 60).toFixed(1)} min` : `${Math.round(durationInSeconds)} sec`;
 
       return {
           averageScore: Math.round(averageScore),
@@ -362,3 +367,5 @@ export default function FatiguePage() {
     </div>
   );
 }
+
+    
