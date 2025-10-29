@@ -9,13 +9,20 @@ import { adaptiveGoNoGoAssistant, type AdaptiveGoNoGoAssistantOutput } from '@/a
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { AlertCircle, CheckCircle2, ShieldAlert, Loader2, BarChart } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ShieldAlert, Loader2, BarChart, DownloadCloud } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useWeatherApiKey } from '@/hooks/use-weather-api-key';
+import { getWeather } from '@/lib/services/weather-service';
+import { useToast } from '@/hooks/use-toast';
+import { Separator } from '../ui/separator';
 
 const formSchema = z.object({
+  departureIcao: z.string().length(4, { message: 'ICAO must be 4 characters.' }),
+  destinationIcao: z.string().length(4, { message: 'ICAO must be 4 characters.' }),
   pilotPerformanceData: z.string().min(10, { message: 'Please provide more detail about pilot performance.' }),
   weatherConditions: z.string().min(10, { message: 'Please provide more detail about weather conditions.' }),
   notams: z.string().min(10, { message: 'Please provide more detail about NOTAMs.' }),
@@ -25,16 +32,55 @@ const formSchema = z.object({
 export function AssistantForm() {
   const [result, setResult] = useState<AdaptiveGoNoGoAssistantOutput | null>(null);
   const [loading, setLoading] = useState(false);
+  const [fetchingData, setFetchingData] = useState(false);
+  const { apiKey: weatherApiKey, isApiKeySet } = useWeatherApiKey();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      pilotPerformanceData: '',
+      departureIcao: 'KSEA',
+      destinationIcao: 'KPAE',
+      pilotPerformanceData: '150 total hours, PPL, 5 hours in last 30 days. Well-rested.',
       weatherConditions: '',
-      notams: '',
+      notams: 'Taxiway A closed for construction.',
       destinationComplexity: '',
     },
   });
+
+  const handleFetchData = async () => {
+    const dep = form.getValues('departureIcao');
+    const dest = form.getValues('destinationIcao');
+    if (!dep || !dest) {
+      toast({ variant: 'destructive', title: 'ICAO Codes Required', description: 'Please enter both departure and destination ICAO codes.' });
+      return;
+    }
+    if (!isApiKeySet) {
+      toast({ variant: 'destructive', title: 'Weather API Key Missing', description: 'Please set your CheckWX API key in Settings.' });
+      return;
+    }
+
+    setFetchingData(true);
+    try {
+      const [depWeather, destWeather] = await Promise.all([
+        getWeather([dep], 'metar', weatherApiKey!),
+        getWeather([dest], 'metar', weatherApiKey!)
+      ]);
+
+      const depMetar = depWeather[0]?.raw_text || 'Not available.';
+      const destMetar = destWeather[0]?.raw_text || 'Not available.';
+      
+      form.setValue('weatherConditions', `Departure METAR: ${depMetar}\nDestination METAR: ${destMetar}`, { shouldValidate: true });
+      form.setValue('destinationComplexity', `Destination airport: ${dest}. Weather: ${destMetar}`, { shouldValidate: true });
+
+      toast({ title: 'Success', description: 'Weather data has been fetched and populated.' });
+
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Error Fetching Data', description: error.message });
+    } finally {
+      setFetchingData(false);
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
@@ -44,6 +90,7 @@ export function AssistantForm() {
       setResult(response);
     } catch (error) {
       console.error('Error getting assessment:', error);
+      toast({ variant: 'destructive', title: 'Analysis Failed', description: 'Could not get an assessment at this time.' });
     } finally {
       setLoading(false);
     }
@@ -58,7 +105,43 @@ export function AssistantForm() {
     <div className="grid grid-cols-1 gap-6">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+                control={form.control}
+                name="departureIcao"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Departure ICAO</FormLabel>
+                    <FormControl>
+                    <Input placeholder="e.g., KSEA" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+             <FormField
+                control={form.control}
+                name="destinationIcao"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Destination ICAO</FormLabel>
+                    <FormControl>
+                    <Input placeholder="e.g., KPAE" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+          </div>
+          <Button type="button" variant="outline" className="w-full" onClick={handleFetchData} disabled={fetchingData || !isApiKeySet}>
+                {fetchingData ? <Loader2 className="animate-spin" /> : <DownloadCloud />}
+                {fetchingData ? 'Fetching Weather...' : 'Fetch Live Weather Data'}
+          </Button>
+          {!isApiKeySet && <p className="text-xs text-destructive text-center">Set your CheckWX API key in Settings to fetch weather.</p>}
+          
+          <Separator />
+
+          <div className="space-y-4">
             <FormField
               control={form.control}
               name="pilotPerformanceData"
@@ -79,7 +162,7 @@ export function AssistantForm() {
                 <FormItem>
                   <FormLabel>Weather Conditions</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="e.g., METAR, TAF, winds aloft..." {...field} rows={3} />
+                    <Textarea placeholder="Click 'Fetch Live Weather Data' above or enter manually..." {...field} rows={3} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -105,7 +188,7 @@ export function AssistantForm() {
                 <FormItem>
                   <FormLabel>Destination Complexity</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="e.g., terrain, airspace class, approaches..." {...field} rows={3} />
+                    <Textarea placeholder="Click 'Fetch Live Weather Data' above or enter manually..." {...field} rows={3} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -218,3 +301,5 @@ export function AssistantForm() {
     </div>
   );
 }
+
+    
