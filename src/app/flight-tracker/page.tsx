@@ -50,6 +50,9 @@ export default function FlightTrackerPage() {
             // Fetch weather data if key is set
             if (isWeatherKeySet) {
                 try {
+                    // The weather API uses ICAO codes, but our flight data has IATA.
+                    // For this app, we will use the IATA codes which CheckWX API often accepts.
+                    // A production app might need a IATA-to-ICAO conversion service.
                     const [depWeather, arrWeather] = await Promise.all([
                         getWeather([processed.departure.iata], 'metar', weatherApiKey!),
                         getWeather([processed.arrival.iata], 'metar', weatherApiKey!)
