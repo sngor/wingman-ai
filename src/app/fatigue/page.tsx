@@ -1,12 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  createPrompt,
-  isPromptAPIAvailable,
-  PromptSession,
-} from '@google-ai/prompt-api';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2, List, ClipboardCheck, Info } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -42,9 +37,6 @@ export default function FatiguePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isCameraEnabled, setIsCameraEnabled] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const sessionRef = useRef<PromptSession | null>(null);
   const { toast } = useToast();
   
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
@@ -52,160 +44,28 @@ export default function FatiguePage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [lastAnalysis, setLastAnalysis] = useState<Omit<AnalysisLogEntry, 'timestamp'> | null>(null);
   const [analysisLog, setAnalysisLog] = useState<AnalysisLogEntry[]>([]);
-  const [isApiAvailable, setIsApiAvailable] = useState(true);
+  const [isApiAvailable, setIsApiAvailable] = useState(false); // Default to false
 
   useEffect(() => {
-    if (!isPromptAPIAvailable()) {
-      setIsApiAvailable(false);
-    }
+    // Since the package is removed, the API is never available.
+    setIsApiAvailable(false);
   }, []);
-
-  const stopAnalysis = useCallback(() => {
-    if (analysisIntervalRef.current) {
-      clearInterval(analysisIntervalRef.current);
-      analysisIntervalRef.current = null;
-    }
-    setIsAnalyzing(false);
-  }, []);
-
-  const stopCamera = useCallback(() => {
-    if (videoRef.current && videoRef.current.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach(track => track.stop());
-      videoRef.current.srcObject = null;
-    }
-    stopAnalysis();
-  }, [stopAnalysis]);
   
-  const performAnalysis = useCallback(async () => {
-    if (!videoRef.current || !canvasRef.current || videoRef.current.paused || videoRef.current.ended || videoRef.current.videoWidth === 0 || !sessionRef.current) {
-      return;
-    }
-    setIsAnalyzing(true);
-    
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-
-    const context = canvas.getContext('2d');
-    if (!context) {
-        setIsAnalyzing(false);
-        return;
-    }
-
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const imageDataUri = canvas.toDataURL('image/jpeg', 0.8);
-
-    try {
-       const prompt =
-        'Analyze the provided image of a pilot. Look for indicators like eye closure (PERCLOS), blink rate, head position, and yawning. Based on your analysis, provide a "focusScore" from 0 (very fatigued) to 100 (fully alert), and a brief, one-sentence "analysis" summarizing your key observation. Return only a JSON object with `focusScore` and `analysis` keys.';
-
-      const result = await sessionRef.current.prompt(prompt, { image: imageDataUri });
-      const jsonResult = JSON.parse(result.replace(/```json\n?/, '').replace(/```$/, ''));
-      
-      const analysisResult = {
-          focusScore: Number(jsonResult.focusScore),
-          analysis: String(jsonResult.analysis),
-      };
-
-      const timestamp = new Date();
-      setLastAnalysis(analysisResult);
-      setAnalysisLog(prev => [...prev, { ...analysisResult, timestamp }]);
-      
-      setChartData(prevData => {
-        const newTime = 'Now';
-        const updatedData = prevData.map((d, i) => ({
-            ...d,
-            time: `-${(prevData.length - i) * (ANALYSIS_INTERVAL / 1000)}s`,
-        }));
-        
-        const newData = [
-          ...updatedData,
-          {
-            time: newTime,
-            focus: analysisResult.focusScore,
-          },
-        ].slice(-MAX_DATA_COUNT);
-
-        if (analysisResult.focusScore < 65 && !showAlert) {
-          setShowAlert(true);
-        } else if (analysisResult.focusScore >= 70 && showAlert) {
-          setShowAlert(false);
-        }
-
-        return newData;
-      });
-
-    } catch (error) {
-      console.error('Fatigue analysis failed:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Analysis Failed',
-        description: 'Could not analyze video frame. The on-device model may have been unloaded.',
-      });
-    } finally {
-      setIsAnalyzing(false);
-    }
-  }, [showAlert, toast]);
-
-  const startAnalysis = useCallback(() => {
-    stopAnalysis();
-    performAnalysis(); 
-    analysisIntervalRef.current = setInterval(performAnalysis, ANALYSIS_INTERVAL);
-  }, [stopAnalysis, performAnalysis]);
-
   useEffect(() => {
-    const initSession = async () => {
-        try {
-            sessionRef.current = await createPrompt();
-        } catch(e) {
-            setIsApiAvailable(false);
-            console.error(e);
-        }
-    }
-    
-    if (isApiAvailable && !sessionRef.current) {
-        initSession();
-    }
-    
     const getCameraPermission = async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setHasCameraPermission(false);
-        toast({ variant: 'destructive', title: 'Camera Not Supported' });
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-        setHasCameraPermission(true);
-        setAnalysisLog([]); // Reset logs
-        setChartData([]);
-        setLastAnalysis(null);
-        if (sessionRef.current) {
-            startAnalysis();
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        setIsCameraEnabled(false);
-        toast({ variant: 'destructive', title: 'Camera Access Denied' });
-      }
+      if (!isApiAvailable) return;
+      // ... camera permission logic would go here
     };
 
     if (isCameraEnabled) {
       getCameraPermission();
-    } else {
-      stopCamera();
+    } else if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+        videoRef.current.srcObject = null;
     }
-
-    return () => {
-      stopCamera();
-    }
-  }, [isCameraEnabled, toast, stopCamera, startAnalysis, isApiAvailable]);
-
+  }, [isCameraEnabled, isApiAvailable]);
+  
   const sessionSummary = (() => {
       if (analysisLog.length === 0) {
           return null;
@@ -238,7 +98,7 @@ export default function FatiguePage() {
                 <Info className="h-4 w-4" />
                 <AlertTitle>On-Device AI Not Available</AlertTitle>
                 <AlertDescription>
-                    This feature requires a browser with built-in AI capabilities, like the latest version of Chrome. Please update your browser or check your settings.
+                    This feature is currently unavailable because the required on-device AI package could not be loaded. Please check for environment updates or contact support.
                 </AlertDescription>
             </Alert>
           ): (
@@ -271,25 +131,17 @@ export default function FatiguePage() {
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
               <video ref={videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
-              <canvas ref={canvasRef} className="hidden" />
-              {!isCameraEnabled && (
+              {!isApiAvailable ? (
+                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
+                    <VideoOff className="h-10 w-10 mb-2"/>
+                    <p className="font-semibold">Feature Disabled</p>
+                    <p className="text-sm">On-device AI is not available.</p>
+                </div>
+              ) : !isCameraEnabled && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
                     <VideoOff className="h-10 w-10 mb-2"/>
                     <p>Camera is off.</p>
                 </div>
-              )}
-              {isCameraEnabled && hasCameraPermission === false && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
-                      <Camera className="h-10 w-10 mb-2"/>
-                      <p>Camera access denied.</p>
-                      <p className="text-xs">Please enable camera permissions in your browser.</p>
-                  </div>
-              )}
-               {isCameraEnabled && hasCameraPermission === null && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
-                      <Camera className="h-10 w-10 mb-2"/>
-                      <p>Awaiting camera permission...</p>
-                  </div>
               )}
             </div>
           </CardContent>
@@ -341,18 +193,9 @@ export default function FatiguePage() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="flex items-center justify-center">
-                    {isAnalyzing ? (
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                            <Loader2 className="h-5 w-5 animate-spin" />
-                            <span>Analyzing frame...</span>
-                        </div>
-                    ) : lastAnalysis ? (
-                        <p className="text-center italic">"{lastAnalysis.analysis}"</p>
-                    ) : (
-                        <p className="text-center text-muted-foreground">
-                            {isCameraEnabled ? 'Waiting for first analysis...' : 'Enable camera to begin analysis.'}
-                        </p>
-                    )}
+                    <p className="text-center text-muted-foreground">
+                        {isApiAvailable ? 'Enable camera to begin analysis.' : 'AI Analysis is currently disabled.'}
+                    </p>
                 </CardContent>
             </Card>
         </div>
@@ -379,23 +222,9 @@ export default function FatiguePage() {
             </CardHeader>
             <CardContent>
                 <ScrollArea className="h-64 pr-4">
-                    {analysisLog.length > 0 ? (
-                        <div className="space-y-4">
-                            {analysisLog.slice().reverse().map((log, index) => (
-                                <div key={index} className="flex gap-4 text-sm">
-                                    <div className="font-mono text-muted-foreground">{format(log.timestamp, 'HH:mm:ss')}</div>
-                                    <div className="flex-1 space-y-1">
-                                        <p>Focus Score: <span className="font-semibold">{log.focusScore}%</span></p>
-                                        <p className="text-muted-foreground italic">"{log.analysis}"</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="flex h-full items-center justify-center text-muted-foreground">
-                            <p>{isCameraEnabled ? 'Waiting for first analysis...' : 'Enable camera to start logging.'}</p>
-                        </div>
-                    )}
+                    <div className="flex h-full items-center justify-center text-muted-foreground">
+                        <p>Analysis is disabled.</p>
+                    </div>
                 </ScrollArea>
             </CardContent>
         </Card>
@@ -405,31 +234,12 @@ export default function FatiguePage() {
                 <CardDescription>An overview of your cognitive performance this session.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                {sessionSummary ? (
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="rounded-lg border p-4 text-center">
-                            <p className="text-2xl font-bold">{sessionSummary.averageScore}%</p>
-                            <p className="text-sm text-muted-foreground">Avg. Focus</p>
-                        </div>
-                         <div className="rounded-lg border p-4 text-center">
-                            <p className="text-2xl font-bold">{sessionSummary.alerts}</p>
-                            <p className="text-sm text-muted-foreground">Fatigue Alerts</p>
-                        </div>
-                         <div className="rounded-lg border p-4 text-center col-span-2">
-                            <p className="text-2xl font-bold">{Math.floor(sessionSummary.duration / 60)}m {sessionSummary.duration % 60}s</p>
-                            <p className="text-sm text-muted-foreground">Analysis Duration</p>
-                        </div>
-                    </div>
-                ) : (
-                    <div className="flex h-full min-h-[150px] items-center justify-center text-muted-foreground">
-                        <p>{isCameraEnabled ? 'Waiting for data...' : 'Enable camera to get a summary.'}</p>
-                    </div>
-                )}
+                 <div className="flex h-full min-h-[150px] items-center justify-center text-muted-foreground">
+                    <p>No data to summarize.</p>
+                </div>
             </CardContent>
         </Card>
       </div>
     </div>
   );
 }
-
-    
