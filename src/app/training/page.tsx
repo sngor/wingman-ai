@@ -120,7 +120,7 @@ export default function TrainingPage() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Training &amp; Knowledge Hub</CardTitle>
+          <CardTitle>Lessons and Training</CardTitle>
           <CardDescription>
             A comprehensive resource hub for student pilots and for continued professional development.
           </CardDescription>
