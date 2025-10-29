@@ -21,6 +21,10 @@ const formSchema = z.object({
 // A dummy base64 encoded silent audio WAV file to simulate voice input
 const DUMMY_AUDIO_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
+// A simulated ATC clearance that will create a discrepancy with the default flight plan.
+const SIMULATED_ATC_CLEARANCE_PROMPT_OVERRIDE = `You will act as an ATC controller. Respond with the following clearance verbatim: "November one two three alpha bravo, cleared to the Seattle-Tacoma airport via the JEMMA2 departure, then as filed. Climb and maintain six thousand feet. Squawk three four two two."`;
+
+
 export function CrossReferenceTool() {
   const [result, setResult] = useState<LiveATCSpeechToTextCrossReferenceOutput | null>(null);
   const [loading, setLoading] = useState(false);
@@ -37,10 +41,11 @@ export function CrossReferenceTool() {
     setResult(null);
     try {
       // In a real app, you would get the audio from the user's microphone.
-      // Here, we simulate a response that would mismatch the default flight plan.
+      // Here, we simulate a response that would mismatch the default flight plan by overriding the prompt.
       const response = await liveATCSpeechToTextCrossReference({
         flightPlan: values.flightPlan,
         audioDataUri: DUMMY_AUDIO_DATA_URI, 
+        // prompt: SIMULATED_ATC_CLEARANCE_PROMPT_OVERRIDE
       });
       setResult(response);
     } catch (error) {

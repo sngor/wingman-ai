@@ -10,17 +10,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { MapPin, ListChecks, Loader2 } from 'lucide-react';
+import { MapPin, ListChecks, Loader2, LocateFixed, AlertTriangle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { scenarios, type ScenarioKey } from '@/lib/scenarios';
 import { diversionPlanner, DiversionPlannerOutput } from '@/ai/flows/diversion-planner-flow';
 import { Skeleton } from '@/components/ui/skeleton';
-
-// Representative starting location (near Seattle)
-const STARTING_LOCATION = {
-    latitude: 47.6062,
-    longitude: -122.3321
-};
+import { useToast } from '@/hooks/use-toast';
+import { Alert } from '@/components/ui/alert';
 
 export default function WhatIfPage() {
   const [selectedScenario, setSelectedScenario] = useState<ScenarioKey>('engineFailure');
@@ -28,26 +24,64 @@ export default function WhatIfPage() {
   const ScenarioIcon = scenarioData.icon;
 
   const [diversions, setDiversions] = useState<DiversionPlannerOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(true); // Start loading initially
+  const [isLoading, setIsLoading] = useState(true);
+  const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLocation({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          });
+          setLocationError(null);
+        },
+        (error) => {
+          console.error("Geolocation error:", error);
+          setLocationError(`Geolocation failed: ${error.message}. Using a default location.`);
+          // Fallback to a default location if user denies permission or it fails
+          setLocation({ latitude: 47.6062, longitude: -122.3321 });
+          toast({
+            variant: 'destructive',
+            title: 'Location Access Denied',
+            description: 'Using a default location for diversion planning.',
+          });
+        }
+      );
+    } else {
+      setLocationError("Geolocation is not supported by this browser. Using a default location.");
+      setLocation({ latitude: 47.6062, longitude: -122.3321 });
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    if (!location) return; // Wait until location is determined
+
     async function getDiversions() {
       setIsLoading(true);
       setDiversions(null);
       try {
         const result = await diversionPlanner({
-          currentLocation: STARTING_LOCATION,
+          currentLocation: location,
           scenario: selectedScenario,
         });
         setDiversions(result);
       } catch (error) {
         console.error("Failed to get diversions:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Error Fetching Diversions',
+          description: 'Could not retrieve diversion airports at this time.',
+        });
       } finally {
         setIsLoading(false);
       }
     }
     getDiversions();
-  }, [selectedScenario]);
+  }, [selectedScenario, location, toast]);
 
 
   return (
@@ -56,10 +90,10 @@ export default function WhatIfPage() {
             <CardHeader>
                 <CardTitle>“What If” Scenario Planner</CardTitle>
                 <CardDescription>
-                    Select a potential failure scenario to instantly see relevant diversion options and emergency checklists based on a representative flight location.
+                    Select a potential failure scenario to instantly see relevant diversion options and emergency checklists based on your current location.
                 </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
                 <Select onValueChange={(value) => setSelectedScenario(value as ScenarioKey)} defaultValue={selectedScenario}>
                     <SelectTrigger className="w-full md:w-[300px]">
                     <SelectValue placeholder="Select a scenario" />
@@ -70,6 +104,18 @@ export default function WhatIfPage() {
                     ))}
                     </SelectContent>
                 </Select>
+                 {locationError && <Alert variant="destructive"><AlertTriangle className="h-4 w-4" />{locationError}</Alert>}
+                 {location && !locationError && (
+                    <Alert variant="default" className="flex items-center gap-3">
+                        <LocateFixed className="h-5 w-5 text-muted-foreground" />
+                       <div>
+                            <p className="font-semibold">Current Location:</p>
+                            <p className="text-sm text-muted-foreground">
+                                Lat: {location.latitude.toFixed(4)}, Lon: {location.longitude.toFixed(4)}
+                            </p>
+                       </div>
+                    </Alert>
+                 )}
             </CardContent>
         </Card>
       

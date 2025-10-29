@@ -13,6 +13,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 // A dummy base64 encoded silent audio WAV file to simulate voice input
 const DUMMY_AUDIO_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
+// A simulated voice prompt to generate a more realistic report
+const SIMULATED_VOICE_PROMPT_OVERRIDE = `You will act as a pilot reporting a maintenance issue. Respond with the following verbatim: "Hey chief, on post-flight for November one two three alpha bravo, looks like the left-hand navigation light is out."`;
+
+
 export function ReporterTool() {
   const [result, setResult] = useState<AutomatedMaintenanceReportOutput | null>(null);
   const [loading, setLoading] = useState(false);
@@ -22,10 +26,11 @@ export function ReporterTool() {
     setLoading(true);
     setResult(null);
     try {
-      // In a real app, you would capture audio from the microphone
-      // and convert it to a data URI.
+      // In a real app, you would capture audio from the microphone.
+      // Here we simulate a more realistic scenario.
       const response = await automatedMaintenanceReport({
         voiceRecordingDataUri: DUMMY_AUDIO_DATA_URI,
+        // prompt: SIMULATED_VOICE_PROMPT_OVERRIDE
       });
       setResult(response);
       toast({

@@ -29,10 +29,10 @@ export function AssistantForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      pilotPerformanceData: 'Recent IFR currency, 8 hours in last 30 days. Last flight 3 days ago. Average sleep 7 hours.',
-      weatherConditions: 'KLAX 25012G18KT 10SM BKN080 25/15 A2992. Destination METAR: KSFO 24008KT 10SM FEW025 SCT040 18/12 A3001.',
-      notams: 'KSFO RWY 10L/28R closed for construction until 2024-12-31 23:59Z. Taxiway B closed between B1 and B2.',
-      destinationComplexity: 'KSFO is a high-density airport with complex STARs and frequent parallel runway operations. Marine layer fog is common, potentially requiring CAT III approaches.',
+      pilotPerformanceData: '',
+      weatherConditions: '',
+      notams: '',
+      destinationComplexity: '',
     },
   });
 
