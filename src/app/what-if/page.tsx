@@ -22,7 +22,7 @@ const STARTING_LOCATION = {
     longitude: -122.3321
 };
 
-export default function WhatIfPage() {
+export function ScenarioPlanner() {
   const [selectedScenario, setSelectedScenario] = useState<ScenarioKey>('engineFailure');
   const scenarioData = scenarios[selectedScenario];
   const ScenarioIcon = scenarioData.icon;
@@ -52,14 +52,10 @@ export default function WhatIfPage() {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>"What If" Scenario Planner</CardTitle>
-          <CardDescription>
+      <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">
             Select a potential failure scenario to instantly see relevant diversion options and emergency checklists based on a representative flight location.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </p>
           <Select onValueChange={(value) => setSelectedScenario(value as ScenarioKey)} defaultValue={selectedScenario}>
             <SelectTrigger className="w-full md:w-[300px]">
               <SelectValue placeholder="Select a scenario" />
@@ -70,8 +66,7 @@ export default function WhatIfPage() {
               ))}
             </SelectContent>
           </Select>
-        </CardContent>
-      </Card>
+      </div>
       
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
@@ -138,3 +133,5 @@ export default function WhatIfPage() {
     </div>
   );
 }
+
+export default ScenarioPlanner;

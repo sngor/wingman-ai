@@ -13,6 +13,7 @@ import { AssistantForm } from '@/components/go-no-go/assistant-form';
 import { CrossReferenceTool } from '@/components/atc/cross-reference-tool';
 import { ReporterTool } from '@/components/maintenance/reporter-tool';
 import { BrainCircuit } from 'lucide-react';
+import { ScenarioPlanner } from '@/app/what-if/page';
 
 export function CopilotInsights() {
   return (
@@ -28,14 +29,18 @@ export function CopilotInsights() {
       </CardHeader>
       <CardContent className="flex-1 flex flex-col overflow-hidden">
         <Tabs defaultValue="go-no-go" className="flex-1 flex flex-col data-[state=active]:flex">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="go-no-go">Go/No-Go</TabsTrigger>
+            <TabsTrigger value="scenarios">Scenarios</TabsTrigger>
             <TabsTrigger value="atc">ATC</TabsTrigger>
             <TabsTrigger value="maint">Maintenance</TabsTrigger>
           </TabsList>
           <div className="flex-1 overflow-y-auto mt-4 pr-2 -mr-2">
             <TabsContent value="go-no-go">
               <AssistantForm />
+            </TabsContent>
+            <TabsContent value="scenarios">
+              <ScenarioPlanner />
             </TabsContent>
             <TabsContent value="atc">
               <CrossReferenceTool />
