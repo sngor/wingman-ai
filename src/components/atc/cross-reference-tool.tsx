@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -74,7 +75,7 @@ export function CrossReferenceTool() {
                 ) : (
                   <Mic className="mr-2 h-4 w-4" />
                 )}
-                {loading ? 'Analyzing...' : 'Simulate ATC Clearance Recording'}
+                {loading ? 'Analyzing...' : 'Simulate ATC Clearance Analysis'}
           </Button>
         </form>
       </Form>

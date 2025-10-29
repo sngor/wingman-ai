@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -48,7 +49,7 @@ export function ReporterTool() {
       <div className="text-center p-8 bg-muted/50 rounded-lg border border-dashed flex flex-col items-center gap-4">
         <HardHat className="w-12 h-12 text-accent" />
         <p className="max-w-md mx-auto text-muted-foreground">
-          Click the button to simulate recording a maintenance issue with your voice. The AI will generate a professional squawk report for the ground crew.
+          Click the button to simulate reporting a maintenance issue via voice. The AI will generate a professional squawk report for the ground crew.
         </p>
         <Button onClick={generateReport} disabled={loading} size="lg" className={cn('btn-ai', loading && 'loading')}>
           <span className="shine-effect" />

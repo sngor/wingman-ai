@@ -1,3 +1,4 @@
+
 import { config } from 'dotenv';
 config();
 
@@ -7,3 +8,4 @@ import '@/ai/flows/automated-maintenance-reporter.ts';
 import '@/ai/flows/test-prep-flow.ts';
 import '@/ai/flows/quiz-flow.ts';
 import '@/ai/flows/flight-tracker-flow.ts';
+import '@/ai/flows/diversion-planner-flow.ts';
