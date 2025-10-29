@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -259,8 +258,8 @@ export default function FatiguePage() {
                                 return (
                                 <div className="rounded-lg border bg-background/95 p-2 shadow-lg backdrop-blur">
                                     <div className="flex flex-col">
-                                        <span className="text-xs uppercase text-muted-foreground">Focus Level</span>
-                                        <span className="font-bold text-lg text-foreground">{payload[0].value}%</span>
+                                        <span className="text-xs uppercase text-muted-foreground">{payload[0].payload.time}</span>
+                                        <span className="font-bold text-lg text-foreground">{payload[0].value}% Focus</span>
                                     </div>
                                 </div>
                                 )
@@ -373,5 +372,3 @@ export default function FatiguePage() {
     </div>
   );
 }
-
-    
