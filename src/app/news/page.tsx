@@ -4,15 +4,18 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Newspaper, Loader2, AlertTriangle, Search } from 'lucide-react';
+import { Newspaper, Loader2, AlertTriangle, Search, Volume2 } from 'lucide-react';
 import { useNewsApiKey } from '@/hooks/use-news-api-key';
 import Link from 'next/link';
 import { getAviationNews, type NewsArticle } from '@/lib/services/news-service';
 import { formatDistanceToNow } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { newsAnalyzer, type NewsAnalyzerOutput } from '@/ai/flows/news-analyzer-flow';
+import { generateNewsAudioSummary } from '@/ai/flows/news-audio-summary-flow';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 
 function ArticleCard({ article }: { article: NewsArticle }) {
@@ -36,11 +39,15 @@ function ArticleCard({ article }: { article: NewsArticle }) {
 
 export default function NewsPage() {
     const { apiKey, isApiKeySet } = useNewsApiKey();
+    const { toast } = useToast();
     const [articles, setArticles] = useState<NewsArticle[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [alert, setAlert] = useState<NewsAnalyzerOutput | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [audioSummary, setAudioSummary] = useState<string | null>(null);
+    const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
+
 
     const fetchNews = async (query?: string) => {
         if (!isApiKeySet) {
@@ -49,6 +56,7 @@ export default function NewsPage() {
         }
         setIsLoading(true);
         setError(null);
+        setAudioSummary(null);
         if(!query) { // Only clear alert on a new general fetch, not a specific search
              setAlert(null);
         }
@@ -75,12 +83,44 @@ export default function NewsPage() {
 
     useEffect(() => {
         fetchNews();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isApiKeySet, apiKey]);
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
         fetchNews(searchTerm);
     }
+    
+     const handleGenerateAudio = async () => {
+        if (!articles || articles.length === 0) return;
+
+        setIsGeneratingAudio(true);
+        setAudioSummary(null);
+        toast({
+            title: 'Generating Audio Summary...',
+            description: 'This may take a moment. Please wait.',
+        });
+
+        try {
+            const result = await generateNewsAudioSummary({
+                articles: articles.map(a => ({ title: a.title, description: a.description || '' })).slice(0, 10) // Limit to first 10 for concise summary
+            });
+            setAudioSummary(result.audioDataUri);
+            toast({
+                title: 'Audio Summary Ready!',
+                description: 'Your audio summary has been generated.',
+            });
+        } catch (err) {
+            console.error('Failed to generate audio summary:', err);
+            toast({
+                variant: 'destructive',
+                title: 'Audio Generation Failed',
+                description: 'Could not create an audio summary at this time.',
+            });
+        } finally {
+            setIsGeneratingAudio(false);
+        }
+    };
 
 
     return (
@@ -96,14 +136,37 @@ export default function NewsPage() {
             )}
 
             <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Newspaper className="text-accent" />
-                        Aviation News
-                    </CardTitle>
-                    <CardDescription>Latest headlines from around the industry. Search by keyword to filter results.</CardDescription>
+                <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <CardTitle className="flex items-center gap-2">
+                            <Newspaper className="text-accent" />
+                            Aviation News
+                        </CardTitle>
+                        <CardDescription>Latest headlines from around the industry. Search by keyword to filter results.</CardDescription>
+                    </div>
+                     <Button
+                        variant="outline"
+                        onClick={handleGenerateAudio}
+                        disabled={isGeneratingAudio || articles.length === 0 || isLoading}
+                        className={cn('btn-ai', isGeneratingAudio && 'loading')}
+                        >
+                        <span className="shine-effect" />
+                        {isGeneratingAudio ? (
+                            <Loader2 className="animate-spin" />
+                        ) : (
+                            <Volume2 />
+                        )}
+                        {isGeneratingAudio ? 'Generating...' : 'Audio Summary'}
+                    </Button>
                 </CardHeader>
                 <CardContent>
+                    {audioSummary && (
+                        <div className="mb-4">
+                            <audio controls src={audioSummary} className="w-full">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                    )}
                     {!isApiKeySet ? (
                         <div className="flex flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-destructive/50 bg-destructive/10 p-8 text-center">
                             <AlertTriangle className="h-10 w-10 text-destructive" />

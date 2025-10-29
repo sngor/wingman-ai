@@ -11,3 +11,4 @@ import '@/ai/flows/flight-tracker-flow.ts';
 import '@/ai/flows/diversion-planner-flow.ts';
 import '@/ai/flows/fatigue-analyzer-flow.ts';
 import '@/ai/flows/news-analyzer-flow.ts';
+import '@/ai/flows/news-audio-summary-flow.ts';
