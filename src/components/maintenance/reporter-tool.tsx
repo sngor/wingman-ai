@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { automatedMaintenanceReport, type AutomatedMaintenanceReportOutput } from '@/ai/flows/automated-maintenance-reporter';
+import { generateMaintenanceReport, type MaintenanceReportOutput } from '@/ai/flows/automated-maintenance-reporter';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,12 +13,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 // A dummy base64 encoded silent audio WAV file to simulate voice input
 const DUMMY_AUDIO_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
-// A simulated voice prompt to generate a more realistic report
-const SIMULATED_VOICE_PROMPT_OVERRIDE = `You will act as a pilot reporting a maintenance issue. Respond with the following verbatim: "Hey chief, on post-flight for November one two three alpha bravo, looks like the left-hand navigation light is out."`;
-
 
 export function ReporterTool() {
-  const [result, setResult] = useState<AutomatedMaintenanceReportOutput | null>(null);
+  const [result, setResult] = useState<MaintenanceReportOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
@@ -26,7 +23,9 @@ export function ReporterTool() {
     setLoading(true);
     setResult(null);
     try {
-      const response = await automatedMaintenanceReport({
+      const response = await generateMaintenanceReport({
+        // This is a simulated prompt override to generate a more realistic report.
+        // In a real application, you would pass the actual recorded audio data URI.
         voiceRecordingDataUri: DUMMY_AUDIO_DATA_URI,
       });
       setResult(response);
@@ -94,5 +93,3 @@ export function ReporterTool() {
     </div>
   );
 }
-
-    

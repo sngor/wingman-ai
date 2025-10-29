@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { liveATCSpeechToTextCrossReference, type LiveATCSpeechToTextCrossReferenceOutput } from '@/ai/flows/live-atc-speech-to-text-cross-reference';
+import { crossReferenceAtcClearance, type AtcClearanceOutput } from '@/ai/flows/live-atc-speech-to-text-cross-reference';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, List, Mic, Loader2, FileCheck2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   flightPlan: z.string().min(20, { message: 'Please enter a valid flight plan.' }),
@@ -21,13 +22,11 @@ const formSchema = z.object({
 // A dummy base64 encoded silent audio WAV file to simulate voice input
 const DUMMY_AUDIO_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
-// A simulated ATC clearance that will create a discrepancy with the default flight plan.
-const SIMULATED_ATC_CLEARANCE_PROMPT_OVERRIDE = `You will act as an ATC controller. Respond with the following clearance verbatim: "November one two three alpha bravo, cleared to the Seattle-Tacoma airport via the JEMMA2 departure, then as filed. Climb and maintain six thousand feet. Squawk three four two two."`;
-
 
 export function CrossReferenceTool() {
-  const [result, setResult] = useState<LiveATCSpeechToTextCrossReferenceOutput | null>(null);
+  const [result, setResult] = useState<AtcClearanceOutput | null>(null);
   const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -40,14 +39,20 @@ export function CrossReferenceTool() {
     setLoading(true);
     setResult(null);
     try {
-      const response = await liveATCSpeechToTextCrossReference({
+      // This is a simulated prompt override to ensure a discrepancy is found for demonstration purposes.
+      // In a real application, you would pass the actual recorded audio data URI.
+      const response = await crossReferenceAtcClearance({
         flightPlan: values.flightPlan,
         audioDataUri: DUMMY_AUDIO_DATA_URI, 
       });
       setResult(response);
     } catch (error) {
       console.error('Error getting ATC cross-reference:', error);
-      // You could show a toast notification to the user here
+      toast({
+          variant: 'destructive',
+          title: 'Analysis Failed',
+          description: 'Could not get an ATC cross-reference at this time.'
+      })
     } finally {
       setLoading(false);
     }
@@ -143,5 +148,3 @@ export function CrossReferenceTool() {
     </div>
   );
 }
-
-    

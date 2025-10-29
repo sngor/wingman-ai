@@ -4,38 +4,38 @@
 /**
  * @fileOverview This flow allows pilots to log discrepancies or squawks via voice command.
  *
- * - automatedMaintenanceReport - A function that transcribes a voice recording and generates a professional maintenance report.
- * - AutomatedMaintenanceReportInput - The input type for the automatedMaintenanceReport function.
- * - AutomatedMaintenanceReportOutput - The return type for the automatedMaintenanceReport function.
+ * - generateMaintenanceReport - A function that transcribes a voice recording and generates a professional maintenance report.
+ * - MaintenanceReportInput - The input type for the generateMaintenanceReport function.
+ * - MaintenanceReportOutput - The return type for the generateMaintenanceReport function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const AutomatedMaintenanceReportInputSchema = z.object({
+const MaintenanceReportInputSchema = z.object({
   voiceRecordingDataUri: z
     .string()
     .describe(
       "A voice recording of the discrepancy or squawk, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
 });
-export type AutomatedMaintenanceReportInput = z.infer<typeof AutomatedMaintenanceReportInputSchema>;
+export type MaintenanceReportInput = z.infer<typeof MaintenanceReportInputSchema>;
 
-const AutomatedMaintenanceReportOutputSchema = z.object({
+const MaintenanceReportOutputSchema = z.object({
   maintenanceReport: z.string().describe('A professional, electronic maintenance write-up with distinct sections for Aircraft, Discrepancy, Severity, and Action Required.'),
 });
-export type AutomatedMaintenanceReportOutput = z.infer<typeof AutomatedMaintenanceReportOutputSchema>;
+export type MaintenanceReportOutput = z.infer<typeof MaintenanceReportOutputSchema>;
 
-export async function automatedMaintenanceReport(
-  input: AutomatedMaintenanceReportInput
-): Promise<AutomatedMaintenanceReportOutput> {
-  return automatedMaintenanceReportFlow(input);
+export async function generateMaintenanceReport(
+  input: MaintenanceReportInput
+): Promise<MaintenanceReportOutput> {
+  return generateMaintenanceReportFlow(input);
 }
 
 const prompt = ai.definePrompt({
-  name: 'automatedMaintenanceReportPrompt',
-  input: {schema: AutomatedMaintenanceReportInputSchema},
-  output: {schema: AutomatedMaintenanceReportOutputSchema},
+  name: 'maintenanceReportPrompt',
+  input: {schema: MaintenanceReportInputSchema},
+  output: {schema: MaintenanceReportOutputSchema},
   model: 'googleai/gemini-2.5-flash',
   prompt: `You are an expert aviation maintenance technician.
 
@@ -53,11 +53,11 @@ Here is the voice recording: {{media url=voiceRecordingDataUri}}
 `,
 });
 
-const automatedMaintenanceReportFlow = ai.defineFlow(
+const generateMaintenanceReportFlow = ai.defineFlow(
   {
-    name: 'automatedMaintenanceReportFlow',
-    inputSchema: AutomatedMaintenanceReportInputSchema,
-    outputSchema: AutomatedMaintenanceReportOutputSchema,
+    name: 'generateMaintenanceReportFlow',
+    inputSchema: MaintenanceReportInputSchema,
+    outputSchema: MaintenanceReportOutputSchema,
   },
   async input => {
     const {output} = await prompt(input);

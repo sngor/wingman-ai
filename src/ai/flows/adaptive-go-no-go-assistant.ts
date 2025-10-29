@@ -4,39 +4,39 @@
 /**
  * @fileOverview This flow provides a personalized risk assessment for pilots.
  *
- * - adaptiveGoNoGoAssistant - A function that returns a personalized risk score, the top three critical hazards, and a recommendation.
- * - AdaptiveGoNoGoAssistantInput - The input type for the adaptiveGoNoGoAssistant function.
- * - AdaptiveGoNoGoAssistantOutput - The return type for the adaptiveGoNoGoAssistant function.
+ * - analyzeFlightRisk - A function that returns a personalized risk score, the top three critical hazards, and a recommendation.
+ * - FlightRiskInput - The input type for the analyzeFlightRisk function.
+ * - FlightRiskOutput - The return type for the analyzeFlightRisk function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const AdaptiveGoNoGoAssistantInputSchema = z.object({
+const FlightRiskInputSchema = z.object({
   pilotPerformanceData: z.string().describe('Historical performance data of the pilot.'),
   weatherConditions: z.string().describe('Current weather conditions for the flight.'),
   notams: z.string().describe('NOTAMs (Notices to Airmen) for the flight path and destination.'),
   destinationComplexity: z.string().describe('Complexity of the destination airport and surrounding airspace.'),
 });
-export type AdaptiveGoNoGoAssistantInput = z.infer<typeof AdaptiveGoNoGoAssistantInputSchema>;
+export type FlightRiskInput = z.infer<typeof FlightRiskInputSchema>;
 
-const AdaptiveGoNoGoAssistantOutputSchema = z.object({
+const FlightRiskOutputSchema = z.object({
   riskScore: z.number().describe('A personalized risk score for the planned flight (0-100).'),
   topHazards: z.array(
     z.string().describe('A single critical hazard for the planned flight.')
   ).length(3).describe('An array containing exactly three, clearly-stated critical hazards.'),
   recommendation: z.string().describe('A recommendation on whether to proceed with the flight or not.'),
 });
-export type AdaptiveGoNoGoAssistantOutput = z.infer<typeof AdaptiveGoNoGoAssistantOutputSchema>;
+export type FlightRiskOutput = z.infer<typeof FlightRiskOutputSchema>;
 
-export async function adaptiveGoNoGoAssistant(input: AdaptiveGoNoGoAssistantInput): Promise<AdaptiveGoNoGoAssistantOutput> {
-  return adaptiveGoNoGoAssistantFlow(input);
+export async function analyzeFlightRisk(input: FlightRiskInput): Promise<FlightRiskOutput> {
+  return analyzeFlightRiskFlow(input);
 }
 
 const prompt = ai.definePrompt({
-  name: 'adaptiveGoNoGoAssistantPrompt',
-  input: {schema: AdaptiveGoNoGoAssistantInputSchema},
-  output: {schema: AdaptiveGoNoGoAssistantOutputSchema},
+  name: 'flightRiskAnalysisPrompt',
+  input: {schema: FlightRiskInputSchema},
+  output: {schema: FlightRiskOutputSchema},
   model: 'googleai/gemini-2.5-flash',
   prompt: `You are an expert aviation safety analyst. Analyze the following data to provide a personalized risk score (0-100), the top three critical hazards, and a recommendation on whether to proceed with the flight.
 
@@ -49,11 +49,11 @@ Provide the risk score, top three hazards, and a recommendation in the specified
 `,
 });
 
-const adaptiveGoNoGoAssistantFlow = ai.defineFlow(
+const analyzeFlightRiskFlow = ai.defineFlow(
   {
-    name: 'adaptiveGoNoGoAssistantFlow',
-    inputSchema: AdaptiveGoNoGoAssistantInputSchema,
-    outputSchema: AdaptiveGoNoGoAssistantOutputSchema,
+    name: 'analyzeFlightRiskFlow',
+    inputSchema: FlightRiskInputSchema,
+    outputSchema: FlightRiskOutputSchema,
   },
   async input => {
     const {output} = await prompt(input);

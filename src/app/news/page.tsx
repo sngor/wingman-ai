@@ -82,9 +82,13 @@ export default function NewsPage() {
     }
 
     useEffect(() => {
-        fetchNews();
+        if (isApiKeySet) {
+            fetchNews();
+        } else {
+            setIsLoading(false);
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isApiKeySet, apiKey]);
+    }, [isApiKeySet]);
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { adaptiveGoNoGoAssistant, type AdaptiveGoNoGoAssistantOutput } from '@/ai/flows/adaptive-go-no-go-assistant';
+import { analyzeFlightRisk, type FlightRiskOutput } from '@/ai/flows/adaptive-go-no-go-assistant';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -30,7 +30,7 @@ const formSchema = z.object({
 });
 
 export function AssistantForm() {
-  const [result, setResult] = useState<AdaptiveGoNoGoAssistantOutput | null>(null);
+  const [result, setResult] = useState<FlightRiskOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const [fetchingData, setFetchingData] = useState(false);
   const { apiKey: weatherApiKey, isApiKeySet } = useWeatherApiKey();
@@ -86,7 +86,7 @@ export function AssistantForm() {
     setLoading(true);
     setResult(null);
     try {
-      const response = await adaptiveGoNoGoAssistant(values);
+      const response = await analyzeFlightRisk(values);
       setResult(response);
     } catch (error) {
       console.error('Error getting assessment:', error);
@@ -301,5 +301,3 @@ export function AssistantForm() {
     </div>
   );
 }
-
-    

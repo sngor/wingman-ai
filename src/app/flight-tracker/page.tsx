@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -27,9 +27,16 @@ export default function FlightTrackerPage() {
     const [error, setError] = useState<string | null>(null);
     const [flightData, setFlightData] = useState<FlightDataWithWeather | null>(null);
 
+    useEffect(() => {
+        if (!isAviationKeySet) {
+            setIsLoading(false);
+        }
+    }, [isAviationKeySet]);
+
+
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!flightIata) return;
+        if (!flightIata || !isAviationKeySet) return;
 
         setIsLoading(true);
         setError(null);

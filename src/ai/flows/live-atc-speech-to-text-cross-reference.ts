@@ -4,15 +4,15 @@
 /**
  * @fileOverview This flow transcribes ATC clearances and cross-references them with the flight plan.
  *
- * - liveATCSpeechToTextCrossReference - A function that transcribes ATC audio, compares it to a flight plan, and returns discrepancies and a confirmation check.
- * - LiveATCSpeechToTextInput - The input type for the liveATCSpeechToTextCrossReference function.
- * - LiveATCSpeechToTextCrossReferenceOutput - The return type for the liveATCSpeechToTextCrossReference function.
+ * - crossReferenceAtcClearance - A function that transcribes ATC audio, compares it to a flight plan, and returns discrepancies and a confirmation check.
+ * - AtcClearanceInput - The input type for the crossReferenceAtcClearance function.
+ * - AtcClearanceOutput - The return type for the crossReferenceAtcClearance function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const LiveATCSpeechToTextInputSchema = z.object({
+const AtcClearanceInputSchema = z.object({
   audioDataUri: z
     .string()
     .describe(
@@ -20,9 +20,9 @@ const LiveATCSpeechToTextInputSchema = z.object({
     ),
   flightPlan: z.string().describe('The current flight plan in a text format.'),
 });
-export type LiveATCSpeechToTextInput = z.infer<typeof LiveATCSpeechToTextInputSchema>;
+export type AtcClearanceInput = z.infer<typeof AtcClearanceInputSchema>;
 
-const LiveATCSpeechToTextCrossReferenceOutputSchema = z.object({
+const AtcClearanceOutputSchema = z.object({
   transcription: z.string().describe('The transcribed text from the ATC audio.'),
   discrepancies: z
     .array(z.string())
@@ -33,18 +33,18 @@ const LiveATCSpeechToTextCrossReferenceOutputSchema = z.object({
       'A confirmation message for the pilot to verify the ATC clearance against the flight plan.'
     ),
 });
-export type LiveATCSpeechToTextCrossReferenceOutput = z.infer<typeof LiveATCSpeechToTextCrossReferenceOutputSchema>;
+export type AtcClearanceOutput = z.infer<typeof AtcClearanceOutputSchema>;
 
-export async function liveATCSpeechToTextCrossReference(
-  input: LiveATCSpeechToTextInput
-): Promise<LiveATCSpeechToTextCrossReferenceOutput> {
-  return liveATCSpeechToTextCrossReferenceFlow(input);
+export async function crossReferenceAtcClearance(
+  input: AtcClearanceInput
+): Promise<AtcClearanceOutput> {
+  return crossReferenceAtcClearanceFlow(input);
 }
 
-const liveATCSpeechToTextPrompt = ai.definePrompt({
-  name: 'liveATCSpeechToTextPrompt',
-  input: {schema: LiveATCSpeechToTextInputSchema},
-  output: {schema: LiveATCSpeechToTextCrossReferenceOutputSchema},
+const atcCrossReferencePrompt = ai.definePrompt({
+  name: 'atcCrossReferencePrompt',
+  input: {schema: AtcClearanceInputSchema},
+  output: {schema: AtcClearanceOutputSchema},
   model: 'googleai/gemini-2.5-flash',
   prompt: `You are an AI assistant for pilots, designed to improve flight safety.
 
@@ -57,14 +57,14 @@ Flight Plan: {{{flightPlan}}}
 ATC Clearance Audio: {{media url=audioDataUri}}`,
 });
 
-const liveATCSpeechToTextCrossReferenceFlow = ai.defineFlow(
+const crossReferenceAtcClearanceFlow = ai.defineFlow(
   {
-    name: 'liveATCSpeechToTextCrossReferenceFlow',
-    inputSchema: LiveATCSpeechToTextInputSchema,
-    outputSchema: LiveATCSpeechToTextCrossReferenceOutputSchema,
+    name: 'crossReferenceAtcClearanceFlow',
+    inputSchema: AtcClearanceInputSchema,
+    outputSchema: AtcClearanceOutputSchema,
   },
   async input => {
-    const {output} = await liveATCSpeechToTextPrompt(input);
+    const {output} = await atcCrossReferencePrompt(input);
     return output!;
   }
 );
