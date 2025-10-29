@@ -58,5 +58,47 @@ export const pilotLessons: Lesson[] = [
       },
     ],
     topics: ['airspace', 'class b', 'class c', 'class d', 'controlled airspace', 'vfr']
+  },
+  {
+    id: 'weather-theory',
+    title: 'Weather Theory for Pilots',
+    description: 'An introduction to aviation weather reports and phenomena crucial for safe flight planning.',
+    coverImageId: 'weather-charts',
+    sections: [
+      {
+        title: 'Reading a METAR',
+        content: 'A METAR is a routine weather report issued at hourly or half-hourly intervals. It provides a snapshot of current conditions at an airport. A typical METAR includes wind speed and direction, visibility, cloud cover, temperature, dew point, and altimeter setting. For example, "KSEA 121853Z 18005KT 10SM CLR 18/12 A3012" means: Seattle-Tacoma, on the 12th day at 1853 Zulu time, winds from 180 degrees at 5 knots, 10 statute miles visibility, clear skies, temperature 18°C, dew point 12°C, and altimeter setting 30.12 inHg.',
+      },
+      {
+        title: 'Understanding a TAF',
+        content: 'A TAF (Terminal Aerodrome Forecast) predicts weather conditions for a 5-statute-mile radius around an airport. It is valid for a 24 or 30-hour period. TAFs use similar encoding to METARs but include forecast periods with keywords like FM (From), BECMG (Becoming), and TEMPO (Temporarily) to indicate changes over time.',
+      },
+      {
+        title: 'Hazardous Weather',
+        content: 'Pilots must be aware of hazardous weather. Thunderstorms present multiple dangers including turbulence, hail, and lightning. Icing can disrupt airflow over the wings, reducing lift and increasing weight. Fog can drastically reduce visibility, making takeoffs and landings dangerous without proper instrumentation and training.',
+      },
+    ],
+    topics: ['weather', 'metar', 'taf', 'thunderstorms', 'icing', 'fog']
+  },
+  {
+    id: 'aviation-navigation',
+    title: 'Aviation Navigation',
+    description: 'Master the core techniques for navigating from point A to point B in an aircraft.',
+    coverImageId: 'navigation-chart',
+    sections: [
+      {
+        title: 'Pilotage and Dead Reckoning',
+        content: 'Pilotage is the art of navigating by reference to visible landmarks on the ground, like rivers, roads, and cities. It is the most basic form of navigation. Dead reckoning involves using a flight computer to calculate an aircraft\'s position based on a known starting point, speed, heading, and elapsed time. It is often used in conjunction with pilotage.',
+      },
+      {
+        title: 'VOR Navigation',
+        content: 'The VOR (VHF Omnidirectional Range) is a ground-based radio navigation system. A VOR station transmits radio signals that allow an aircraft with a VOR receiver to determine its bearing, or "radial," from the station. By tuning to two different VORs, a pilot can triangulate their exact position.',
+      },
+      {
+        title: 'GPS and Modern Navigation',
+        content: 'The Global Positioning System (GPS) has revolutionized aviation navigation. It provides highly accurate position, velocity, and time information anywhere in the world. Modern glass cockpits integrate GPS with moving maps, synthetic vision, and flight management systems (FMS) to provide pilots with unparalleled situational awareness and flight planning capabilities.',
+      },
+    ],
+    topics: ['navigation', 'vor', 'gps', 'pilotage', 'dead reckoning']
   }
 ]
