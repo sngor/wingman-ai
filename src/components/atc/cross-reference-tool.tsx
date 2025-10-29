@@ -40,12 +40,9 @@ export function CrossReferenceTool() {
     setLoading(true);
     setResult(null);
     try {
-      // In a real app, you would get the audio from the user's microphone.
-      // Here, we simulate a response that would mismatch the default flight plan by overriding the prompt.
       const response = await liveATCSpeechToTextCrossReference({
         flightPlan: values.flightPlan,
         audioDataUri: DUMMY_AUDIO_DATA_URI, 
-        // prompt: SIMULATED_ATC_CLEARANCE_PROMPT_OVERRIDE
       });
       setResult(response);
     } catch (error) {
@@ -146,3 +143,5 @@ export function CrossReferenceTool() {
     </div>
   );
 }
+
+    

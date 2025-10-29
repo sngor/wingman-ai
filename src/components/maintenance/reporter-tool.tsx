@@ -26,11 +26,8 @@ export function ReporterTool() {
     setLoading(true);
     setResult(null);
     try {
-      // In a real app, you would capture audio from the microphone.
-      // Here we simulate a more realistic scenario.
       const response = await automatedMaintenanceReport({
         voiceRecordingDataUri: DUMMY_AUDIO_DATA_URI,
-        // prompt: SIMULATED_VOICE_PROMPT_OVERRIDE
       });
       setResult(response);
       toast({
@@ -97,3 +94,5 @@ export function ReporterTool() {
     </div>
   );
 }
+
+    

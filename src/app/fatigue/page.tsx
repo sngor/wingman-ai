@@ -162,6 +162,7 @@ export default function FatiguePage() {
       stopVideoStream();
       stopAnalysis();
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCameraEnabled, toast]);
   
   const sessionSummary = (() => {
@@ -372,3 +373,5 @@ export default function FatiguePage() {
     </div>
   );
 }
+
+    
