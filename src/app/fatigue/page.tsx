@@ -20,7 +20,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 const MAX_DATA_COUNT = 20;
-const ANALYSIS_INTERVAL = 10000; // 10 seconds
+const ANALYSIS_INTERVAL = 5000; // 5 seconds for quicker feedback
 
 type ChartDataPoint = {
   time: string;
@@ -39,53 +39,70 @@ export default function FatiguePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const baseFocusRef = useRef(98); // Start with a high base focus
+  const distractionEventRef = useRef({ active: false, duration: 0 });
   const { toast } = useToast();
   
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const [showAlert, setShowAlert] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [lastAnalysis, setLastAnalysis] = useState<Omit<AnalysisLogEntry, 'timestamp'> | null>(null);
+  const [lastAnalysis, setLastAnalysis] = useState<{ focusScore: number; analysis: string } | null>(null);
   const [analysisLog, setAnalysisLog] = useState<AnalysisLogEntry[]>([]);
 
   const startAnalysis = () => {
     setIsAnalyzing(true);
-    baseFocusRef.current = 98; // Reset base focus on start
     analysisIntervalRef.current = setInterval(() => {
-        // Simulate a more realistic focus score that trends downwards over time with some noise
-        baseFocusRef.current = Math.max(50, baseFocusRef.current - (Math.random() * 1.5)); // Gently decrease base focus
-        const noise = (Math.random() - 0.5) * 8; // Add some random fluctuation
-        const focusScore = Math.max(40, Math.min(100, Math.round(baseFocusRef.current + noise)));
-        
-        const analysis = focusScore < 70 
-          ? `Simulated analysis: Decreased focus detected. Score: ${focusScore}.`
-          : `Simulated analysis: Focus score is ${focusScore}. All clear.`;
-          
-        const timestamp = new Date();
-        const newLogEntry: AnalysisLogEntry = { focusScore, analysis, timestamp };
+      // Simulate cognitive fatigue and focus level
+      let focusScore = baseFocusRef.current;
 
-        setLastAnalysis({ focusScore, analysis });
-        setAnalysisLog(prev => [newLogEntry, ...prev]);
+      // Introduce a gradual decline over time
+      baseFocusRef.current = Math.max(70, baseFocusRef.current - 0.1);
 
-        setChartData(prev => {
-            const now = new Date();
-            const newData = [...prev, { time: format(now, 'HH:mm:ss'), focus: focusScore }];
-            // Keep the chart data from getting too long
-            if (newData.length > MAX_DATA_COUNT) {
-                return newData.slice(newData.length - MAX_DATA_COUNT);
-            }
-            return newData;
-        });
+      // Simulate random distraction events
+      if (!distractionEventRef.current.active && Math.random() < 0.15) {
+        distractionEventRef.current = { active: true, duration: Math.floor(Math.random() * 4) + 1 }; // 1-4 iterations of distraction
+      }
 
-        if (focusScore < 65 && !showAlert) {
-            setShowAlert(true);
-            toast({
+      if (distractionEventRef.current.active) {
+        focusScore -= 25; //Big drop
+        distractionEventRef.current.duration--;
+        if (distractionEventRef.current.duration <= 0) {
+          distractionEventRef.current.active = false;
+        }
+      }
+
+
+      // Add some noise
+      focusScore += Math.random() * 4 - 2;
+
+      // Cap between 50-100 to simulate a reasonable range
+      focusScore = Math.max(50, Math.min(100, focusScore));
+
+      let analysis = "Maintaining good focus."
+      if (focusScore < 65) {
+          analysis = "Experiencing a lapse in focus. Consider a short break.";
+          setShowAlert(true);
+           toast({
                 variant: 'destructive',
                 title: 'Cognitive Fatigue Alert',
                 description: 'A significant decrease in focus has been detected.',
             });
-        } else if (focusScore >= 70) {
-            setShowAlert(false);
-        }
+      } else {
+          setShowAlert(false);
+      }
+
+      const newAnalysis = { focusScore: Math.round(focusScore), analysis, timestamp: new Date() };
+      setLastAnalysis(newAnalysis);
+
+      setAnalysisLog(prevLog => [...prevLog, newAnalysis]);
+
+      // Update chart data
+      setChartData((prevData) => {
+        const newPoint: ChartDataPoint = {
+          time: format(new Date(), 'HH:mm:ss'),
+          focus: Math.round(focusScore),
+        };
+        return [...prevData.slice(Math.max(0, prevData.length - (MAX_DATA_COUNT - 1))), newPoint];
+      });
     }, ANALYSIS_INTERVAL);
   };
 
@@ -340,3 +357,5 @@ export default function FatiguePage() {
     </div>
   );
 }
+
+    
