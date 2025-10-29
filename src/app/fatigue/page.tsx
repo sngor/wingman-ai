@@ -11,6 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { format } from 'date-fns';
+import { analyzeFocus } from '@/ai/flows/fatigue-analyzer-flow';
 
 const chartConfig = {
   focus: {
@@ -20,7 +21,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 const MAX_DATA_COUNT = 20;
-const ANALYSIS_INTERVAL = 5000; // 5 seconds for quicker feedback
+const ANALYSIS_INTERVAL = 5000; // 5 seconds
 
 type ChartDataPoint = {
   time: string;
@@ -37,9 +38,8 @@ export default function FatiguePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isCameraEnabled, setIsCameraEnabled] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const baseFocusRef = useRef(98); // Start with a high base focus
-  const distractionEventRef = useRef({ active: false, duration: 0 });
   const { toast } = useToast();
   
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
@@ -48,40 +48,36 @@ export default function FatiguePage() {
   const [lastAnalysis, setLastAnalysis] = useState<{ focusScore: number; analysis: string } | null>(null);
   const [analysisLog, setAnalysisLog] = useState<AnalysisLogEntry[]>([]);
 
+  const captureFrame = (): string | null => {
+    if (!videoRef.current || !canvasRef.current) return null;
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+    return canvas.toDataURL('image/jpeg');
+  };
+
   const startAnalysis = () => {
-    setIsAnalyzing(true);
     if (analysisIntervalRef.current) clearInterval(analysisIntervalRef.current);
-    analysisIntervalRef.current = setInterval(() => {
-      // Simulate cognitive fatigue and focus level
-      let focusScore = baseFocusRef.current;
 
-      // Introduce a gradual decline over time
-      baseFocusRef.current = Math.max(70, baseFocusRef.current - 0.2);
-
-      // Simulate random distraction events
-      if (!distractionEventRef.current.active && Math.random() < 0.2) {
-        distractionEventRef.current = { active: true, duration: Math.floor(Math.random() * 3) + 1 }; // 1-3 iterations of distraction
+    analysisIntervalRef.current = setInterval(async () => {
+      setIsAnalyzing(true);
+      const imageDataUri = captureFrame();
+      if (!imageDataUri) {
+        setIsAnalyzing(false);
+        return;
       }
 
-      if (distractionEventRef.current.active) {
-        focusScore -= 30; // Big drop for distraction
-        distractionEventRef.current.duration--;
-        if (distractionEventRef.current.duration <= 0) {
-          distractionEventRef.current.active = false;
-        }
-      }
+      try {
+        const result = await analyzeFocus({ imageDataUri });
 
-
-      // Add some noise
-      focusScore += Math.random() * 6 - 3;
-
-      // Cap between 40-100 to simulate a reasonable range
-      focusScore = Math.max(40, Math.min(100, focusScore));
-
-      let analysis = "Maintaining good focus."
-      if (focusScore < 65) {
-          analysis = "Significant lapse in focus detected. Consider a short break.";
-          if (!showAlert) { // Only show alert and toast once per event
+        let analysisText = result.analysis;
+        if (result.focusScore < 65) {
+          analysisText = "Significant lapse in focus detected. Consider a short break.";
+          if (!showAlert) {
             setShowAlert(true);
             toast({
                 variant: 'destructive',
@@ -89,32 +85,40 @@ export default function FatiguePage() {
                 description: 'A significant decrease in focus has been detected.',
             });
           }
-      } else {
+        } else {
           setShowAlert(false);
+        }
+
+        const newAnalysis = { focusScore: result.focusScore, analysis: analysisText, timestamp: new Date() };
+        setLastAnalysis(newAnalysis);
+        setAnalysisLog(prevLog => [newAnalysis, ...prevLog].slice(0, 100));
+
+        setChartData((prevData) => {
+          const newPoint: ChartDataPoint = {
+            time: format(new Date(), 'HH:mm:ss'),
+            focus: Math.round(result.focusScore),
+          };
+          return [...prevData.slice(Math.max(0, prevData.length - (MAX_DATA_COUNT - 1))), newPoint];
+        });
+      } catch (error) {
+        console.error("Focus analysis failed:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Analysis Error',
+          description: 'Could not analyze the image from the webcam.',
+        });
+      } finally {
+        setIsAnalyzing(false);
       }
-
-      const newAnalysis = { focusScore: Math.round(focusScore), analysis, timestamp: new Date() };
-      setLastAnalysis(newAnalysis);
-
-      setAnalysisLog(prevLog => [newAnalysis, ...prevLog].slice(0, 100)); // Keep log to a reasonable size
-
-      // Update chart data
-      setChartData((prevData) => {
-        const newPoint: ChartDataPoint = {
-          time: format(new Date(), 'HH:mm:ss'),
-          focus: Math.round(focusScore),
-        };
-        return [...prevData.slice(Math.max(0, prevData.length - (MAX_DATA_COUNT - 1))), newPoint];
-      });
     }, ANALYSIS_INTERVAL);
   };
 
   const stopAnalysis = () => {
-    setIsAnalyzing(false);
     if (analysisIntervalRef.current) {
       clearInterval(analysisIntervalRef.current);
       analysisIntervalRef.current = null;
     }
+    setIsAnalyzing(false);
   };
   
   useEffect(() => {
@@ -133,8 +137,10 @@ export default function FatiguePage() {
           setHasCameraPermission(true);
           if (videoRef.current) {
             videoRef.current.srcObject = stream;
+            videoRef.current.onloadedmetadata = () => {
+              startAnalysis();
+            }
           }
-          startAnalysis();
         } catch (err) {
           console.error('Camera error:', err);
           setHasCameraPermission(false);
@@ -152,12 +158,10 @@ export default function FatiguePage() {
       stopAnalysis();
     }
 
-    // Cleanup on component unmount
     return () => {
-      stopAnalysis();
       stopVideoStream();
+      stopAnalysis();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCameraEnabled, toast]);
   
   const sessionSummary = (() => {
@@ -180,16 +184,17 @@ export default function FatiguePage() {
 
   return (
     <div className="space-y-6">
+      <canvas ref={canvasRef} className="hidden" />
       <Card>
         <CardHeader>
           <CardTitle>Fatigue &amp; Focus Tracker</CardTitle>
           <CardDescription>
-            Using your device's camera, this feature simulates on-device AI to predict fatigue spikes and help maintain peak cognitive performance.
+            Using your device's camera, this feature uses AI to predict fatigue spikes and help maintain peak cognitive performance.
           </CardDescription>
         </CardHeader>
         <CardContent>
             <p className="max-w-3xl text-muted-foreground">
-                This feature uses your camera to simulate AI-powered fatigue analysis. Your camera feed is displayed below but is not processed or stored. The focus data is algorithmically generated to demonstrate how on-device AI can provide privacy-preserving insights.
+                This feature uses your camera and a server-side AI model to provide privacy-preserving insights into your focus level. Snapshots are sent for analysis and are not stored.
             </p>
         </CardContent>
       </Card>
@@ -210,7 +215,7 @@ export default function FatiguePage() {
                     <Label htmlFor="camera-toggle">{isCameraEnabled ? 'On' : 'Off'}</Label>
                 </div>
             </div>
-            <CardDescription>Your camera is used for local, on-device AI analysis.</CardDescription>
+            <CardDescription>Your camera feed is used for real-time AI analysis.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
@@ -238,7 +243,7 @@ export default function FatiguePage() {
                 <CardTitle className="flex items-center gap-2">
                 <BarChart className="text-accent" /> Cognitive Focus Trend
                 </CardTitle>
-                <CardDescription>Simulated analysis of your focus level, updated every {ANALYSIS_INTERVAL / 1000} seconds.</CardDescription>
+                <CardDescription>Real-time analysis of your focus level, updated every {ANALYSIS_INTERVAL / 1000} seconds.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ChartContainer config={chartConfig} className="h-[200px] w-full">
@@ -275,15 +280,15 @@ export default function FatiguePage() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="flex items-center justify-center text-center">
-                    {isAnalyzing && lastAnalysis ? (
+                    {lastAnalysis ? (
                         <div className="space-y-2">
                              <p className="text-3xl font-bold">{lastAnalysis.focusScore}% Focus</p>
                              <p className="text-sm text-muted-foreground italic">"{lastAnalysis.analysis}"</p>
                         </div>
-                    ) : isAnalyzing ? (
+                    ) : isCameraEnabled ? (
                         <div className="flex flex-col items-center gap-2 text-muted-foreground">
                             <Loader2 className="animate-spin h-6 w-6" />
-                            <p>Performing initial analysis...</p>
+                            <p>{isAnalyzing ? 'Analyzing...' : 'Performing initial analysis...'}</p>
                         </div>
                     ): (
                         <p className="text-muted-foreground">
@@ -367,5 +372,3 @@ export default function FatiguePage() {
     </div>
   );
 }
-
-    
