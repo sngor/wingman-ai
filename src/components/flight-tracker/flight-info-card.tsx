@@ -15,10 +15,16 @@ import {
   TrendingUp,
   MapPin,
   Compass,
+  Cloud,
 } from 'lucide-react';
 
+interface FlightDataWithWeather extends ProcessedFlightData {
+    departureWeather?: string;
+    arrivalWeather?: string;
+}
+
 interface FlightInfoCardProps {
-  flightData: ProcessedFlightData;
+  flightData: FlightDataWithWeather;
 }
 
 export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
@@ -71,10 +77,15 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
                 <p className="text-sm text-muted-foreground">{flightData.departure.airport} ({flightData.departure.iata})</p>
               </div>
             </div>
-             <div className="grid grid-cols-2 gap-2 text-sm">
-                <InfoBlock label="Scheduled" value={flightData.departure.scheduled} />
-                <InfoBlock label="Actual" value={flightData.departure.actual || 'N/A'} />
-                <InfoBlock label="Gate" value={flightData.departure.gate || 'N/A'} />
+             <div className="grid grid-cols-1 gap-2 text-sm">
+                <div className="grid grid-cols-2 gap-2">
+                  <InfoBlock label="Scheduled" value={flightData.departure.scheduled} />
+                  <InfoBlock label="Actual" value={flightData.departure.actual || 'N/A'} />
+                  <InfoBlock label="Gate" value={flightData.departure.gate || 'N/A'} />
+                </div>
+                {flightData.departureWeather && (
+                    <InfoBlock icon={Cloud} label="METAR" value={<span className="font-mono">{flightData.departureWeather}</span>} />
+                )}
              </div>
              <Separator />
              <div className="flex items-start gap-4">
@@ -84,10 +95,15 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
                 <p className="text-sm text-muted-foreground">{flightData.arrival.airport} ({flightData.arrival.iata})</p>
               </div>
             </div>
-             <div className="grid grid-cols-2 gap-2 text-sm">
-                <InfoBlock label="Scheduled" value={flightData.arrival.scheduled} />
-                <InfoBlock label="Estimated" value={flightData.arrival.estimated || 'N/A'} />
-                <InfoBlock label="Gate" value={flightData.arrival.gate || 'N/A'} />
+             <div className="grid grid-cols-1 gap-2 text-sm">
+                <div className="grid grid-cols-2 gap-2">
+                    <InfoBlock label="Scheduled" value={flightData.arrival.scheduled} />
+                    <InfoBlock label="Estimated" value={flightData.arrival.estimated || 'N/A'} />
+                    <InfoBlock label="Gate" value={flightData.arrival.gate || 'N/A'} />
+                </div>
+                {flightData.arrivalWeather && (
+                    <InfoBlock icon={Cloud} label="METAR" value={<span className="font-mono">{flightData.arrivalWeather}</span>} />
+                )}
              </div>
           </div>
           

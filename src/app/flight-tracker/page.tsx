@@ -5,20 +5,27 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Loader2, AlertTriangle, Plane } from 'lucide-react';
+import { Search, Loader2, AlertTriangle, Plane, Cloud } from 'lucide-react';
 import { useAviationStackApiKey } from '@/hooks/use-aviationstack-api-key';
+import { useWeatherApiKey } from '@/hooks/use-weather-api-key';
 import Link from 'next/link';
 import { getFlightData } from '@/lib/services/flight-service';
 import { processFlightData, type ProcessedFlightData } from '@/ai/flows/flight-tracker-flow';
 import { FlightInfoCard } from '@/components/flight-tracker/flight-info-card';
+import { getWeather } from '@/lib/services/weather-service';
 
+interface FlightDataWithWeather extends ProcessedFlightData {
+    departureWeather?: string;
+    arrivalWeather?: string;
+}
 
 export default function FlightTrackerPage() {
-    const { apiKey, isApiKeySet } = useAviationStackApiKey();
+    const { apiKey: aviationStackApiKey, isApiKeySet: isAviationKeySet } = useAviationStackApiKey();
+    const { apiKey: weatherApiKey, isApiKeySet: isWeatherKeySet } = useWeatherApiKey();
     const [flightIata, setFlightIata] = useState('UA123'); // Default for demo
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [flightData, setFlightData] = useState<ProcessedFlightData | null>(null);
+    const [flightData, setFlightData] = useState<FlightDataWithWeather | null>(null);
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -29,13 +36,34 @@ export default function FlightTrackerPage() {
         setFlightData(null);
 
         try {
-            const rawData = await getFlightData(flightIata, apiKey!);
-            if (rawData && rawData.data && rawData.data.length > 0) {
-                const processed = await processFlightData(rawData);
-                setFlightData(processed);
-            } else {
+            // Fetch flight data
+            const rawData = await getFlightData(flightIata, aviationStackApiKey!);
+            if (!rawData || !rawData.data || rawData.data.length === 0) {
                  setError(`Flight ${flightIata.toUpperCase()} not found. It may not be currently active.`);
+                 setIsLoading(false);
+                 return;
             }
+            
+            const processed = await processFlightData(rawData);
+            let flightDataWithWeather: FlightDataWithWeather = { ...processed };
+
+            // Fetch weather data if key is set
+            if (isWeatherKeySet) {
+                try {
+                    const [depWeather, arrWeather] = await Promise.all([
+                        getWeather([processed.departure.iata], 'metar', weatherApiKey!),
+                        getWeather([processed.arrival.iata], 'metar', weatherApiKey!)
+                    ]);
+                    flightDataWithWeather.departureWeather = depWeather[0]?.raw_text || 'Not available';
+                    flightDataWithWeather.arrivalWeather = arrWeather[0]?.raw_text || 'Not available';
+                } catch (weatherError) {
+                    console.warn("Could not fetch weather data:", weatherError);
+                    // Don't block flight info if weather fails
+                }
+            }
+            
+            setFlightData(flightDataWithWeather);
+
         } catch (err: any) {
             console.error(err);
             setError(err.message || 'An unexpected error occurred.');
@@ -43,6 +71,8 @@ export default function FlightTrackerPage() {
             setIsLoading(false);
         }
     };
+    
+  const isSearchDisabled = !isAviationKeySet || isLoading || !flightIata;
 
   return (
     <div className="space-y-6">
@@ -54,7 +84,7 @@ export default function FlightTrackerPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {!isApiKeySet ? (
+          {!isAviationKeySet ? (
             <div className="flex flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-destructive/50 bg-destructive/10 p-8 text-center">
               <AlertTriangle className="h-10 w-10 text-destructive" />
               <p className="font-semibold text-destructive">AviationStack API Key Required</p>
@@ -78,12 +108,20 @@ export default function FlightTrackerPage() {
                         className="mt-1"
                     />
                 </div>
-                <Button type="submit" disabled={isLoading || !flightIata}>
+                <Button type="submit" disabled={isSearchDisabled}>
                     {isLoading ? <Loader2 className="animate-spin" /> : <Search />}
                     Search
                 </Button>
             </form>
           )}
+           {!isWeatherKeySet && isAviationKeySet && (
+                <div className="mt-4 text-sm text-muted-foreground p-3 rounded-md bg-muted/40 border border-dashed flex items-center gap-3">
+                    <Cloud className="h-5 w-5 text-accent" />
+                    <div>
+                        <span className="font-semibold">Weather data is disabled.</span> Set your CheckWX API key in <Button variant="link" asChild className="p-0 h-auto"><Link href="/settings">Settings</Link></Button> to see live weather.
+                    </div>
+                </div>
+            )}
         </CardContent>
       </Card>
 
