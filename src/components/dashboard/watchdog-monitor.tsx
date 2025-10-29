@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -40,7 +41,7 @@ export function WatchdogMonitor() {
             ))}
         </div>
          <p className="text-xs text-muted-foreground text-center pt-4">
-            Alerts are delayed to avoid distraction during critical phases. This is a passive monitoring tool.
+            This is a passive monitoring tool. Alerts are delayed to avoid distraction during critical phases.
         </p>
       </CardContent>
     </Card>
