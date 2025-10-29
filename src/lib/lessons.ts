@@ -100,5 +100,45 @@ export const pilotLessons: Lesson[] = [
       },
     ],
     topics: ['navigation', 'vor', 'gps', 'pilotage', 'dead reckoning']
+  },
+  {
+    id: 'aircraft-systems',
+    title: 'Aircraft Systems',
+    description: 'A breakdown of the essential systems that keep an aircraft running, from the engine to the electrical bus.',
+    coverImageId: 'aircraft-engine',
+    sections: [
+        {
+            title: 'The Powerplant',
+            content: 'The engine, or powerplant, creates the thrust necessary to move the aircraft forward. Most general aviation aircraft use reciprocating piston engines, which work similarly to a car engine. Key components include cylinders, pistons, spark plugs, and a crankshaft. The engine drives the propeller, which acts like a rotating wing to pull or push the aircraft through the air.',
+            imageId: 'aircraft-engine'
+        },
+        {
+            title: 'The Electrical System',
+            content: 'The electrical system powers everything from the radios and navigation equipment to the lights and flaps. It typically consists of a battery (for starting the engine and as an emergency backup) and an alternator (driven by the engine to power the system and recharge the battery). All components are connected via a bus bar and protected by circuit breakers or fuses.',
+        },
+        {
+            title: 'Fuel Systems',
+            content: 'The fuel system stores and delivers fuel to the engine. It consists of fuel tanks (usually in the wings), fuel lines, a selector valve (to choose which tank to draw from), and filters. Fuel can be delivered to the engine via a gravity-fed system (in high-wing aircraft) or a pump-driven system (in low-wing aircraft).',
+        }
+    ],
+    topics: ['systems', 'engine', 'electrical', 'fuel']
+  },
+  {
+      id: 'flight-instruments',
+      title: 'Flight Instruments',
+      description: 'An introduction to the primary "six-pack" instruments essential for controlling the aircraft.',
+      coverImageId: 'flight-instruments',
+      sections: [
+          {
+              title: 'The Pitot-Static System',
+              content: 'Three of the six primary instruments rely on air pressure. This is the pitot-static system. The pitot tube measures ram air pressure (for airspeed), while the static port measures ambient air pressure. The instruments are: the Airspeed Indicator, the Altimeter (which measures altitude), and the Vertical Speed Indicator (VSI), which shows rate of climb or descent.',
+              imageId: 'flight-instruments'
+          },
+          {
+              title: 'The Gyroscopic Instruments',
+              content: 'The other three instruments in the "six-pack" are gyroscopic. They use the principle of rigidity in space to provide attitude and directional information. They are: the Attitude Indicator (or artificial horizon), which shows the aircraft\'s pitch and bank; the Heading Indicator, which shows the magnetic heading; and the Turn Coordinator, which shows the rate and quality of a turn.',
+          }
+      ],
+      topics: ['instruments', 'six-pack', 'pitot-static', 'gyroscopic', 'airspeed', 'altimeter']
   }
 ]

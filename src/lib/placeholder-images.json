@@ -41,6 +41,18 @@
       "description": "An aeronautical sectional chart used for VFR navigation.",
       "imageUrl": "https://images.unsplash.com/photo-1689951770639-24cbb2c24c9a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhZXJvbmF1dGljYWwlMjBjaGFydHxlbnwwfHx8fDE3NjE3MTg4Njh8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "aeronautical chart"
+    },
+    {
+      "id": "aircraft-engine",
+      "description": "A cutaway view of an aircraft piston engine.",
+      "imageUrl": "https://images.unsplash.com/photo-1629162136152-b43d36c05353?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhdmFpdGlvbiUyMGVuZ2luZXxlbnwwfHx8fDE3NjE4NTQxMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "aviation engine"
+    },
+    {
+      "id": "flight-instruments",
+      "description": "A classic six-pack of analog flight instruments in a cockpit.",
+      "imageUrl": "https://images.unsplash.com/photo-1581454524497-b3e15b3a62a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmbGlnaHQlMjBpbnN0cnVtZW50c3xlbnwwfHx8fDE3NjE4NTQxMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "flight instruments"
     }
   ]
 }
