@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { KeyRound, Save, Loader2, Plug, Newspaper, Cloud, Palette } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { testApiConnection as testAviationStackConnection } from '@/lib/services/flight-service';
