@@ -42,6 +42,7 @@ import {
 import { Skeleton } from './ui/skeleton';
 import { useEffect } from 'react';
 import Image from 'next/image';
+import { FirebaseErrorListener } from './FirebaseErrorListener';
 
 const navItems: NavItem[] = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -188,6 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider navItems={navItems}>
       <div className="flex h-screen w-full bg-background">
+        <FirebaseErrorListener />
         <Sidebar>
           <SidebarHeader>
             <SidebarTitle />
