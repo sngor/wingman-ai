@@ -19,6 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Check, X, BrainCircuit, Scale, Plane, BaggageClaim, Fuel, User, Users, Loader2 } from 'lucide-react';
+import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   frontSeats: z.object({
