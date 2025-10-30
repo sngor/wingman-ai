@@ -38,7 +38,6 @@ async function performApiRequest(path: string, apiKey: string) {
     return await response.json() as CheckWxResponse;
 
   } catch (error: any) {
-    console.error('CheckWX API request failed:', error);
      if (error.type === 'system' && error.code === 'ENOTFOUND') {
         throw new Error('Network error: Could not connect to CheckWX API.');
     }

@@ -117,10 +117,9 @@ export default function KnowledgeBasePage() {
         </TabsList>
         <TabsContent value="features" className="mt-6">
             <div className="relative mb-6">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
+                icon={Search}
                 placeholder="Search feature articles..."
-                className="pl-10"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -164,10 +163,9 @@ export default function KnowledgeBasePage() {
         <TabsContent value="far-aim" className="mt-6">
             <div className="mb-6 space-y-4">
                 <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input 
+                        icon={Search}
                         placeholder="Search regulations & manuals..." 
-                        className="pl-10"
                         value={farAimSearchTerm}
                         onChange={(e) => setFarAimSearchTerm(e.target.value)}
                         />

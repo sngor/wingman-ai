@@ -63,7 +63,7 @@ export default function FlightTrackerPage() {
                     ]);
                     flightDataWithWeather.departureWeather = depWeather[0]?.raw_text || 'Not available';
                     flightDataWithWeather.arrivalWeather = arrWeather[0]?.raw_text || 'Not available';
-                } catch (weatherError) {
+                } catch (weatherError: any) {
                     console.warn("Could not fetch weather data:", weatherError);
                     // Don't block flight info if weather fails
                 }

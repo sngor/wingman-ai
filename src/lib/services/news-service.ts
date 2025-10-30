@@ -47,7 +47,6 @@ async function performApiRequest(params: URLSearchParams, apiKey: string) {
     return responseData;
 
   } catch (error: any) {
-    console.error('NewsAPI request failed:', error);
     if (error.type === 'system' && error.code === 'ENOTFOUND') {
         throw new Error('Network error: Could not connect to NewsAPI.');
     }

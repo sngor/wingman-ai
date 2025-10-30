@@ -18,6 +18,7 @@ import {
   Cloud,
   Tag,
   Hash,
+  DoorOpen,
 } from 'lucide-react';
 
 interface FlightDataWithWeather extends ProcessedFlightData {
@@ -83,7 +84,7 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
              <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
                 <InfoBlock label="Scheduled" value={flightData.departure.scheduled} />
                 <InfoBlock label="Actual" value={flightData.departure.actual || 'N/A'} />
-                <InfoBlock label="Gate" value={flightData.departure.gate || 'N/A'} />
+                <InfoBlock icon={DoorOpen} label="Gate" value={flightData.departure.gate || 'N/A'} />
              </div>
              {flightData.departureWeather && (
                 <InfoBlock icon={Cloud} label="METAR" value={<span className="font-mono">{flightData.departureWeather}</span>} />
@@ -99,7 +100,7 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
              <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
                 <InfoBlock label="Scheduled" value={flightData.arrival.scheduled} />
                 <InfoBlock label="Estimated" value={flightData.arrival.estimated || 'N/A'} />
-                <InfoBlock label="Gate" value={flightData.arrival.gate || 'N/A'} />
+                <InfoBlock icon={DoorOpen} label="Gate" value={flightData.arrival.gate || 'N/A'} />
              </div>
               {flightData.arrivalWeather && (
                 <InfoBlock icon={Cloud} label="METAR" value={<span className="font-mono">{flightData.arrivalWeather}</span>} />

@@ -74,7 +74,7 @@ export function NewsFeed() {
                         <AlertTriangle className="h-10 w-10 text-destructive" />
                         <p className="font-semibold text-destructive">News API Key Required</p>
                         <p className="max-w-md text-sm text-destructive/80">
-                            You need to set your NewsAPI.org API key to see the aviation news feed.
+                            Set your NewsAPI.org key in Settings to see the news feed.
                         </p>
                         <Button asChild>
                             <Link href="/settings">Go to Settings</Link>
