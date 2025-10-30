@@ -11,7 +11,7 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { KeyRound, Save, Loader2, Plug, Newspaper, Cloud, Palette } from 'lucide-react';
+import { KeyRound, Save, Loader2, Plug, Newspaper, Cloud, Palette, Ruler } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { testApiConnection as testAviationStackConnection } from '@/lib/services/flight-service';
 import { testApiConnection as testNewsApiConnection } from '@/lib/services/news-service';
@@ -20,20 +20,20 @@ import { useState, useEffect } from 'react';
 import { Separator } from '@/components/ui/separator';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Label } from '@/components/ui/label';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, useUserProfile } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 const formSchema = z.object({
   aviationStackApiKey: z.string().optional(),
   newsApiKey: z.string().optional(),
   weatherApiKey: z.string().optional(),
+  preferredUnits: z.enum(['imperial', 'metric']).optional(),
 });
 
 export default function SettingsPage() {
-  const { apiKey: aviationStackApiKey } = useAviationStackApiKey();
-  const { apiKey: newsApiKey } = useNewsApiKey();
-  const { apiKey: weatherApiKey } = useWeatherApiKey();
+  const { userProfile } = useUserProfile();
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -48,18 +48,20 @@ export default function SettingsPage() {
       aviationStackApiKey: '',
       newsApiKey: '',
       weatherApiKey: '',
+      preferredUnits: 'imperial',
     }
   });
 
   useEffect(() => {
-    if (user) {
+    if (userProfile) {
         form.reset({
-            aviationStackApiKey: aviationStackApiKey || '',
-            newsApiKey: newsApiKey || '',
-            weatherApiKey: weatherApiKey || '',
+            aviationStackApiKey: userProfile.aviationStackApiKey || '',
+            newsApiKey: userProfile.newsApiKey || '',
+            weatherApiKey: userProfile.weatherApiKey || '',
+            preferredUnits: userProfile.preferredUnits || 'imperial',
         });
     }
-  }, [user, aviationStackApiKey, newsApiKey, weatherApiKey, form]);
+  }, [userProfile, form]);
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     if (!user || !firestore) {
@@ -76,11 +78,12 @@ export default function SettingsPage() {
       aviationStackApiKey: values.aviationStackApiKey,
       newsApiKey: values.newsApiKey,
       weatherApiKey: values.weatherApiKey,
+      preferredUnits: values.preferredUnits,
     });
     
     toast({
       title: 'Settings Saved',
-      description: 'Your API keys have been updated and saved to your profile.',
+      description: 'Your settings have been updated and saved to your profile.',
     });
   };
 
@@ -176,102 +179,149 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Settings</CardTitle>
-          <CardDescription>Manage your application settings, API keys, and theme.</CardDescription>
+          <CardDescription>Manage your application settings, API keys, and preferences.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-8">
-            <div className="space-y-4">
+        <CardContent>
+          <FormProvider {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-12">
+              
+              {/* Appearance Section */}
+              <div className="space-y-4">
                  <h3 className="text-lg font-medium flex items-center gap-2"><Palette /> Appearance</h3>
                  <div className="flex items-center space-x-2">
                     <Label>Theme</Label>
                     <ThemeSwitcher />
                  </div>
-            </div>
+              </div>
+              <Separator />
 
-            <Separator />
+              {/* Units Section */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-medium flex items-center gap-2"><Ruler /> Units &amp; Preferences</h3>
+                 <FormField
+                  control={form.control}
+                  name="preferredUnits"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel>Measurement Units</FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex flex-col space-y-1"
+                        >
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="imperial" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Imperial (feet, knots, pounds)
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="metric" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Metric (meters, km/h, kilograms)
+                            </FormLabel>
+                          </FormItem>
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <Separator />
             
-            <FormProvider {...form}>
-              <h3 className="text-lg font-medium flex items-center gap-2"><KeyRound /> API Keys</h3>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-lg mt-4">
-                <FormField
-                  control={form.control}
-                  name="aviationStackApiKey"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>AviationStack API Key</FormLabel>
-                      <FormControl>
-                        <Input icon={KeyRound} type="password" placeholder="Enter your AviationStack API key" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        Required for the Flight Tracker feature.
-                        <a href="https://aviationstack.com/signup/free" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent ml-1">
-                            Get a free key here.
-                        </a>
-                      </FormDescription>
-                      <FormMessage />
-                       <Button type="button" variant="outline" size="sm" onClick={handleTestAviationConnection} disabled={isTestingAviation}>
-                        {isTestingAviation ? <Loader2 className="animate-spin" /> : <Plug />}
-                        Test Connection
-                      </Button>
-                    </FormItem>
-                  )}
-                />
-                
-                 <FormField
-                  control={form.control}
-                  name="newsApiKey"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>NewsAPI.org API Key</FormLabel>
-                      <FormControl>
-                        <Input icon={Newspaper} type="password" placeholder="Enter your NewsAPI.org API key" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                         Required for the aviation news feed.
-                         <a href="https://newsapi.org/register" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent ml-1">
-                            Get a free key here.
-                        </a>
-                      </FormDescription>
-                      <FormMessage />
-                      <Button type="button" variant="outline" size="sm" onClick={handleTestNewsConnection} disabled={isTestingNews}>
-                        {isTestingNews ? <Loader2 className="animate-spin" /> : <Plug />}
-                        Test Connection
-                      </Button>
-                    </FormItem>
-                  )}
-                />
-                
-                 <FormField
-                  control={form.control}
-                  name="weatherApiKey"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>CheckWX API Key</FormLabel>
-                      <FormControl>
-                        <Input icon={Cloud} type="password" placeholder="Enter your CheckWX API key" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        Required for all weather features.
-                        <a href="https://www.checkwxapi.com/" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent ml-1">
-                            Get a free key here.
-                        </a>
-                      </FormDescription>
-                      <FormMessage />
-                      <Button type="button" variant="outline" size="sm" onClick={handleTestWeatherConnection} disabled={isTestingWeather}>
-                        {isTestingWeather ? <Loader2 className="animate-spin" /> : <Plug />}
-                        Test Connection
-                      </Button>
-                    </FormItem>
-                  )}
-                />
-                
-                <div className="flex flex-wrap gap-2">
-                    <Button type="submit">
-                      <Save />
-                      Save All Keys
-                    </Button>
+              {/* API Keys Section */}
+              <div className="space-y-8">
+                <h3 className="text-lg font-medium flex items-center gap-2"><KeyRound /> API Keys</h3>
+                <div className="space-y-8 max-w-lg">
+                  <FormField
+                    control={form.control}
+                    name="aviationStackApiKey"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>AviationStack API Key</FormLabel>
+                        <FormControl>
+                          <Input icon={KeyRound} type="password" placeholder="Enter your AviationStack API key" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Required for the Flight Tracker feature.
+                          <a href="https://aviationstack.com/signup/free" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent ml-1">
+                              Get a free key here.
+                          </a>
+                        </FormDescription>
+                        <FormMessage />
+                        <Button type="button" variant="outline" size="sm" onClick={handleTestAviationConnection} disabled={isTestingAviation}>
+                          {isTestingAviation ? <Loader2 className="animate-spin" /> : <Plug />}
+                          Test Connection
+                        </Button>
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="newsApiKey"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>NewsAPI.org API Key</FormLabel>
+                        <FormControl>
+                          <Input icon={Newspaper} type="password" placeholder="Enter your NewsAPI.org API key" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Required for the aviation news feed.
+                          <a href="https://newsapi.org/register" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent ml-1">
+                              Get a free key here.
+                          </a>
+                        </FormDescription>
+                        <FormMessage />
+                        <Button type="button" variant="outline" size="sm" onClick={handleTestNewsConnection} disabled={isTestingNews}>
+                          {isTestingNews ? <Loader2 className="animate-spin" /> : <Plug />}
+                          Test Connection
+                        </Button>
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="weatherApiKey"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>CheckWX API Key</FormLabel>
+                        <FormControl>
+                          <Input icon={Cloud} type="password" placeholder="Enter your CheckWX API key" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Required for all weather features.
+                          <a href="https://www.checkwxapi.com/" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent ml-1">
+                              Get a free key here.
+                          </a>
+                        </FormDescription>
+                        <FormMessage />
+                        <Button type="button" variant="outline" size="sm" onClick={handleTestWeatherConnection} disabled={isTestingWeather}>
+                          {isTestingWeather ? <Loader2 className="animate-spin" /> : <Plug />}
+                          Test Connection
+                        </Button>
+                      </FormItem>
+                    )}
+                  />
                 </div>
-              </form>
-            </FormProvider>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-4">
+                  <Button type="submit">
+                    <Save />
+                    Save All Settings
+                  </Button>
+              </div>
+            </form>
+          </FormProvider>
         </CardContent>
       </Card>
     </div>

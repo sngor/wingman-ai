@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "UserAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAccount",
+      "type": "object",
+      "description": "Stores user account information, linked to an external authentication provider (e.g., Google).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user account."
+        },
+        "externalAuthProvider": {
+          "type": "string",
+          "description": "The name of the external authentication provider (e.g., 'Google')."
+        },
+        "externalId": {
+          "type": "string",
+          "description": "The user's unique identifier from the external authentication provider."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's display name (e.g., as provided by Google)."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserAccount 1:1 UserProfile)"
+        }
+      },
+      "required": [
+        "id",
+        "externalAuthProvider",
+        "externalId",
+        "email",
+        "displayName",
+        "userProfileId"
+      ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Stores additional user profile information, including API keys.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL of the user's profile picture.",
+          "format": "uri"
+        },
+        "preferredUnits": {
+          "type": "string",
+          "description": "The users preferred units of measurement.",
+          "enum": ["imperial", "metric"]
+        },
+        "aviationStackApiKey": {
+          "type": "string",
+          "description": "API key for AviationStack service."
+        },
+        "newsApiKey": {
+          "type": "string",
+          "description": "API key for NewsAPI.org service."
+        },
+        "weatherApiKey": {
+          "type": "string",
+          "description": "API key for CheckWX service."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "google.com"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/userAccounts/{userAccountId}",
+        "definition": {
+          "entityName": "UserAccount",
+          "schema": {
+            "$ref": "#/backend/entities/UserAccount"
+          },
+          "description": "Stores user account information. The 'userAccountId' MUST match the Firebase Auth UID for path-based ownership. This enforces that only the user can read/write their own account. Includes the userProfileId for referencing the associated profile.",
+          "params": [
+            {
+              "name": "userAccountId",
+              "description": "The unique ID of the user account, matching the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{userProfileId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. The 'userProfileId' MUST match the Firebase Auth UID for path-based ownership. This enforces that only the user can read/write their own profile.",
+          "params": [
+            {
+              "name": "userProfileId",
+              "description": "The unique ID of the user profile, matching the Firebase Auth UID."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed for the Wingman AI application, focusing on secure and individual user data management. It establishes a clear separation between core authentication data and user-specific profile information.\n\nKey design choices:\n\n1.  **User Data Isolation**: The top-level collections are `/userAccounts` and `/userProfiles`. Using the Firebase Auth UID as the document ID (`userAccountId` and `userProfileId`) is a critical security practice. It enables path-based security rules, ensuring that a user can only ever access their own documents (e.g., `allow read, write: if request.auth.uid == userAccountId;`). This prevents one user from accessing another user's data.\n\n2.  **Account vs. Profile Separation**: `/userAccounts` stores essential authentication-related information (like email and provider ID), while `/userProfiles` stores application-specific data (like name and preferences). This separation of concerns simplifies data management. For example, authentication data remains distinct from profile data that might be edited by the user within the app.\n\n3.  **Scalability**: This structure is scalable. Future user-specific data, such as flight logs, saved reports, or training progress, can be added as new top-level collections (e.g., `/flightLogs/{userId}/...`) or as asub-collections under a user's profile, always using the `userId` in the path to maintain security boundaries."
+  }
+}

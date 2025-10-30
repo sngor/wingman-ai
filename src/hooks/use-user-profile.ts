@@ -12,6 +12,7 @@ export interface UserProfile {
   lastName: string;
   profilePictureUrl: string;
   email: string;
+  preferredUnits?: 'imperial' | 'metric';
   aviationStackApiKey?: string;
   newsApiKey?: string;
   weatherApiKey?: string;
