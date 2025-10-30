@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -33,13 +34,21 @@ export function InteractiveQuiz() {
   const recommendedLessons = useMemo(() => {
     if (incorrectQuestions.length === 0) return [];
     
-    const weakTopics = new Set(incorrectQuestions.map(q => q.topic.toLowerCase()));
+    const weakTopics = new Set(incorrectQuestions.map(q => q.topic.toLowerCase().trim()));
     const recommended = new Set<Lesson>();
 
-    weakTopics.forEach(weakTopic => {
-        pilotLessons.forEach(lesson => {
-            if (lesson.topics.some(lessonTopic => weakTopic.includes(lessonTopic) || lessonTopic.includes(weakTopic))) {
-                recommended.add(lesson);
+    pilotLessons.forEach(lesson => {
+        // Check if the lesson title itself is a weak topic
+        if (weakTopics.has(lesson.title.toLowerCase().trim())) {
+             recommended.add(lesson);
+        }
+        // Check if any of the lesson's defined topics are related
+        lesson.topics.forEach(lessonTopic => {
+            const lowerLessonTopic = lessonTopic.toLowerCase().trim();
+            for (const weak of weakTopics) {
+                if (weak.includes(lowerLessonTopic) || lowerLessonTopic.includes(weak)) {
+                    recommended.add(lesson);
+                }
             }
         });
     });

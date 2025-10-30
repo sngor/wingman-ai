@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemoFirebase } from '@/firebase/provider';
 import { doc } from 'firebase/firestore';
-import { useFirestore, useUser, useDoc, type WithId } from '@/firebase';
+import { useFirestore, useUser, useDoc } from '@/firebase';
 
 // Define the shape of the user profile data
 export interface UserProfile {
@@ -22,7 +22,7 @@ export function useUserProfile() {
   const firestore = useFirestore();
   const { user } = useUser();
 
-  const userProfileRef = useMemo(() => {
+  const userProfileRef = useMemoFirebase(() => {
     if (!user || !firestore) return null;
     return doc(firestore, 'userProfiles', user.uid);
   }, [user, firestore]);

@@ -5,12 +5,13 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser, useFirestore } from '@/firebase';
 import { GoogleAuthProvider, signInWithPopup, User } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plane } from 'lucide-react';
 import { FcGoogle } from 'react-icons/fc';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -53,21 +54,17 @@ export default function LoginPage() {
       email: email || '',
     };
 
-    try {
-        if (!userProfileSnap.exists()) {
-            // If the profile doesn't exist, create it with default empty API keys
-            await setDoc(userProfileRef, {
-                ...profileData,
-                aviationStackApiKey: '',
-                newsApiKey: '',
-                weatherApiKey: '',
-            });
-        } else {
-            // If it exists, just update the core profile info, preserving the API keys
-             await setDoc(userProfileRef, profileData, { merge: true });
-        }
-    } catch (error) {
-      console.error("Error creating or updating user profile:", error);
+    if (!userProfileSnap.exists()) {
+        // If the profile doesn't exist, create it with default empty API keys
+        setDocumentNonBlocking(userProfileRef, {
+            ...profileData,
+            aviationStackApiKey: '',
+            newsApiKey: '',
+            weatherApiKey: '',
+        }, {}); // Use an empty options object for a direct set
+    } else {
+        // If it exists, just update the core profile info, preserving the API keys
+         setDocumentNonBlocking(userProfileRef, profileData, { merge: true });
     }
   };
   

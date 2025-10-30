@@ -36,9 +36,9 @@ export async function newsAnalyzer(input: NewsAnalyzerInput): Promise<NewsAnalyz
 
 const newsAnalyzerPrompt = ai.definePrompt({
     name: 'newsAnalyzerPrompt',
-    input: { schema: NewsAnalyzerInputSchema },
+    input: { schema: z.object({ articlesJsonString: z.string() }) },
     output: { schema: NewsAnalyzerOutputSchema },
-    model: 'googleai/gemini-2.5-pro',
+    model: 'googleai/gemini-1.5-pro',
     prompt: `You are an expert aviation safety analyst. Your task is to scan a list of news article headlines and descriptions to identify any CRITICAL and URGENT safety-of-flight issues that would require a pilot's immediate attention.
 
 Focus ONLY on topics like:
@@ -64,7 +64,6 @@ const newsAnalyzerFlow = ai.defineFlow(
     },
     async (input) => {
         const { output } = await newsAnalyzerPrompt({
-            ...input,
             articlesJsonString: JSON.stringify(input.articles, null, 2),
         });
         return output!;
