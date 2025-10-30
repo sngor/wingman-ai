@@ -106,7 +106,7 @@ export default function WeightBalancePage() {
                         <CardContent className="space-y-4">
                             {/* Front Seats */}
                             <div className="space-y-2">
-                                <FormLabel className="flex items-center gap-2"><User />Front Seats (lbs)</FormLabel>
+                                <Label className="flex items-center gap-2"><User />Front Seats (lbs)</Label>
                                 <div className="grid grid-cols-2 gap-4">
                                      <FormField control={form.control} name="frontSeats.pilot" render={({ field }) => (
                                         <FormItem><FormLabel className="text-xs text-muted-foreground">Pilot</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
@@ -124,7 +124,7 @@ export default function WeightBalancePage() {
                              <Separator />
                             {/* Baggage */}
                              <div className="space-y-2">
-                                <FormLabel className="flex items-center gap-2"><BaggageClaim />Baggage (lbs)</FormLabel>
+                                <Label className="flex items-center gap-2"><BaggageClaim />Baggage (lbs)</Label>
                                 <div className="grid grid-cols-2 gap-4">
                                      <FormField control={form.control} name="baggage.area1" render={({ field }) => (
                                         <FormItem><FormLabel className="text-xs text-muted-foreground">Area 1 (Max 120)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
