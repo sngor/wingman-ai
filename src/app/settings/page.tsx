@@ -165,7 +165,10 @@ export default function SettingsPage() {
                         <Input icon={KeyRound} type="password" placeholder="Enter your AviationStack API key" {...field} />
                       </FormControl>
                       <FormDescription>
-                        Required for the Flight Tracker feature. Stored locally in your browser.
+                        Required for the Flight Tracker feature.{' '}
+                        <a href="https://aviationstack.com/signup/free" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent">
+                            Get a free key here.
+                        </a>
                       </FormDescription>
                       <FormMessage />
                        <Button type="button" variant="outline" size="sm" onClick={handleTestAviationConnection} disabled={isTestingAviation}>
@@ -186,7 +189,10 @@ export default function SettingsPage() {
                         <Input icon={Newspaper} type="password" placeholder="Enter your NewsAPI.org API key" {...field} />
                       </FormControl>
                       <FormDescription>
-                        Required for the aviation news feed on the dashboard. Get a free key from NewsAPI.org.
+                         Required for the aviation news feed.{' '}
+                         <a href="https://newsapi.org/register" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent">
+                            Get a free key here.
+                        </a>
                       </FormDescription>
                       <FormMessage />
                       <Button type="button" variant="outline" size="sm" onClick={handleTestNewsConnection} disabled={isTestingNews}>
@@ -207,7 +213,10 @@ export default function SettingsPage() {
                         <Input icon={Cloud} type="password" placeholder="Enter your CheckWX API key" {...field} />
                       </FormControl>
                       <FormDescription>
-                        Required for the Weather feature. Get a free key from CheckWX.
+                        Required for all weather features.{' '}
+                        <a href="https://www.checkwx.com/api/newkey" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent">
+                            Get a free key here.
+                        </a>
                       </FormDescription>
                       <FormMessage />
                       <Button type="button" variant="outline" size="sm" onClick={handleTestWeatherConnection} disabled={isTestingWeather}>
