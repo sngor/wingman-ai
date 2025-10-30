@@ -13,11 +13,61 @@ import { getFlightData } from '@/lib/services/flight-service';
 import { processFlightData, type ProcessedFlightData } from '@/ai/flows/flight-tracker-flow';
 import { FlightInfoCard } from '@/components/flight-tracker/flight-info-card';
 import { getWeather } from '@/lib/services/weather-service';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface FlightDataWithWeather extends ProcessedFlightData {
     departureWeather?: string;
     arrivalWeather?: string;
 }
+
+function FlightInfoSkeleton() {
+  return (
+    <Card className="overflow-hidden">
+      <CardHeader>
+        <div className="flex justify-between items-start">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-64" />
+          </div>
+          <Skeleton className="h-8 w-20 rounded-full" />
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="space-y-3 rounded-lg border bg-muted/30 p-4">
+          <div className="flex justify-between items-center">
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-5 w-24" />
+          </div>
+          <Skeleton className="h-4 w-full" />
+          <div className="flex justify-between items-center">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+          <div className="space-y-4 rounded-lg border p-4 lg:col-span-3">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-px w-full" />
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <div className="space-y-4 rounded-lg border p-4 lg:col-span-2">
+             <Skeleton className="h-6 w-40" />
+             <Skeleton className="h-8 w-full" />
+             <Skeleton className="h-8 w-full" />
+             <Skeleton className="h-px w-full" />
+             <Skeleton className="h-8 w-full" />
+             <Skeleton className="h-8 w-full" />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 
 export default function FlightTrackerPage() {
     const { apiKey: aviationStackApiKey, isApiKeySet: isAviationKeySet } = useAviationStackApiKey();
@@ -46,7 +96,7 @@ export default function FlightTrackerPage() {
             // Fetch flight data
             const rawData = await getFlightData(flightIata, aviationStackApiKey!);
             if (!rawData || !rawData.data || rawData.data.length === 0) {
-                 setError(`Flight ${flightIata.toUpperCase()} not found. It may not be currently active.`);
+                 setError(`Flight ${flightIata.toUpperCase()} not found. Ensure the flight is currently active or check the IATA number.`);
                  setIsLoading(false);
                  return;
             }
@@ -132,14 +182,7 @@ export default function FlightTrackerPage() {
         </CardContent>
       </Card>
 
-    {isLoading && (
-        <div className="flex h-64 items-center justify-center rounded-lg border border-dashed">
-            <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                <Loader2 className="h-8 w-8 animate-spin" />
-                <p>Searching for flight...</p>
-            </div>
-        </div>
-    )}
+    {isLoading && <FlightInfoSkeleton />}
 
     {error && (
          <Card className="border-destructive bg-destructive/10">
