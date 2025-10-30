@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { KeyRound, Save, Loader2, Plug, Newspaper, Cloud, Palette } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { testApiConnection as testAviationStackConnection } from '@/lib/services/flight-service';
@@ -19,6 +19,7 @@ import { testApiConnection as testWeatherConnection } from '@/lib/services/weath
 import { useState } from 'react';
 import { Separator } from '@/components/ui/separator';
 import { ThemeSwitcher } from '@/components/theme-switcher';
+import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   aviationStackApiKey: z.string().min(1, { message: 'API key cannot be empty.' }),
@@ -157,7 +158,7 @@ export default function SettingsPage() {
             <div className="space-y-4">
                  <h3 className="text-lg font-medium flex items-center gap-2"><Palette /> Appearance</h3>
                  <div className="flex items-center space-x-2">
-                    <FormLabel>Theme</FormLabel>
+                    <Label>Theme</Label>
                     <ThemeSwitcher />
                  </div>
             </div>
