@@ -26,6 +26,8 @@ Wingman AI is a smart co-pilot application designed to enhance flight safety and
 
 - **"What If" Scenario Planner**: An emergency preparedness tool that uses your live location to suggest the best diversion airports and provides critical checklists for various in-flight emergencies (e.g., engine failure, electrical failure).
 
+- **AI-Powered Weight & Balance**: A dedicated calculator for a Cessna 172. Input passenger, baggage, and fuel loads, and the AI will calculate the total weight and center of gravity. It then provides a clear "in-limits" or "out-of-limits" status and offers specific, actionable recommendations to correct any loading issues.
+
 - **Fatigue & Focus Tracker**: Uses your webcam and a server-side vision AI model to analyze cognitive focus in real-time, providing a focus score and alerts to help mitigate fatigue during long flights.
 
 ### Training & Knowledge Hub
