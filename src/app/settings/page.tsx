@@ -11,13 +11,14 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription, FormMessage } from '@/components/ui/form';
-import { KeyRound, Save, Loader2, Plug, Newspaper, Cloud } from 'lucide-react';
+import { KeyRound, Save, Loader2, Plug, Newspaper, Cloud, Palette } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { testApiConnection as testAviationStackConnection } from '@/lib/services/flight-service';
 import { testApiConnection as testNewsApiConnection } from '@/lib/services/news-service';
 import { testApiConnection as testWeatherConnection } from '@/lib/services/weather-service';
 import { useState } from 'react';
 import { Separator } from '@/components/ui/separator';
+import { ThemeSwitcher } from '@/components/theme-switcher';
 
 const formSchema = z.object({
   aviationStackApiKey: z.string().min(1, { message: 'API key cannot be empty.' }),
@@ -150,11 +151,19 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Settings</CardTitle>
-          <CardDescription>Manage your application settings and API keys.</CardDescription>
+          <CardDescription>Manage your application settings, API keys, and theme.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-8">
+            <div className="space-y-4">
+                 <h3 className="text-lg font-medium flex items-center gap-2"><Palette /> Appearance</h3>
+                 <ThemeSwitcher />
+            </div>
+
+            <Separator />
+            
             <FormProvider {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-lg">
+              <h3 className="text-lg font-medium flex items-center gap-2"><KeyRound /> API Keys</h3>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-lg mt-4">
                 <FormField
                   control={form.control}
                   name="aviationStackApiKey"
@@ -178,7 +187,7 @@ export default function SettingsPage() {
                     </FormItem>
                   )}
                 />
-                <Separator />
+                
                  <FormField
                   control={form.control}
                   name="newsApiKey"
@@ -202,7 +211,7 @@ export default function SettingsPage() {
                     </FormItem>
                   )}
                 />
-                <Separator />
+                
                  <FormField
                   control={form.control}
                   name="weatherApiKey"
