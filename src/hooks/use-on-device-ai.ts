@@ -40,9 +40,12 @@ export function useOnDeviceAi<T>({ schema }: UseOnDeviceAiProps<T>) {
         }
 
         setIsApiAvailable(true);
-        if (availability === 'readily' || availability === 'after-download') {
-            const instance = await window.ai.createGenericSession();
-            setSession(instance);
+        if (availability === 'readily') {
+          const instance = await window.ai.createGenericSession();
+          setSession(instance);
+        } else if (availability === 'after-download') {
+          const instance = await window.ai.createGenericSession();
+          setSession(instance);
         }
       } else {
         setIsApiAvailable(false);
@@ -105,5 +108,3 @@ export function useOnDeviceAi<T>({ schema }: UseOnDeviceAiProps<T>) {
     isApiAvailable,
   };
 }
-
-    

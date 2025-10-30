@@ -38,7 +38,10 @@ export function useSummarizer() {
 
         setIsApiAvailable(true);
         // Only create the summarizer instance if it's readily available or after download.
-        if (availability === 'readily' || availability === 'after-download') {
+        if (availability === 'readily') {
+            const instance = await window.ai.createTextSummarizer();
+            setSummarizer(instance);
+        } else if (availability === 'after-download') {
             const instance = await window.ai.createTextSummarizer();
             setSummarizer(instance);
         }
