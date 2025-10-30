@@ -156,7 +156,10 @@ export default function SettingsPage() {
         <CardContent className="space-y-8">
             <div className="space-y-4">
                  <h3 className="text-lg font-medium flex items-center gap-2"><Palette /> Appearance</h3>
-                 <ThemeSwitcher />
+                 <div className="flex items-center space-x-2">
+                    <FormLabel>Theme</FormLabel>
+                    <ThemeSwitcher />
+                 </div>
             </div>
 
             <Separator />
