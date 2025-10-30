@@ -214,7 +214,7 @@ export default function SettingsPage() {
                       </FormControl>
                       <FormDescription>
                         Required for all weather features.{' '}
-                        <a href="https://www.checkwx.com/api/newkey" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent">
+                        <a href="https://www.checkwxapi.com/" target="_blank" rel="noopener noreferrer" className="underline hover:text-accent">
                             Get a free key here.
                         </a>
                       </FormDescription>
