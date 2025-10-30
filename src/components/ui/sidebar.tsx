@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -123,9 +124,9 @@ const sidebarMenuItemVariants = cva(
         false: "h-10 w-10 justify-center",
       },
       isActive: {
-        true: "bg-primary/10 text-primary",
+        true: "bg-accent text-accent-foreground",
         false:
-          "text-muted-foreground hover:bg-primary/10 hover:text-primary",
+          "text-muted-foreground hover:bg-muted/80 hover:text-foreground",
       },
     },
     defaultVariants: {
