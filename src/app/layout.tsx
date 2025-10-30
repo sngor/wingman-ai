@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: 'An intelligent co-pilot to reduce cognitive load and enhance flight safety.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/favicon.ico',
+    icon: '/logo.svg',
   },
 };
 
