@@ -18,7 +18,7 @@ import { useWeatherApiKey } from '@/hooks/use-weather-api-key';
 import { getWeather } from '@/lib/services/weather-service';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
-import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useOnDeviceAi } from '@/hooks/use-on-device-ai';
 
 // This is the output we expect from the on-device AI.
