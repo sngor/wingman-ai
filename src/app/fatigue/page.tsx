@@ -220,13 +220,13 @@ export default function FatiguePage() {
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-md border bg-muted">
               <video ref={videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
-              {!isCameraEnabled && (
+              {!isCameraEnabled && hasCameraPermission !== false && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
                     <VideoOff className="h-10 w-10 mb-2"/>
                     <p>Camera is off.</p>
                 </div>
               )}
-               {isCameraEnabled && hasCameraPermission === false && (
+               {hasCameraPermission === false && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-muted-foreground bg-background/80">
                         <VideoOff className="h-10 w-10 mb-2 text-destructive"/>
                         <p className="font-semibold text-destructive">Camera Access Denied</p>
@@ -256,7 +256,7 @@ export default function FatiguePage() {
                         content={({ active, payload }) => {
                             if (active && payload && payload.length) {
                                 return (
-                                <div className="rounded-lg border bg-background/95 p-2 shadow-lg backdrop-blur">
+                                <div className="rounded-lg border bg-background/95 p-2 shadow-lg backdrop-blur-sm">
                                     <div className="flex flex-col">
                                         <span className="text-xs uppercase text-muted-foreground">{payload[0].payload.time}</span>
                                         <span className="font-bold text-lg text-foreground">{payload[0].value}% Focus</span>

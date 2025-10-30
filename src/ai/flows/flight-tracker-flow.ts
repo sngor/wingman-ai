@@ -21,29 +21,29 @@ const AviationStackFlightDataSchema = z.object({
 // The final, cleaned-up data structure we want our flow to return
 const ProcessedFlightDataSchema = z.object({
   flight: z.object({
-    iata: z.string(),
+    iata: z.string().nullable(),
     status: z.string(),
   }),
   departure: z.object({
-    airport: z.string(),
-    timezone: z.string(),
-    iata: z.string(),
-    icao: z.string(),
+    airport: z.string().nullable(),
+    timezone: z.string().nullable(),
+    iata: z.string().nullable(),
+    icao: z.string().nullable(),
     gate: z.string().nullable(),
     scheduled: z.string(),
     actual: z.string().nullable(),
   }),
   arrival: z.object({
-    airport: z.string(),
-    timezone: z.string(),
-    iata: z.string(),
-    icao: z.string(),
+    airport: z.string().nullable(),
+    timezone: z.string().nullable(),
+    iata: z.string().nullable(),
+    icao: z.string().nullable(),
     gate: z.string().nullable(),
     scheduled: z.string(),
     estimated: z.string().nullable(),
   }),
   airline: z.object({
-    name: z.string(),
+    name: z.string().nullable(),
   }),
   aircraft: z.object({
     type: z.string().nullable(),
@@ -115,12 +115,12 @@ const processFlightDataFlow = ai.defineFlow(
     // This flow now only transforms data, it doesn't fetch it.
     const flightData = apiResponse.data[0];
 
-    const formatDate = (date: string | null | undefined, timezone: string) => {
+    const formatDate = (date: string | null | undefined, timezone: string | null) => {
         if (!date) return 'N/A';
         try {
             // We can't format with a timezone identifier directly in date-fns v2 without helpers,
-            // so we'll show the local time and the timezone name.
-            return `${format(parseISO(date), 'MMM d, HH:mm')} (${timezone})`;
+            // so we'll show the local time and the timezone name if available.
+            return `${format(parseISO(date), 'MMM d, HH:mm')}${timezone ? ` (${timezone})` : ''}`;
         } catch {
             return 'Invalid Date';
         }
@@ -139,32 +139,32 @@ const processFlightDataFlow = ai.defineFlow(
     // Transform the raw data into our desired clean format
     const processedData: ProcessedFlightData = {
       flight: {
-        iata: flightData.flight.iata,
+        iata: flightData.flight?.iata || 'N/A',
         status: flightData.flight_status,
       },
       departure: {
-        airport: flightData.departure.airport,
-        timezone: flightData.departure.timezone,
-        iata: flightData.departure.iata,
-        icao: flightData.departure.icao,
-        gate: flightData.departure.gate,
-        scheduled: formatDate(flightData.departure.scheduled, flightData.departure.timezone),
-        actual: flightData.departure.actual ? formatDate(flightData.departure.actual, flightData.departure.timezone) : 'Not departed',
+        airport: flightData.departure?.airport || 'N/A',
+        timezone: flightData.departure?.timezone || null,
+        iata: flightData.departure?.iata || 'N/A',
+        icao: flightData.departure?.icao || 'N/A',
+        gate: flightData.departure?.gate || null,
+        scheduled: formatDate(flightData.departure?.scheduled, flightData.departure?.timezone),
+        actual: flightData.departure?.actual ? formatDate(flightData.departure.actual, flightData.departure.timezone) : 'Not departed',
       },
       arrival: {
-        airport: flightData.arrival.airport,
-        timezone: flightData.arrival.timezone,
-        iata: flightData.arrival.iata,
-        icao: flightData.arrival.icao,
-        gate: flightData.arrival.gate,
-        scheduled: formatDate(flightData.arrival.scheduled, flightData.arrival.timezone),
-        estimated: flightData.arrival.estimated ? formatDate(flightData.arrival.estimated, flightData.arrival.timezone) : 'N/A',
+        airport: flightData.arrival?.airport || 'N/A',
+        timezone: flightData.arrival?.timezone || null,
+        iata: flightData.arrival?.iata || 'N/A',
+        icao: flightData.arrival?.icao || 'N/A',
+        gate: flightData.arrival?.gate || null,
+        scheduled: formatDate(flightData.arrival?.scheduled, flightData.arrival?.timezone),
+        estimated: flightData.arrival?.estimated ? formatDate(flightData.arrival.estimated, flightData.arrival.timezone) : 'N/A',
       },
       airline: {
-        name: flightData.airline.name,
+        name: flightData.airline?.name || 'N/A',
       },
       aircraft: {
-        type: flightData.aircraft?.icao || 'N/A',
+        type: flightData.aircraft?.icao24 || flightData.aircraft?.icao || 'N/A',
         registration: flightData.aircraft?.registration || 'N/A',
       },
       live: convertedLive,

@@ -3,6 +3,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { cva, type VariantProps } from "class-variance-authority"
 import { PanelLeft, X } from "lucide-react"
 
@@ -255,6 +256,7 @@ export const SidebarInset = () => null
 
 function MobileNav({ close }: { close: () => void }) {
   const { navItems } = useSidebar();
+  const pathname = usePathname();
   
   return (
     <nav className="grid gap-2 text-lg font-medium">
@@ -265,7 +267,7 @@ function MobileNav({ close }: { close: () => void }) {
           onClick={close}
           className={cn(
             "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
-            location.pathname.startsWith(item.href)
+            pathname.startsWith(item.href)
               ? "bg-primary/10 text-primary"
               : "text-muted-foreground hover:bg-primary/10 hover:text-primary"
           )}
