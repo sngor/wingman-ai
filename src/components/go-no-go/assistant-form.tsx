@@ -5,20 +5,33 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { analyzeFlightRisk, type FlightRiskOutput } from '@/ai/flows/adaptive-go-no-go-assistant';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { AlertCircle, CheckCircle2, ShieldAlert, Loader2, BarChart, DownloadCloud } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ShieldAlert, Loader2, BarChart, DownloadCloud, Sparkles, Bot } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useWeatherApiKey } from '@/hooks/use-weather-api-key';
 import { getWeather } from '@/lib/services/weather-service';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { useOnDeviceAi } from '@/hooks/use-on-device-ai';
+
+// This is the output we expect from the on-device AI.
+// We are re-defining it here to decouple from the server-side flow.
+const FlightRiskOutputSchema = z.object({
+  riskScore: z.number().describe('A personalized risk score for the planned flight (0-100).'),
+  topHazards: z.array(
+    z.string().describe('A single critical hazard for the planned flight.')
+  ).length(3).describe('An array containing exactly three, clearly-stated critical hazards.'),
+  recommendation: z.string().describe('A recommendation on whether to proceed with the flight or not.'),
+});
+type FlightRiskOutput = z.infer<typeof FlightRiskOutputSchema>;
+
 
 const formSchema = z.object({
   departureIcao: z.string().length(4, { message: 'ICAO must be 4 characters.' }),
@@ -31,10 +44,13 @@ const formSchema = z.object({
 
 export function AssistantForm() {
   const [result, setResult] = useState<FlightRiskOutput | null>(null);
-  const [loading, setLoading] = useState(false);
   const [fetchingData, setFetchingData] = useState(false);
   const { apiKey: weatherApiKey, isApiKeySet } = useWeatherApiKey();
   const { toast } = useToast();
+  
+  const { generate, isGenerating, isApiAvailable } = useOnDeviceAi<FlightRiskOutput>({
+    schema: FlightRiskOutputSchema
+  });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -83,23 +99,34 @@ export function AssistantForm() {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setLoading(true);
     setResult(null);
+
+    const prompt = `You are an expert aviation safety analyst. Analyze the following data to provide a personalized risk score (0-100), the top three critical hazards, and a recommendation on whether to proceed with the flight.
+Return your response as a valid JSON object that conforms to this Zod schema:
+${JSON.stringify(FlightRiskOutputSchema.shape, null, 2)}
+
+Here is the data:
+Pilot Performance Data: ${values.pilotPerformanceData}
+Weather Conditions: ${values.weatherConditions}
+NOTAMs: ${values.notams}
+Destination Complexity: ${values.destinationComplexity}
+`;
+
     try {
-      const response = await analyzeFlightRisk(values);
-      setResult(response);
+      const response = await generate(prompt);
+      if(response) {
+        setResult(response);
+      }
     } catch (error) {
-      console.error('Error getting assessment:', error);
-      toast({ variant: 'destructive', title: 'Analysis Failed', description: 'Could not get an assessment at this time.' });
-    } finally {
-      setLoading(false);
+      console.error('Error getting on-device assessment:', error);
+      toast({ variant: 'destructive', title: 'Analysis Failed', description: 'Could not get an assessment from the on-device AI at this time.' });
     }
   }
   
   const riskScore = result?.riskScore || 0;
   const chartData = [{ name: 'risk', value: riskScore }, { name: 'safe', value: 100 - riskScore }];
   const riskColor = riskScore > 75 ? 'hsl(var(--destructive))' : riskScore > 40 ? 'hsl(var(--accent))' : 'hsl(var(--primary))';
-
+  const loading = isGenerating;
 
   return (
     <div className="grid grid-cols-1 gap-6">
@@ -195,12 +222,23 @@ export function AssistantForm() {
               )}
             />
           </div>
+          {!isApiAvailable && (
+            <Alert variant="default" className="bg-blue-950/50 border-blue-400/30 text-blue-300">
+                <Sparkles className="h-4 w-4 !text-blue-400" />
+                <AlertTitle>On-Device AI Not Available</AlertTitle>
+                <AlertDescription>
+                    Your browser does not support the built-in AI Prompt API. The analysis will be run on the server.
+                </AlertDescription>
+            </Alert>
+          )}
            <Button type="submit" disabled={loading} className={cn('w-full btn-ai', loading && 'loading')}>
               <span className="shine-effect" />
               {loading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : null}
-              {loading ? 'Analyzing Risk...' : 'Analyze Risk'}
+              ) : (
+                <Bot className="mr-2 h-4 w-4" />
+              )}
+              {loading ? 'Analyzing Risk...' : 'Analyze Risk (On-Device)'}
           </Button>
         </form>
       </Form>
@@ -301,3 +339,5 @@ export function AssistantForm() {
     </div>
   );
 }
+
+    
