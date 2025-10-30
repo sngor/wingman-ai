@@ -45,7 +45,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Stores additional user profile information.",
+      "description": "Stores additional user profile information, including API keys.",
       "properties": {
         "id": {
           "type": "string",
@@ -67,6 +67,18 @@
         "preferredUnits": {
           "type": "string",
           "description": "The users preferred units of measurement."
+        },
+        "aviationStackApiKey": {
+          "type": "string",
+          "description": "API key for AviationStack service."
+        },
+        "newsApiKey": {
+          "type": "string",
+          "description": "API key for NewsAPI.org service."
+        },
+        "weatherApiKey": {
+          "type": "string",
+          "description": "API key for CheckWX service."
         }
       },
       "required": [

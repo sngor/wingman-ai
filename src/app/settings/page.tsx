@@ -10,39 +10,40 @@ import { Button } from '@/components/ui/button';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { KeyRound, Save, Loader2, Plug, Newspaper, Cloud, Palette } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { testApiConnection as testAviationStackConnection } from '@/lib/services/flight-service';
 import { testApiConnection as testNewsApiConnection } from '@/lib/services/news-service';
 import { testApiConnection as testWeatherConnection } from '@/lib/services/weather-service';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Separator } from '@/components/ui/separator';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Label } from '@/components/ui/label';
+import { useUser, useFirestore } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const formSchema = z.object({
-  aviationStackApiKey: z.string().min(1, { message: 'API key cannot be empty.' }),
-  newsApiKey: z.string().min(1, { message: 'API key cannot be empty.' }),
-  weatherApiKey: z.string().min(1, { message: 'API key cannot be empty.' }),
+  aviationStackApiKey: z.string().optional(),
+  newsApiKey: z.string().optional(),
+  weatherApiKey: z.string().optional(),
 });
 
 export default function SettingsPage() {
-  const { apiKey: aviationStackApiKey, setApiKey: setAviationStackApiKey } = useAviationStackApiKey();
-  const { apiKey: newsApiKey, setApiKey: setNewsApiKey } = useNewsApiKey();
-  const { apiKey: weatherApiKey, setApiKey: setWeatherApiKey } = useWeatherApiKey();
+  const { apiKey: aviationStackApiKey } = useAviationStackApiKey();
+  const { apiKey: newsApiKey } = useNewsApiKey();
+  const { apiKey: weatherApiKey } = useWeatherApiKey();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const { toast } = useToast();
+
   const [isTestingAviation, setIsTestingAviation] = useState(false);
   const [isTestingNews, setIsTestingNews] = useState(false);
   const [isTestingWeather, setIsTestingWeather] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    values: {
-      aviationStackApiKey: aviationStackApiKey || '',
-      newsApiKey: newsApiKey || '',
-      weatherApiKey: weatherApiKey || '',
-    },
     defaultValues: {
       aviationStackApiKey: '',
       newsApiKey: '',
@@ -50,13 +51,36 @@ export default function SettingsPage() {
     }
   });
 
-   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    setAviationStackApiKey(values.aviationStackApiKey);
-    setNewsApiKey(values.newsApiKey);
-    setWeatherApiKey(values.weatherApiKey);
+  useEffect(() => {
+    if (user) {
+        form.reset({
+            aviationStackApiKey: aviationStackApiKey || '',
+            newsApiKey: newsApiKey || '',
+            weatherApiKey: weatherApiKey || '',
+        });
+    }
+  }, [user, aviationStackApiKey, newsApiKey, weatherApiKey, form]);
+
+  const onSubmit = (values: z.infer<typeof formSchema>) => {
+    if (!user || !firestore) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'You must be logged in to save settings.',
+      });
+      return;
+    }
+
+    const userProfileRef = doc(firestore, 'userProfiles', user.uid);
+    updateDocumentNonBlocking(userProfileRef, {
+      aviationStackApiKey: values.aviationStackApiKey,
+      newsApiKey: values.newsApiKey,
+      weatherApiKey: values.weatherApiKey,
+    });
+    
     toast({
       title: 'Settings Saved',
-      description: 'Your API keys have been updated.',
+      description: 'Your API keys have been updated and saved to your profile.',
     });
   };
 

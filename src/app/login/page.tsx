@@ -3,8 +3,9 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth, useUser } from '@/firebase/provider';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { useAuth, useUser, useFirestore } from '@/firebase';
+import { GoogleAuthProvider, signInWithPopup, User } from 'firebase/auth';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plane } from 'lucide-react';
@@ -12,6 +13,7 @@ import { FcGoogle } from 'react-icons/fc';
 
 export default function LoginPage() {
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
@@ -22,14 +24,41 @@ export default function LoginPage() {
   }, [user, isUserLoading, router]);
 
   const handleSignIn = async () => {
-    if (!auth) return;
+    if (!auth || !firestore) return;
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      await createProfileIfNotExists(result.user);
       // The redirect is handled by the useEffect hook
     } catch (error) {
       console.error('Error signing in with Google:', error);
-      // Optionally, show a toast notification to the user
+    }
+  };
+
+  const createProfileIfNotExists = async (user: User) => {
+    if (!firestore) return;
+    const userProfileRef = doc(firestore, 'userProfiles', user.uid);
+    const userProfileSnap = await getDoc(userProfileRef);
+
+    if (!userProfileSnap.exists()) {
+      const { displayName, email, photoURL } = user;
+      const [firstName, ...lastNameParts] = displayName?.split(' ') || ['', ''];
+      const lastName = lastNameParts.join(' ');
+      
+      try {
+        await setDoc(userProfileRef, {
+            id: user.uid,
+            firstName: firstName || '',
+            lastName: lastName || '',
+            profilePictureUrl: photoURL || '',
+            email: email || '',
+            aviationStackApiKey: '',
+            newsApiKey: '',
+            weatherApiKey: '',
+        });
+      } catch (error) {
+        console.error("Error creating user profile:", error);
+      }
     }
   };
   
