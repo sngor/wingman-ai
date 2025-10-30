@@ -7,7 +7,7 @@ import { PanelLeft, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import {
   Tooltip,
   TooltipContent,
@@ -218,12 +218,13 @@ export const SidebarTrigger = React.forwardRef<
           </Button>
         </SheetTrigger>
         <SheetContent side="left" className="flex flex-col p-0">
-          <SidebarHeader className="px-4">
-            <Link href="/" className="flex items-center gap-2 font-semibold">
+          <SheetHeader className="border-b p-4">
+             <SheetTitle className="sr-only">Main Navigation</SheetTitle>
+             <Link href="/" className="flex items-center gap-2 font-semibold">
               <PanelLeft className="h-6 w-6 text-primary" />
-              <span className="text-xl font-bold tracking-tight">C2P</span>
+              <span className="text-xl font-bold tracking-tight">Wingman AI</span>
             </Link>
-          </SidebarHeader>
+          </SheetHeader>
           <div className="flex-1 p-2">
             <MobileNav close={() => setOpen(false)} />
           </div>
