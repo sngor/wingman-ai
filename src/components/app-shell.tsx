@@ -4,19 +4,18 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Eye,
   LayoutDashboard,
-  Plane,
-  ListChecks,
-  LogOut,
-  Settings,
-  BookOpen,
-  Globe,
-  Library,
-  AlertTriangle,
-  Newspaper,
   Cloud,
   Scale,
+  AlertTriangle,
+  Globe,
+  Eye,
+  ListChecks,
+  BookOpen,
+  Library,
+  Newspaper,
+  Settings,
+  LogOut,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -42,18 +41,19 @@ import {
 } from './ui/dropdown-menu';
 import { Skeleton } from './ui/skeleton';
 import { useEffect } from 'react';
+import Image from 'next/image';
 
 const navItems: NavItem[] = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/flight-tracker', icon: Globe, label: 'Flight Tracker' },
   { href: '/weather', icon: Cloud, label: 'Weather' },
-  { href: '/news', icon: Newspaper, label: 'News' },
-  { href: '/checklists', icon: ListChecks, label: 'Checklists' },
-  { href: '/what-if', icon: AlertTriangle, label: 'What If' },
   { href: '/weight-balance', icon: Scale, label: 'Weight & Balance' },
+  { href: '/what-if', icon: AlertTriangle, label: 'What If' },
+  { href: '/flight-tracker', icon: Globe, label: 'Flight Tracker' },
   { href: '/fatigue', icon: Eye, label: 'Fatigue Tracker' },
+  { href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { href: '/training', icon: BookOpen, label: 'Training' },
   { href: '/kb', icon: Library, label: 'Knowledge Base' },
+  { href: '/news', icon: Newspaper, label: 'News' },
   { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
@@ -149,7 +149,7 @@ function SidebarTitle() {
   const { isOpen } = useSidebar();
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5">
-      <Plane className="size-7 text-accent" />
+       <Image src="/logo.svg" alt="Wingman AI Logo" width={28} height={28} />
       <span className={cn("text-xl font-bold tracking-tight", !isOpen && "hidden")}>Wingman AI</span>
     </Link>
   )
@@ -173,7 +173,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (isUserLoading && pathname !== '/login') {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        <Plane className="animate-pulse text-accent h-12 w-12" />
+        <Image src="/logo.svg" alt="Wingman AI Logo" width={48} height={48} className="animate-pulse" />
       </div>
     );
   }
