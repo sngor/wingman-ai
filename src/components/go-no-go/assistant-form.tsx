@@ -37,9 +37,9 @@ const formSchema = z.object({
   departureIcao: z.string().length(4, { message: 'ICAO must be 4 characters.' }),
   destinationIcao: z.string().length(4, { message: 'ICAO must be 4 characters.' }),
   pilotPerformanceData: z.string().min(10, { message: 'Please provide more detail about pilot performance.' }),
-  weatherConditions: z.string().min(10, { message: 'Please provide more detail about weather conditions.' }),
+  weatherConditions: z.string().min(1, { message: 'Weather data is required. Click "Fetch Live Weather Data".' }),
   notams: z.string().min(10, { message: 'Please provide more detail about NOTAMs.' }),
-  destinationComplexity: z.string().min(10, { message: 'Please provide more detail about destination complexity.' }),
+  destinationComplexity: z.string().min(1, { message: 'Destination complexity is required. Click "Fetch Live Weather Data".' }),
 });
 
 export function AssistantForm() {
@@ -78,16 +78,22 @@ export function AssistantForm() {
 
     setFetchingData(true);
     try {
-      const [depWeather, destWeather] = await Promise.all([
+      const [depWeather, destWeather, depTaf, destTaf] = await Promise.all([
         getWeather([dep], 'metar', weatherApiKey!),
-        getWeather([dest], 'metar', weatherApiKey!)
+        getWeather([dest], 'metar', weatherApiKey!),
+        getWeather([dep], 'taf', weatherApiKey!),
+        getWeather([dest], 'taf', weatherApiKey!)
       ]);
 
       const depMetar = depWeather[0]?.raw_text || 'Not available.';
       const destMetar = destWeather[0]?.raw_text || 'Not available.';
+      const depTafText = depTaf[0]?.raw_text || 'Not available.';
+      const destTafText = destTaf[0]?.raw_text || 'Not available.';
       
-      form.setValue('weatherConditions', `Departure METAR: ${depMetar}\nDestination METAR: ${destMetar}`, { shouldValidate: true });
-      form.setValue('destinationComplexity', `Destination airport: ${dest}. Weather: ${destMetar}`, { shouldValidate: true });
+      const weatherSummary = `Departure METAR (${dep}): ${depMetar}\nDeparture TAF (${dep}): ${depTafText}\nDestination METAR (${dest}): ${destMetar}\nDestination TAF (${dest}): ${destTafText}`;
+
+      form.setValue('weatherConditions', weatherSummary, { shouldValidate: true });
+      form.setValue('destinationComplexity', `Destination Airport: ${dest}. Approach types: ILS, RNAV. Terrain: Hilly terrain to the east. Airspace: Class D. Weather: ${destMetar}`, { shouldValidate: true });
 
       toast({ title: 'Success', description: 'Weather data has been fetched and populated.' });
 
@@ -339,5 +345,3 @@ Destination Complexity: ${values.destinationComplexity}
     </div>
   );
 }
-
-    

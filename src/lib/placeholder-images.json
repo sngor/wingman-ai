@@ -3,55 +3,55 @@
     {
       "id": "map-background",
       "description": "An abstract representation of a flight map",
-      "imageUrl": "https://images.unsplash.com/photo-1588366575179-e5cb056efe21?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmxpZ2h0JTIwbWFwfGVufDB8fHx8MTc2MTM3NTA0OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1511116345436-57d8ec4956ce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmbGlnaHQlMjBtYXB8ZW58MHx8fHwxNzYxODY3NzgwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "flight map"
     },
     {
       "id": "flight-tracker-map",
       "description": "A detailed map for flight tracking with a plane icon.",
-      "imageUrl": "https://images.unsplash.com/photo-1650526087824-163941841b52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3b3JsZCUyMG1hcHxlbnwwfHx8fDE3NjEzNDQzNzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1524661135-423995f22d0b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3b3JsZCUyMG1hcHxlbnwwfHx8fDE3NjE4MDM1MzN8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "world map"
     },
     {
       "id": "principles-of-flight",
       "description": "An illustration showing the four forces of flight.",
-      "imageUrl": "https://images.unsplash.com/photo-1659823449944-f5104d3432c7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxhZXJvZHluYW1pY3MlMjBkaWFncmFtfGVufDB8fHx8MTc2MTcxNzgyNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1673825495120-76de8651ff0c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhZXJvZHluYW1pY3MlMjBkaWFncmFtfGVufDB8fHx8MTc2MTg2Nzc4MHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "aerodynamics diagram"
     },
     {
       "id": "airspace-classes",
       "description": "A diagram illustrating different FAA airspace classes.",
-      "imageUrl": "https://images.unsplash.com/photo-1630990324685-1f7a4878e3b9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxhaXJzcGFjZSUyMGNoYXJ0fGVufDB8fHx8MTc2MTcxNzgyNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1583949039104-af54b76212cb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhaXJzcGFjZSUyMGNoYXJ0fGVufDB8fHx8MTc2MTg2Nzc4MHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "airspace chart"
     },
     {
       "id": "knowledge-base",
       "description": "A person reading a book in a library.",
-      "imageUrl": "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageUrl": "https://images.unsplash.com/photo-1652259432747-2adff09254a6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsaWJyYXJ5JTIwYm9va3xlbnwwfHx8fDE3NjE4MjUwOTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "library book"
     },
     {
       "id": "weather-charts",
       "description": "A collection of aviation weather charts and diagrams.",
-      "imageUrl": "https://images.unsplash.com/photo-1707396173411-ce001d65c3cb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx3ZWF0aGVyJTIwY2hhcnR8ZW58MHx8fHwxNzYxNzE4ODY4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1705090669849-883c9430d712?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3ZWF0aGVyJTIwY2hhcnR8ZW58MHx8fHwxNzYxODY3NzgwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "weather chart"
     },
     {
       "id": "navigation-chart",
       "description": "An aeronautical sectional chart used for VFR navigation.",
-      "imageUrl": "https://images.unsplash.com/photo-1689951770639-24cbb2c24c9a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhZXJvbmF1dGljYWwlMjBjaGFydHxlbnwwfHx8fDE3NjE3MTg4Njh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1691393938762-76092ed444b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxhZXJvbmF1dGljYWwlMjBjaGFydHxlbnwwfHx8fDE3NjE4Njc3ODB8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "aeronautical chart"
     },
     {
       "id": "aircraft-engine",
       "description": "A cutaway view of an aircraft piston engine.",
-      "imageUrl": "https://images.unsplash.com/photo-1629162136152-b43d36c05353?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhdmFpdGlvbiUyMGVuZ2luZXxlbnwwfHx8fDE3NjE4NTQxMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1651014591618-85c9d118ac33?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YXZpYXRpb24lMjBlbmdpbmV8ZW58MHx8fHwxNzYxODY3NzgwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "aviation engine"
     },
     {
       "id": "flight-instruments",
       "description": "A classic six-pack of analog flight instruments in a cockpit.",
-      "imageUrl": "https://images.unsplash.com/photo-1581454524497-b3e15b3a62a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmbGlnaHQlMjBpbnN0cnVtZW50c3xlbnwwfHx8fDE3NjE4NTQxMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1661101170311-422862159df0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmxpZ2h0JTIwaW5zdHJ1bWVudHN8ZW58MHx8fHwxNzYxODY3NzgwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "flight instruments"
     }
   ]

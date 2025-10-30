@@ -57,7 +57,8 @@ export function NewsFeed() {
         }
 
         fetchNews();
-    }, [isApiKeySet, apiKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isApiKeySet]);
 
     return (
         <Card className="flex flex-col">

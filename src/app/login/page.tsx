@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plane } from 'lucide-react';
 import { FcGoogle } from 'react-icons/fc';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -28,43 +29,52 @@ export default function LoginPage() {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      await createProfileIfNotExists(result.user);
+      await createOrUpdateProfile(result.user);
       // The redirect is handled by the useEffect hook
     } catch (error) {
       console.error('Error signing in with Google:', error);
     }
   };
 
-  const createProfileIfNotExists = async (user: User) => {
+  const createOrUpdateProfile = async (user: User) => {
     if (!firestore) return;
     const userProfileRef = doc(firestore, 'userProfiles', user.uid);
     const userProfileSnap = await getDoc(userProfileRef);
 
-    if (!userProfileSnap.exists()) {
-      const { displayName, email, photoURL } = user;
-      const [firstName, ...lastNameParts] = displayName?.split(' ') || ['', ''];
-      const lastName = lastNameParts.join(' ');
-      
-      try {
-        await setDoc(userProfileRef, {
-            id: user.uid,
-            firstName: firstName || '',
-            lastName: lastName || '',
-            profilePictureUrl: photoURL || '',
-            email: email || '',
-            aviationStackApiKey: '',
-            newsApiKey: '',
-            weatherApiKey: '',
-        });
-      } catch (error) {
-        console.error("Error creating user profile:", error);
-      }
+    const { displayName, email, photoURL } = user;
+    const [firstName, ...lastNameParts] = displayName?.split(' ') || ['', ''];
+    const lastName = lastNameParts.join(' ');
+    
+    const profileData = {
+      id: user.uid,
+      firstName: firstName || '',
+      lastName: lastName || '',
+      profilePictureUrl: photoURL || '',
+      email: email || '',
+    };
+
+    try {
+        if (!userProfileSnap.exists()) {
+            // If the profile doesn't exist, create it with default empty API keys
+            await setDoc(userProfileRef, {
+                ...profileData,
+                aviationStackApiKey: '',
+                newsApiKey: '',
+                weatherApiKey: '',
+            });
+        } else {
+            // If it exists, just update the core profile info, preserving the API keys
+             await setDoc(userProfileRef, profileData, { merge: true });
+        }
+    } catch (error) {
+      console.error("Error creating or updating user profile:", error);
     }
   };
   
   if (isUserLoading || user) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
+        <FirebaseErrorListener />
         <Plane className="animate-pulse text-accent h-12 w-12" />
       </div>
     );
@@ -72,6 +82,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <FirebaseErrorListener />
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <Plane className="mx-auto h-10 w-10 text-accent" />
