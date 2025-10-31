@@ -65,7 +65,7 @@ export function TafDisplay({ taf }: TafDisplayProps) {
   return (
     <Card className="bg-card/50">
         <CardContent className="p-4 space-y-4">
-            <div className="p-4 rounded-md bg-muted/50 border font-mono text-sm">
+            <div className="p-4 rounded-md bg-muted/50 border font-code text-sm">
                 {taf.raw_text}
             </div>
              <div className="text-sm text-muted-foreground flex items-center gap-2">

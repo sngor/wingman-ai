@@ -30,7 +30,7 @@ function FarAimAccordionItem({ item }: { item: typeof farAimData[0] }) {
     <AccordionItem value={item.id} key={item.id}>
       <AccordionTrigger>{item.title}</AccordionTrigger>
       <AccordionContent className="space-y-4">
-        <pre className="whitespace-pre-line font-body text-sm">{item.content}</pre>
+        <pre className="whitespace-pre-line font-code text-sm">{item.content}</pre>
         {isApiAvailable && (
           <div className="space-y-2 rounded-lg border bg-muted/30 p-4">
             {!isSummarized && (

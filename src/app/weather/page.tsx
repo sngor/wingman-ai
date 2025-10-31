@@ -33,7 +33,7 @@ function WeatherCard({ result }: { result: WeatherResult }) {
                 {metar && (
                     <div className="space-y-3 border-b pb-6">
                          <h3 className="font-semibold text-lg flex items-center gap-2"><Cloud className="text-accent"/>METAR</h3>
-                         <div className="p-4 rounded-md bg-muted/50 border font-mono text-sm">
+                         <div className="p-4 rounded-md bg-muted/50 border font-code text-sm">
                             {metar.raw_text}
                          </div>
                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">

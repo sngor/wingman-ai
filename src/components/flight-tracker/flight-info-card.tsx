@@ -87,7 +87,7 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
                 <InfoBlock icon={DoorOpen} label="Gate" value={flightData.departure.gate || 'N/A'} />
              </div>
              {flightData.departureWeather && (
-                <InfoBlock icon={Cloud} label="METAR" value={<span className="font-mono">{flightData.departureWeather}</span>} />
+                <InfoBlock icon={Cloud} label="METAR" value={<span className="font-code">{flightData.departureWeather}</span>} />
              )}
              <Separator />
              <div className="flex items-start gap-4">
@@ -100,10 +100,10 @@ export function FlightInfoCard({ flightData }: FlightInfoCardProps) {
              <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
                 <InfoBlock label="Scheduled" value={flightData.arrival.scheduled} />
                 <InfoBlock label="Estimated" value={flightData.arrival.estimated || 'N/A'} />
-                <InfoBlock icon={DoorOpen} label="Gate" value={flightData.arrival.gate || 'N/A'} />
+                <InfoBlock icon={DoorOpen} label="Gate" value={flightData.arrival.gate || 'N A'} />
              </div>
               {flightData.arrivalWeather && (
-                <InfoBlock icon={Cloud} label="METAR" value={<span className="font-mono">{flightData.arrivalWeather}</span>} />
+                <InfoBlock icon={Cloud} label="METAR" value={<span className="font-code">{flightData.arrivalWeather}</span>} />
               )}
           </div>
           

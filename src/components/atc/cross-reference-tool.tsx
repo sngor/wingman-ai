@@ -69,7 +69,7 @@ export function CrossReferenceTool() {
               <FormItem>
                 <FormLabel>Current Flight Plan</FormLabel>
                 <FormControl>
-                  <Textarea placeholder="Enter your current flight plan details..." {...field} rows={5} className="font-mono"/>
+                  <Textarea placeholder="Enter your current flight plan details..." {...field} rows={5} className="font-code"/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
