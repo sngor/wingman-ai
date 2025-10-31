@@ -45,7 +45,7 @@ const atcCrossReferencePrompt = ai.definePrompt({
   name: 'atcCrossReferencePrompt',
   input: {schema: AtcClearanceInputSchema},
   output: {schema: AtcClearanceOutputSchema},
-  model: 'googleai/gemini-1.5-flash-latest',
+  model: 'googleai/gemini-2.5-flash',
   prompt: `You are an AI assistant for pilots, designed to improve flight safety.
 
 Your first task is to transcribe the provided ATC clearance audio.
