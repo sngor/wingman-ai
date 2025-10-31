@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useUserProfile } from './use-user-profile';
+import { useUserProfile } from '@/firebase/auth/use-user-profile';
 
 export function useAviationStackApiKey() {
   const { userProfile } = useUserProfile();

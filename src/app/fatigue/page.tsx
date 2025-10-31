@@ -2,15 +2,16 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2, List, ClipboardCheck } from 'lucide-react';
+import { BarChart, Camera, AlertTriangle, VideoOff, BrainCircuit, Loader2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ChartContainer, ChartConfig, BarChart as BarChartComponent, Bar, XAxis, YAxis, CartesianGrid, ChartTooltip } from '@/components/ui/chart';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { format } from 'date-fns';
 import { analyzeFocus } from '@/ai/flows/fatigue-analyzer-flow';
+import { SessionLog } from '@/components/fatigue/session-log';
+import { SessionSummary } from '@/components/fatigue/session-summary';
 
 const chartConfig = {
   focus: {
@@ -22,12 +23,12 @@ const chartConfig = {
 const MAX_DATA_COUNT = 20;
 const ANALYSIS_INTERVAL = 5000; // 5 seconds
 
-type ChartDataPoint = {
+export type ChartDataPoint = {
   time: string;
   focus: number;
 };
 
-type AnalysisLogEntry = { 
+export type AnalysisLogEntry = { 
     focusScore: number;
     analysis: string;
     timestamp: Date 
@@ -121,65 +122,42 @@ export default function FatiguePage() {
   };
   
   useEffect(() => {
-    const stopVideoStream = () => {
-      if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-        videoRef.current.srcObject = null;
+    const getCameraPermission = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+           videoRef.current.onloadedmetadata = () => {
+              if (isCameraEnabled) startAnalysis();
+            }
+        }
+      } catch (err) {
+        console.error('Camera error:', err);
+        setHasCameraPermission(false);
+        setIsCameraEnabled(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera access in your browser settings to use this feature.',
+        });
       }
     };
-
-    if (isCameraEnabled) {
-      const getCameraPermission = async () => {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-          setHasCameraPermission(true);
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-            videoRef.current.onloadedmetadata = () => {
-              startAnalysis();
-            }
-          }
-        } catch (err) {
-          console.error('Camera error:', err);
-          setHasCameraPermission(false);
-          setIsCameraEnabled(false);
-          toast({
-            variant: 'destructive',
-            title: 'Camera Access Denied',
-            description: 'Please enable camera access in your browser settings to use this feature.',
-          });
-        }
-      };
+    
+    if (isCameraEnabled && !videoRef.current?.srcObject) {
       getCameraPermission();
-    } else {
-      stopVideoStream();
+    } else if (isCameraEnabled && videoRef.current?.srcObject) {
+      startAnalysis();
+    } else if (!isCameraEnabled) {
       stopAnalysis();
     }
-
+    
     return () => {
-      stopVideoStream();
-      stopAnalysis();
-    };
+       stopAnalysis();
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCameraEnabled, toast]);
-  
-  const sessionSummary = (() => {
-      if (analysisLog.length === 0) {
-          return null;
-      }
-      const totalScore = analysisLog.reduce((sum, log) => sum + log.focusScore, 0);
-      const averageScore = totalScore / analysisLog.length;
-      const alerts = analysisLog.filter(log => log.focusScore < 65).length;
-      const durationInSeconds = (analysisLog.length * ANALYSIS_INTERVAL) / 1000;
-      const duration = durationInSeconds > 60 ? `${(durationInSeconds / 60).toFixed(1)} min` : `${Math.round(durationInSeconds)} sec`;
-
-      return {
-          averageScore: Math.round(averageScore),
-          alerts,
-          duration,
-      }
-  })();
 
 
   return (
@@ -314,60 +292,8 @@ export default function FatiguePage() {
         </Alert>
       )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2"><List className="text-accent" /> Session Log</CardTitle>
-                <CardDescription>A running log of all fatigue analysis events during this session.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <ScrollArea className="h-64 pr-4">
-                    {analysisLog.length > 0 ? (
-                        <div className="space-y-3">
-                            {analysisLog.map((log, index) => (
-                                <div key={index} className="flex items-start gap-3 text-sm">
-                                    <span className="font-mono text-muted-foreground text-xs pt-0.5">{format(log.timestamp, 'HH:mm:ss')}</span>
-                                    <p className={log.focusScore < 65 ? 'text-destructive' : ''}>
-                                        Focus: {log.focusScore}%
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="flex h-full items-center justify-center text-muted-foreground">
-                            <p>{isCameraEnabled ? 'Waiting for first analysis...' : 'Analysis is disabled.'}</p>
-                        </div>
-                    )}
-                </ScrollArea>
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2"><ClipboardCheck className="text-accent" /> Session Summary</CardTitle>
-                <CardDescription>An overview of your cognitive performance this session.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {sessionSummary ? (
-                     <div className="grid grid-cols-3 gap-4 text-center">
-                        <div>
-                            <p className="text-2xl font-bold">{sessionSummary.averageScore}%</p>
-                            <p className="text-xs text-muted-foreground">Avg. Focus</p>
-                        </div>
-                         <div>
-                            <p className="text-2xl font-bold">{sessionSummary.alerts}</p>
-                            <p className="text-xs text-muted-foreground">Alerts</p>
-                        </div>
-                         <div>
-                            <p className="text-2xl font-bold">{sessionSummary.duration}</p>
-                            <p className="text-xs text-muted-foreground">Duration</p>
-                        </div>
-                     </div>
-                ) : (
-                    <div className="flex h-full min-h-[50px] items-center justify-center text-muted-foreground">
-                        <p>No data to summarize.</p>
-                    </div>
-                )}
-            </CardContent>
-        </Card>
+        <SessionLog analysisLog={analysisLog} isCameraEnabled={isCameraEnabled} />
+        <SessionSummary analysisLog={analysisLog} analysisIntervalMs={ANALYSIS_INTERVAL} />
       </div>
     </div>
   );

@@ -2,15 +2,12 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAviationStackApiKey } from '@/hooks/use-aviationstack-api-key';
-import { useNewsApiKey } from '@/hooks/use-news-api-key';
-import { useWeatherApiKey } from '@/hooks/use-weather-api-key';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { KeyRound, Save, Loader2, Plug, Newspaper, Cloud, Palette, Ruler } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { testApiConnection as testAviationStackConnection } from '@/lib/services/flight-service';
@@ -20,7 +17,9 @@ import { useState, useEffect } from 'react';
 import { Separator } from '@/components/ui/separator';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Label } from '@/components/ui/label';
-import { useUser, useFirestore, useUserProfile } from '@/firebase';
+import { useUser } from '@/firebase/auth/use-user';
+import { useFirestore } from '@/firebase';
+import { useUserProfile } from '@/firebase/auth/use-user-profile';
 import { doc } from 'firebase/firestore';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';

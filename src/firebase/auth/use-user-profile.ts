@@ -3,7 +3,9 @@
 
 import { useMemoFirebase } from '@/firebase/provider';
 import { doc } from 'firebase/firestore';
-import { useFirestore, useUser, useDoc } from '@/firebase';
+import { useFirestore } from '@/firebase';
+import { useUser } from './use-user';
+import { useDoc } from '../firestore/use-doc';
 
 // Define the shape of the user profile data
 export interface UserProfile {
