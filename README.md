@@ -1,4 +1,3 @@
-
 # Wingman AI
 
 Wingman AI is a smart co-pilot application designed to enhance flight safety and reduce pilot cognitive load. Built on Next.js, Firebase, and Google's Genkit, it provides a suite of intelligent tools for pilots, from pre-flight planning to in-flight assistance and post-flight logging.
