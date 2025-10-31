@@ -80,6 +80,10 @@
         "weatherApiKey": {
           "type": "string",
           "description": "API key for CheckWX service."
+        },
+        "hasCompletedSetup": {
+            "type": "boolean",
+            "description": "Flag to indicate if the user has completed the initial setup wizard."
         }
       },
       "required": [

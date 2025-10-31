@@ -16,6 +16,7 @@ export interface UserProfile {
   aviationStackApiKey?: string;
   newsApiKey?: string;
   weatherApiKey?: string;
+  hasCompletedSetup?: boolean;
 }
 
 export function useUserProfile() {

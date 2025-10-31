@@ -28,7 +28,7 @@ import {
   type NavItem,
 } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useUserProfile } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Button } from './ui/button';
 import {
@@ -43,6 +43,7 @@ import { Skeleton } from './ui/skeleton';
 import { useEffect } from 'react';
 import Image from 'next/image';
 import { FirebaseErrorListener } from './FirebaseErrorListener';
+import { SetupWizard } from './setup/setup-wizard';
 
 const navItems: NavItem[] = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -158,6 +159,7 @@ function SidebarTitle() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
+  const { userProfile, isLoading: isProfileLoading } = useUserProfile();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -171,7 +173,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [user, isUserLoading, pathname, router]);
 
-  if (isUserLoading && pathname !== '/login') {
+  if ((isUserLoading || isProfileLoading) && pathname !== '/login') {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Image src="/logo.svg" alt="Wingman AI Logo" width={48} height={48} className="animate-pulse" />
@@ -185,9 +187,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
+  const showSetupWizard = userProfile && userProfile.hasCompletedSetup === false;
 
   return (
     <SidebarProvider navItems={navItems}>
+       {showSetupWizard && <SetupWizard />}
       <div className="flex h-screen w-full bg-background">
         <FirebaseErrorListener />
         <Sidebar>

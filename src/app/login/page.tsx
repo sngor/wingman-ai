@@ -61,6 +61,7 @@ export default function LoginPage() {
             aviationStackApiKey: '',
             newsApiKey: '',
             weatherApiKey: '',
+            hasCompletedSetup: false,
         }, {}); // Use an empty options object for a direct set
     } else {
         // If it exists, just update the core profile info, preserving the API keys
