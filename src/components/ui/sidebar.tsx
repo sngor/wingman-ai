@@ -268,8 +268,8 @@ function MobileNav({ close }: { close: () => void }) {
           className={cn(
             "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
             pathname.startsWith(item.href)
-              ? "bg-primary/10 text-primary"
-              : "text-muted-foreground hover:bg-primary/10 hover:text-primary"
+              ? "bg-accent text-accent-foreground"
+              : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
           )}
         >
           <item.icon className="h-5 w-5" />
