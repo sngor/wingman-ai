@@ -37,7 +37,7 @@ const prompt = ai.definePrompt({
   name: 'flightRiskAnalysisPrompt',
   input: {schema: FlightRiskInputSchema},
   output: {schema: FlightRiskOutputSchema},
-  model: 'googleai/gemini-1.5-flash',
+  model: 'gemini-1.5-flash',
   prompt: `You are an expert aviation safety analyst. Analyze the following data to provide a personalized risk score (0-100), the top three critical hazards, and a recommendation on whether to proceed with the flight.
 
 Pilot Performance Data: {{{pilotPerformanceData}}}
