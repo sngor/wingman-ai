@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
-import type { Checklist, ChecklistItem } from '@/lib/checklists';
+import type { Checklist } from '@/lib/checklists';
 import { Button } from '@/components/ui/button';
 import { Check, Undo2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -87,6 +88,11 @@ export function InteractiveChecklist({ checklist }: InteractiveChecklistProps) {
                 <div className="flex-1">
                     <p className={cn("font-medium leading-tight", isChecked && "line-through text-muted-foreground")}>{item.title}</p>
                     <p className={cn("text-sm text-muted-foreground leading-tight", isChecked && "line-through")}>{item.action}</p>
+                    {item.rationale && (
+                        <p className={cn("text-xs text-muted-foreground/80 mt-1 italic", isChecked && "line-through")}>
+                            {item.rationale}
+                        </p>
+                    )}
                 </div>
                 </li>
             );
