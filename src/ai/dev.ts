@@ -13,3 +13,4 @@ import '@/ai/flows/fatigue-analyzer-flow.ts';
 import '@/ai/flows/news-analyzer-flow.ts';
 import '@/ai/flows/news-audio-summary-flow.ts';
 import '@/ai/flows/weight-balance-flow.ts';
+import '@/ai/flows/chatbot-flow.ts';
