@@ -37,9 +37,9 @@ const chatbotFlow = ai.defineFlow(
   },
   async input => {
     const {prompt, history = []} = input;
-    const llm = ai.getModel('googleai/gemini-1.5-flash-latest');
     
-    const response = await llm.generate({
+    const response = await ai.generate({
+        model: 'googleai/gemini-1.5-flash-latest',
         history: history.map(h => ({
             role: h.role,
             content: [{ text: h.content }],
