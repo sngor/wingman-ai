@@ -27,10 +27,13 @@ export default function DashboardPage() {
       try {
         // Attempt to get a common flight, if not active or found, try another one
         const rawData = await getFlightData('AA100', apiKey!);
-        if (!rawData || !rawData.data || rawData.data.length === 0 || rawData.data[0].flight_status === 'scheduled') {
+        if (!rawData || !rawData.data || rawData.data.length === 0 || rawData.data[0].flight_status !== 'active') {
            const backupData = await getFlightData('UA123', apiKey!);
-             if (!backupData || !backupData.data || backupData.data.length === 0) {
-                 throw new Error('Could not find a currently active flight for demonstration.');
+             if (!backupData || !backupData.data || backupData.data.length === 0 || backupData.data[0].flight_status !== 'active') {
+                // Instead of throwing an error, we'll just set flight data to null
+                // The UI will handle showing a helpful message
+                setFlightData(null);
+                return;
             }
            const processed = await processFlightData(backupData);
            setFlightData(processed);
@@ -40,8 +43,10 @@ export default function DashboardPage() {
         const processed = await processFlightData(rawData);
         setFlightData(processed);
       } catch (err: any) {
+        // We catch the error but don't set a blocking error message
+        // The UI will handle the 'flightData is null' case gracefully
         console.error(err);
-        setError(err.message || 'Failed to fetch live flight data.');
+        setFlightData(null);
       } finally {
         setIsLoading(false);
       }
@@ -56,7 +61,6 @@ export default function DashboardPage() {
         <FlightDataDisplay 
             flightData={flightData} 
             isLoading={isLoading} 
-            error={error} 
             isApiKeySet={isApiKeySet} 
         />
       </div>
