@@ -63,7 +63,11 @@ export function FlightDataDisplay() {
     <Card className="flex h-full flex-col">
       <CardHeader>
         <CardTitle>{isLoading ? <Skeleton className="h-7 w-64" /> : flightName}</CardTitle>
-        <CardDescription>{isLoading ? <Skeleton className="h-4 w-80" /> : description}</CardDescription>
+        {isLoading ? (
+          <Skeleton className="h-4 w-80" />
+        ) : (
+          <CardDescription>{description}</CardDescription>
+        )}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-6">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
