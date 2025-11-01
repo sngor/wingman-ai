@@ -1,11 +1,11 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Loader2, AlertTriangle, Plane, Cloud } from 'lucide-react';
+import { Search, Loader2, AlertTriangle, Plane, Cloud, Globe } from 'lucide-react';
 import { useAviationStackApiKey } from '@/hooks/use-aviationstack-api-key';
 import { useWeatherApiKey } from '@/hooks/use-weather-api-key';
 import Link from 'next/link';
@@ -72,17 +72,10 @@ function FlightInfoSkeleton() {
 export default function FlightTrackerPage() {
     const { apiKey: aviationStackApiKey, isApiKeySet: isAviationKeySet } = useAviationStackApiKey();
     const { apiKey: weatherApiKey, isApiKeySet: isWeatherKeySet } = useWeatherApiKey();
-    const [flightIata, setFlightIata] = useState('UA123'); // Default for demo
+    const [flightIata, setFlightIata] = useState(''); // Default for demo
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [flightData, setFlightData] = useState<FlightDataWithWeather | null>(null);
-
-    useEffect(() => {
-        if (!isAviationKeySet) {
-            setIsLoading(false);
-        }
-    }, [isAviationKeySet]);
-
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -194,6 +187,14 @@ export default function FlightTrackerPage() {
                 </div>
             </CardHeader>
         </Card>
+    )}
+    
+    {!isLoading && !flightData && !error && (
+         <div className="flex h-64 flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted/50 text-center text-muted-foreground">
+            <Globe className="h-12 w-12" />
+            <p className="mt-4 font-semibold text-lg">Track a Live Flight</p>
+            <p className="mt-1 text-sm">Enter a flight's IATA number above to begin.</p>
+        </div>
     )}
 
     {flightData && <FlightInfoCard flightData={flightData} />}
