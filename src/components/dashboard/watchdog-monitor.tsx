@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ShieldCheck, PlaneTakeoff, BellOff, Bell, PlaneLanding, Plane, ArrowDown, Cruise, Loader2 } from 'lucide-react';
+import { ShieldCheck, PlaneTakeoff, BellOff, Bell, PlaneLanding, Plane, ArrowDown, Loader2 } from 'lucide-react';
 import type { ProcessedFlightData } from '@/ai/flows/flight-tracker-flow';
 import { Skeleton } from '../ui/skeleton';
 
@@ -30,7 +30,7 @@ const phaseConfig: Record<FlightPhase, { icon: React.ElementType, items: Monitor
         ]
     },
     "Cruise": {
-        icon: Cruise,
+        icon: Plane,
         items: [
             { id: 'fuel', label: 'Periodic Fuel Check', status: 'pending' },
             { id: 'systems', label: 'Engine Instruments Monitor', status: 'pending' },
