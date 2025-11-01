@@ -15,6 +15,7 @@ import {
   Newspaper,
   Settings,
   MessageSquare,
+  BrainCircuit,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -38,6 +39,7 @@ import { MainHeader } from './main-header';
 
 const navItems: NavItem[] = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/copilot', icon: BrainCircuit, label: 'Co-pilot' },
   { href: '/chatbot', icon: MessageSquare, label: 'Chatbot' },
   { href: '/weather', icon: Cloud, label: 'Weather' },
   { href: '/weight-balance', icon: Scale, label: 'Weight & Balance' },
