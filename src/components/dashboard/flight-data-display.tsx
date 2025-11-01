@@ -1,59 +1,24 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import Image from 'next/image';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { FlightInstrument } from './flight-instrument';
-import { ArrowUp, GaugeCircle, Compass, ChevronsUpDown, AlertTriangle, Globe } from 'lucide-react';
+import { ArrowUp, GaugeCircle, Compass, ChevronsUpDown, AlertTriangle } from 'lucide-react';
 import { Skeleton } from '../ui/skeleton';
 import { Button } from '../ui/button';
 import Link from 'next/link';
-import { useAviationStackApiKey } from '@/hooks/use-aviationstack-api-key';
-import { getFlightData } from '@/lib/services/flight-service';
-import { processFlightData, type ProcessedFlightData } from '@/ai/flows/flight-tracker-flow';
+import { type ProcessedFlightData } from '@/ai/flows/flight-tracker-flow';
 import { FlightMap } from './flight-map';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
-export function FlightDataDisplay() {
-  const { apiKey, isApiKeySet } = useAviationStackApiKey();
-  const [flightData, setFlightData] = useState<ProcessedFlightData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!isApiKeySet) {
-      setIsLoading(false);
-      return;
-    }
+interface FlightDataDisplayProps {
+    flightData: ProcessedFlightData | null;
+    isLoading: boolean;
+    error: string | null;
+    isApiKeySet: boolean;
+}
 
-    async function fetchLiveFlightData() {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const rawData = await getFlightData('UA123', apiKey!);
-         if (!rawData || !rawData.data || rawData.data.length === 0 || rawData.data[0].flight_status === 'scheduled') {
-            const backupData = await getFlightData('AA100', apiKey!);
-            if (!backupData || !backupData.data || backupData.data.length === 0) {
-                 throw new Error('Could not find a currently active flight for demonstration.');
-            }
-             const processed = await processFlightData(backupData);
-             setFlightData(processed);
-             return;
-        }
-
-        const processed = await processFlightData(rawData);
-        setFlightData(processed);
-      } catch (err: any) {
-        console.error(err);
-        setError(err.message || 'Failed to fetch live flight data.');
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchLiveFlightData();
-  }, [isApiKeySet, apiKey]);
+export function FlightDataDisplay({ flightData, isLoading, error, isApiKeySet }: FlightDataDisplayProps) {
 
   const liveData = flightData?.live;
   const flightName = flightData ? `${flightData.airline.name} (${flightData.flight.iata})` : 'Live Flight Data';
