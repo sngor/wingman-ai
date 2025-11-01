@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -6,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { BrainCircuit, Loader2, BookOpen, Library, Search, Sparkles, FileText, Bot } from 'lucide-react';
+import { BrainCircuit, Loader2, BookOpen, Library, Search, Sparkles, FileText, Bot, GraduationCap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { generateTestPrepQuestion, type TestPrepQuestionOutput } from '@/ai/flows/test-prep-flow';
 import { useToast } from '@/hooks/use-toast';
@@ -121,7 +122,7 @@ function Flashcard({ question, answer, isLoading }: FlashcardProps) {
     );
 }
 
-function AiTestPrep() {
+function AiFlashcards() {
     const [selectedExam, setSelectedExam] = useState<ExamType>('Private Pilot');
     const [topic, setTopic] = useState('Airspace');
     const [generatedQuestion, setGeneratedQuestion] = useState<TestPrepQuestionOutput | null>(null);
@@ -157,66 +158,49 @@ function AiTestPrep() {
     };
     
     return (
-        <Tabs defaultValue="flashcards">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="flashcards">
-            <BrainCircuit className="mr-2" />
-            AI Flashcards
-          </TabsTrigger>
-          <TabsTrigger value="quiz">
-            <BrainCircuit className="mr-2" />
-            Interactive Quiz
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="flashcards" className="mt-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>AI-Powered Flashcards</CardTitle>
-                    <CardDescription>Generate practice questions for various FAA written exams on specific topics.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                        <div className="grid grid-cols-2 gap-4 flex-1">
-                            <div className="space-y-2">
-                                <Label>Exam</Label>
-                                <Select onValueChange={(value) => setSelectedExam(value as ExamType)} defaultValue={selectedExam}>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select an exam" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="Private Pilot">Private Pilot</SelectItem>
-                                        <SelectItem value="Instrument Rating">Instrument Rating</SelectItem>
-                                        <SelectItem value="Commercial Pilot">Commercial Pilot</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="topic-input">Topic</Label>
-                                <Input id="topic-input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g., Weather" />
-                            </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>AI-Powered Flashcards</CardTitle>
+                <CardDescription>Generate practice questions for various FAA written exams on specific topics.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                    <div className="grid grid-cols-2 gap-4 flex-1">
+                        <div className="space-y-2">
+                            <Label>Exam</Label>
+                            <Select onValueChange={(value) => setSelectedExam(value as ExamType)} defaultValue={selectedExam}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select an exam" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Private Pilot">Private Pilot</SelectItem>
+                                    <SelectItem value="Instrument Rating">Instrument Rating</SelectItem>
+                                    <SelectItem value="Commercial Pilot">Commercial Pilot</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
-                        <Button onClick={handleGenerateQuestion} disabled={isLoading} className={cn('w-full sm:w-auto btn-ai', isLoading && 'loading')}>
-                            <span className="shine-effect" />
-                            {isLoading ? (
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            ) : (
-                                <BrainCircuit className="mr-2" />
-                            )}
-                            {isLoading ? 'Generating...' : 'Generate Question'}
-                        </Button>
+                        <div className="space-y-2">
+                            <Label htmlFor="topic-input">Topic</Label>
+                            <Input id="topic-input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g., Weather" />
+                        </div>
                     </div>
+                    <Button onClick={handleGenerateQuestion} disabled={isLoading} className={cn('w-full sm:w-auto btn-ai', isLoading && 'loading')}>
+                        <span className="shine-effect" />
+                        {isLoading ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <BrainCircuit className="mr-2" />
+                        )}
+                        {isLoading ? 'Generating...' : 'Generate Question'}
+                    </Button>
+                </div>
 
-                    <div className="max-w-2xl mx-auto">
-                        <Flashcard question={generatedQuestion?.question} answer={generatedQuestion?.answer} isLoading={isLoading} />
-                         <p className="text-center text-sm text-muted-foreground mt-4">Generated questions may not always be accurate.</p>
-                    </div>
-                </CardContent>
-            </Card>
-        </TabsContent>
-        <TabsContent value="quiz" className="mt-6">
-          <InteractiveQuiz />
-        </TabsContent>
-      </Tabs>
+                <div className="max-w-2xl mx-auto">
+                    <Flashcard question={generatedQuestion?.question} answer={generatedQuestion?.answer} isLoading={isLoading} />
+                     <p className="text-center text-sm text-muted-foreground mt-4">Generated questions may not always be accurate.</p>
+                </div>
+            </CardContent>
+        </Card>
     );
 }
 
@@ -290,14 +274,18 @@ export default function TrainingPage() {
       </Card>
       
       <Tabs defaultValue="lessons" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="lessons">
             <BookOpen className="mr-2" />
             Lessons
           </TabsTrigger>
-          <TabsTrigger value="test-prep">
+          <TabsTrigger value="flashcards">
             <BrainCircuit className="mr-2" />
-            AI Test Prep
+            Flashcards
+          </TabsTrigger>
+          <TabsTrigger value="quiz">
+             <GraduationCap className="mr-2" />
+            Quiz
           </TabsTrigger>
           <TabsTrigger value="far-aim">
             <Library className="mr-2" />
@@ -321,8 +309,12 @@ export default function TrainingPage() {
             </Card>
         </TabsContent>
 
-        <TabsContent value="test-prep" className="mt-6">
-            <AiTestPrep />
+        <TabsContent value="flashcards" className="mt-6">
+            <AiFlashcards />
+        </TabsContent>
+
+        <TabsContent value="quiz" className="mt-6">
+            <InteractiveQuiz />
         </TabsContent>
 
         <TabsContent value="far-aim" className="mt-6">
