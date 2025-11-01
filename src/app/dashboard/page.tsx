@@ -1,3 +1,4 @@
+
 'use client';
 
 import { NewsFeed } from '@/components/dashboard/news-feed';
