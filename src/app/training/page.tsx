@@ -274,20 +274,20 @@ export default function TrainingPage() {
       </Card>
       
       <Tabs defaultValue="lessons" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="lessons">
+        <TabsList className="w-full justify-start h-auto p-0 bg-transparent gap-1">
+          <TabsTrigger value="lessons" className="flex-1 md:flex-none">
             <BookOpen className="mr-2" />
             Lessons
           </TabsTrigger>
-          <TabsTrigger value="flashcards">
+          <TabsTrigger value="flashcards" className="flex-1 md:flex-none">
             <BrainCircuit className="mr-2" />
             Flashcards
           </TabsTrigger>
-          <TabsTrigger value="quiz">
+          <TabsTrigger value="quiz" className="flex-1 md:flex-none">
              <GraduationCap className="mr-2" />
             Quiz
           </TabsTrigger>
-          <TabsTrigger value="far-aim">
+          <TabsTrigger value="far-aim" className="flex-1 md:flex-none">
             <Library className="mr-2" />
             FAR/AIM Library
           </TabsTrigger>
