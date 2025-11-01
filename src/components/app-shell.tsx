@@ -11,7 +11,6 @@ import {
   Eye,
   ListChecks,
   BookOpen,
-  Library,
   Newspaper,
   Settings,
   MessageSquare,
@@ -48,7 +47,6 @@ const navItems: NavItem[] = [
   { href: '/fatigue', icon: Eye, label: 'Fatigue Tracker' },
   { href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { href: '/training', icon: BookOpen, label: 'Training' },
-  { href: '/kb', icon: Library, label: 'Knowledge Base' },
   { href: '/news', icon: Newspaper, label: 'News' },
   { href: '/settings', icon: Settings, label: 'Settings' },
 ];
