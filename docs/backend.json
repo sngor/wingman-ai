@@ -66,7 +66,11 @@
         },
         "preferredUnits": {
           "type": "string",
-          "description": "The users preferred units of measurement."
+          "description": "The users preferred units of measurement.",
+          "enum": [
+            "imperial",
+            "metric"
+          ]
         },
         "aviationStackApiKey": {
           "type": "string",
@@ -79,6 +83,10 @@
         "weatherApiKey": {
           "type": "string",
           "description": "API key for CheckWX service."
+        },
+        "hasCompletedSetup": {
+          "type": "boolean",
+          "description": "Flag to indicate if the user has completed the initial setup wizard."
         }
       },
       "required": [
@@ -126,6 +134,6 @@
         }
       }
     ],
-    "reasoning": "This Firestore structure is designed for the Wingman AI application, focusing on secure and individual user data management. It establishes a clear separation between core authentication data and user-specific profile information.\n\nKey design choices:\n\n1.  **User Data Isolation**: The top-level collections are `/userAccounts` and `/userProfiles`. Using the Firebase Auth UID as the document ID (`userAccountId` and `userProfileId`) is a critical security practice. It enables path-based security rules, ensuring that a user can only ever access their own documents (e.g., `allow read, write: if request.auth.uid == userAccountId;`). This prevents one user from accessing another user's data.\n\n2.  **Account vs. Profile Separation**: `/userAccounts` stores essential authentication-related information (like email and provider ID), while `/userProfiles` stores application-specific data (like name and preferences). This separation of concerns simplifies data management. For example, authentication data remains distinct from profile data that might be edited by the user within the app.\n\n3.  **Scalability**: This structure is scalable. Future user-specific data, such as flight logs, saved reports, or training progress, can be added as new top-level collections (e.g., `/flightLogs/{userId}/...`) or as sub-collections under a user's profile, always using the `userId` in the path to maintain security boundaries."
+    "reasoning": "This Firestore structure is designed for the Wingman AI application, focusing on secure and individual user data management. It establishes a clear separation between core authentication data and user-specific profile information.\n\nKey design choices:\n\n1.  **User Data Isolation**: The top-level collections are `/userAccounts` and `/userProfiles`. Using the Firebase Auth UID as the document ID (`userAccountId` and `userProfileId`) is a critical security practice. It enables path-based security rules, ensuring that a user can only ever access their own documents (e.g., `allow read, write: if request.auth.uid == userAccountId;`). This prevents one user from accessing another user's data.\n\n2.  **Account vs. Profile Separation**: `/userAccounts` stores essential authentication-related information (like email and provider ID), while `/userProfiles` stores application-specific data (like name and preferences). This separation of concerns simplifies data management. For example, authentication data remains distinct from profile data that might be edited by the user within the app.\n\n3.  **Scalability**: This structure is scalable. Future user-specific data, such as flight logs, saved reports, or training progress, can be added as new top-level collections (e.g., `/flightLogs/{userId}/...`) or as asub-collections under a user's profile, always using the `userId` in the path to maintain security boundaries."
   }
 }

@@ -73,7 +73,9 @@ export default function SettingsPage() {
     }
 
     const userProfileRef = doc(firestore, 'userProfiles', user.uid);
+    // Ensure the 'id' field is always included in the update to satisfy security rules
     updateDocumentNonBlocking(userProfileRef, {
+      id: user.uid, // Add this line
       aviationStackApiKey: values.aviationStackApiKey,
       newsApiKey: values.newsApiKey,
       weatherApiKey: values.weatherApiKey,
